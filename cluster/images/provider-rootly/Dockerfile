@@ -2,7 +2,7 @@
 # the patches in patches/ applied, instead of taken from its release. Each
 # patch carries its own test, run here, so a patch that no longer does what it
 # says fails the image build. Drop a patch once upstream ships the fix.
-FROM --platform=$BUILDPLATFORM golang:1.26-alpine AS tfprovider
+FROM --platform=$BUILDPLATFORM golang:1.27.4-alpine AS tfprovider
 RUN apk --no-cache add git
 
 ARG TARGETOS

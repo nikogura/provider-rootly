@@ -42,8 +42,8 @@ NPROCS ?= 1
 # to half the number of CPU cores.
 GO_TEST_PARALLEL := $(shell echo $$(( $(NPROCS) / 2 )))
 
-GO_REQUIRED_VERSION ?= 1.26
-GOLANGCILINT_VERSION ?= 2.13.0
+GO_REQUIRED_VERSION ?= 1.27
+GOLANGCILINT_VERSION ?= 2.15.0
 GO_STATIC_PACKAGES = $(GO_PROJECT)/cmd/provider $(GO_PROJECT)/cmd/generator
 GO_LDFLAGS += -X $(GO_PROJECT)/internal/version.Version=$(VERSION)
 GO_SUBDIRS += cmd internal apis config
@@ -275,5 +275,18 @@ namedreturns.lint: $(NAMEDRETURNS)
 	@$(OK) namedreturns
 
 lint.init: namedreturns.lint
+
+# govulncheck reports known vulnerabilities the provider's code actually calls. It
+# runs at latest on purpose, against the current vulnerability database. A Go
+# standard-library finding means the go directive in go.mod needs a patch bump;
+# a module finding means a dependency bump.
+GOVULNCHECK_VERSION ?= latest
+
+vuln:
+	@$(INFO) govulncheck
+	@GOFLAGS= $(GO) run golang.org/x/vuln/cmd/govulncheck@$(GOVULNCHECK_VERSION) ./... || $(FAIL)
+	@$(OK) govulncheck
+
+.PHONY: vuln
 
 .PHONY: namedreturns.lint
