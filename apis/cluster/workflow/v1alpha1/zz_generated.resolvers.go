@@ -815,3 +815,238 @@ func (mg *WorkflowTaskPublishIncident) ResolveReferences(ctx context.Context, c 
 
 	return nil
 }
+
+// ResolveReferences of this WorkflowTaskUpdateIncident.
+func (mg *WorkflowTaskUpdateIncident) ResolveReferences(ctx context.Context, c client.Reader) error {
+	r := reference.NewAPIResolver(c, mg)
+
+	var rsp reference.ResolutionResponse
+	var mrsp reference.MultiResolutionResponse
+	var err error
+
+	for i3 := 0; i3 < len(mg.Spec.ForProvider.TaskParams); i3++ {
+		mrsp, err = r.ResolveMultiple(ctx, reference.MultiResolutionRequest{
+			CurrentValues: reference.FromPtrValues(mg.Spec.ForProvider.TaskParams[i3].FunctionalityIds),
+			Extract:       reference.ExternalName(),
+			Namespace:     mg.GetNamespace(),
+			References:    mg.Spec.ForProvider.TaskParams[i3].FunctionalityIdsRefs,
+			Selector:      mg.Spec.ForProvider.TaskParams[i3].FunctionalityIdsSelector,
+			To: reference.To{
+				List:    &v1alpha1.FunctionalityList{},
+				Managed: &v1alpha1.Functionality{},
+			},
+		})
+		if err != nil {
+			return errors.Wrap(err, "mg.Spec.ForProvider.TaskParams[i3].FunctionalityIds")
+		}
+		mg.Spec.ForProvider.TaskParams[i3].FunctionalityIds = reference.ToPtrValues(mrsp.ResolvedValues)
+		mg.Spec.ForProvider.TaskParams[i3].FunctionalityIdsRefs = mrsp.ResolvedReferences
+
+	}
+	for i3 := 0; i3 < len(mg.Spec.ForProvider.TaskParams); i3++ {
+		mrsp, err = r.ResolveMultiple(ctx, reference.MultiResolutionRequest{
+			CurrentValues: reference.FromPtrValues(mg.Spec.ForProvider.TaskParams[i3].GroupIds),
+			Extract:       reference.ExternalName(),
+			Namespace:     mg.GetNamespace(),
+			References:    mg.Spec.ForProvider.TaskParams[i3].GroupIdsRefs,
+			Selector:      mg.Spec.ForProvider.TaskParams[i3].GroupIdsSelector,
+			To: reference.To{
+				List:    &v1alpha11.TeamList{},
+				Managed: &v1alpha11.Team{},
+			},
+		})
+		if err != nil {
+			return errors.Wrap(err, "mg.Spec.ForProvider.TaskParams[i3].GroupIds")
+		}
+		mg.Spec.ForProvider.TaskParams[i3].GroupIds = reference.ToPtrValues(mrsp.ResolvedValues)
+		mg.Spec.ForProvider.TaskParams[i3].GroupIdsRefs = mrsp.ResolvedReferences
+
+	}
+	for i3 := 0; i3 < len(mg.Spec.ForProvider.TaskParams); i3++ {
+		mrsp, err = r.ResolveMultiple(ctx, reference.MultiResolutionRequest{
+			CurrentValues: reference.FromPtrValues(mg.Spec.ForProvider.TaskParams[i3].IncidentTypeIds),
+			Extract:       reference.ExternalName(),
+			Namespace:     mg.GetNamespace(),
+			References:    mg.Spec.ForProvider.TaskParams[i3].IncidentTypeIdsRefs,
+			Selector:      mg.Spec.ForProvider.TaskParams[i3].IncidentTypeIdsSelector,
+			To: reference.To{
+				List:    &v1alpha12.IncidentTypeList{},
+				Managed: &v1alpha12.IncidentType{},
+			},
+		})
+		if err != nil {
+			return errors.Wrap(err, "mg.Spec.ForProvider.TaskParams[i3].IncidentTypeIds")
+		}
+		mg.Spec.ForProvider.TaskParams[i3].IncidentTypeIds = reference.ToPtrValues(mrsp.ResolvedValues)
+		mg.Spec.ForProvider.TaskParams[i3].IncidentTypeIdsRefs = mrsp.ResolvedReferences
+
+	}
+	for i3 := 0; i3 < len(mg.Spec.ForProvider.TaskParams); i3++ {
+		mrsp, err = r.ResolveMultiple(ctx, reference.MultiResolutionRequest{
+			CurrentValues: reference.FromPtrValues(mg.Spec.ForProvider.TaskParams[i3].ServiceIds),
+			Extract:       reference.ExternalName(),
+			Namespace:     mg.GetNamespace(),
+			References:    mg.Spec.ForProvider.TaskParams[i3].ServiceIdsRefs,
+			Selector:      mg.Spec.ForProvider.TaskParams[i3].ServiceIdsSelector,
+			To: reference.To{
+				List:    &v1alpha1.ServiceList{},
+				Managed: &v1alpha1.Service{},
+			},
+		})
+		if err != nil {
+			return errors.Wrap(err, "mg.Spec.ForProvider.TaskParams[i3].ServiceIds")
+		}
+		mg.Spec.ForProvider.TaskParams[i3].ServiceIds = reference.ToPtrValues(mrsp.ResolvedValues)
+		mg.Spec.ForProvider.TaskParams[i3].ServiceIdsRefs = mrsp.ResolvedReferences
+
+	}
+	for i3 := 0; i3 < len(mg.Spec.ForProvider.TaskParams); i3++ {
+		rsp, err = r.Resolve(ctx, reference.ResolutionRequest{
+			CurrentValue: reference.FromPtrValue(mg.Spec.ForProvider.TaskParams[i3].SeverityID),
+			Extract:      reference.ExternalName(),
+			Namespace:    mg.GetNamespace(),
+			Reference:    mg.Spec.ForProvider.TaskParams[i3].SeverityIDRef,
+			Selector:     mg.Spec.ForProvider.TaskParams[i3].SeverityIDSelector,
+			To: reference.To{
+				List:    &v1alpha12.SeverityList{},
+				Managed: &v1alpha12.Severity{},
+			},
+		})
+		if err != nil {
+			return errors.Wrap(err, "mg.Spec.ForProvider.TaskParams[i3].SeverityID")
+		}
+		mg.Spec.ForProvider.TaskParams[i3].SeverityID = reference.ToPtrValue(rsp.ResolvedValue)
+		mg.Spec.ForProvider.TaskParams[i3].SeverityIDRef = rsp.ResolvedReference
+
+	}
+	rsp, err = r.Resolve(ctx, reference.ResolutionRequest{
+		CurrentValue: reference.FromPtrValue(mg.Spec.ForProvider.WorkflowID),
+		Extract:      reference.ExternalName(),
+		Namespace:    mg.GetNamespace(),
+		Reference:    mg.Spec.ForProvider.WorkflowIDRef,
+		Selector:     mg.Spec.ForProvider.WorkflowIDSelector,
+		To: reference.To{
+			List:    &WorkflowAlertList{},
+			Managed: &WorkflowAlert{},
+		},
+	})
+	if err != nil {
+		return errors.Wrap(err, "mg.Spec.ForProvider.WorkflowID")
+	}
+	mg.Spec.ForProvider.WorkflowID = reference.ToPtrValue(rsp.ResolvedValue)
+	mg.Spec.ForProvider.WorkflowIDRef = rsp.ResolvedReference
+
+	for i3 := 0; i3 < len(mg.Spec.InitProvider.TaskParams); i3++ {
+		mrsp, err = r.ResolveMultiple(ctx, reference.MultiResolutionRequest{
+			CurrentValues: reference.FromPtrValues(mg.Spec.InitProvider.TaskParams[i3].FunctionalityIds),
+			Extract:       reference.ExternalName(),
+			Namespace:     mg.GetNamespace(),
+			References:    mg.Spec.InitProvider.TaskParams[i3].FunctionalityIdsRefs,
+			Selector:      mg.Spec.InitProvider.TaskParams[i3].FunctionalityIdsSelector,
+			To: reference.To{
+				List:    &v1alpha1.FunctionalityList{},
+				Managed: &v1alpha1.Functionality{},
+			},
+		})
+		if err != nil {
+			return errors.Wrap(err, "mg.Spec.InitProvider.TaskParams[i3].FunctionalityIds")
+		}
+		mg.Spec.InitProvider.TaskParams[i3].FunctionalityIds = reference.ToPtrValues(mrsp.ResolvedValues)
+		mg.Spec.InitProvider.TaskParams[i3].FunctionalityIdsRefs = mrsp.ResolvedReferences
+
+	}
+	for i3 := 0; i3 < len(mg.Spec.InitProvider.TaskParams); i3++ {
+		mrsp, err = r.ResolveMultiple(ctx, reference.MultiResolutionRequest{
+			CurrentValues: reference.FromPtrValues(mg.Spec.InitProvider.TaskParams[i3].GroupIds),
+			Extract:       reference.ExternalName(),
+			Namespace:     mg.GetNamespace(),
+			References:    mg.Spec.InitProvider.TaskParams[i3].GroupIdsRefs,
+			Selector:      mg.Spec.InitProvider.TaskParams[i3].GroupIdsSelector,
+			To: reference.To{
+				List:    &v1alpha11.TeamList{},
+				Managed: &v1alpha11.Team{},
+			},
+		})
+		if err != nil {
+			return errors.Wrap(err, "mg.Spec.InitProvider.TaskParams[i3].GroupIds")
+		}
+		mg.Spec.InitProvider.TaskParams[i3].GroupIds = reference.ToPtrValues(mrsp.ResolvedValues)
+		mg.Spec.InitProvider.TaskParams[i3].GroupIdsRefs = mrsp.ResolvedReferences
+
+	}
+	for i3 := 0; i3 < len(mg.Spec.InitProvider.TaskParams); i3++ {
+		mrsp, err = r.ResolveMultiple(ctx, reference.MultiResolutionRequest{
+			CurrentValues: reference.FromPtrValues(mg.Spec.InitProvider.TaskParams[i3].IncidentTypeIds),
+			Extract:       reference.ExternalName(),
+			Namespace:     mg.GetNamespace(),
+			References:    mg.Spec.InitProvider.TaskParams[i3].IncidentTypeIdsRefs,
+			Selector:      mg.Spec.InitProvider.TaskParams[i3].IncidentTypeIdsSelector,
+			To: reference.To{
+				List:    &v1alpha12.IncidentTypeList{},
+				Managed: &v1alpha12.IncidentType{},
+			},
+		})
+		if err != nil {
+			return errors.Wrap(err, "mg.Spec.InitProvider.TaskParams[i3].IncidentTypeIds")
+		}
+		mg.Spec.InitProvider.TaskParams[i3].IncidentTypeIds = reference.ToPtrValues(mrsp.ResolvedValues)
+		mg.Spec.InitProvider.TaskParams[i3].IncidentTypeIdsRefs = mrsp.ResolvedReferences
+
+	}
+	for i3 := 0; i3 < len(mg.Spec.InitProvider.TaskParams); i3++ {
+		mrsp, err = r.ResolveMultiple(ctx, reference.MultiResolutionRequest{
+			CurrentValues: reference.FromPtrValues(mg.Spec.InitProvider.TaskParams[i3].ServiceIds),
+			Extract:       reference.ExternalName(),
+			Namespace:     mg.GetNamespace(),
+			References:    mg.Spec.InitProvider.TaskParams[i3].ServiceIdsRefs,
+			Selector:      mg.Spec.InitProvider.TaskParams[i3].ServiceIdsSelector,
+			To: reference.To{
+				List:    &v1alpha1.ServiceList{},
+				Managed: &v1alpha1.Service{},
+			},
+		})
+		if err != nil {
+			return errors.Wrap(err, "mg.Spec.InitProvider.TaskParams[i3].ServiceIds")
+		}
+		mg.Spec.InitProvider.TaskParams[i3].ServiceIds = reference.ToPtrValues(mrsp.ResolvedValues)
+		mg.Spec.InitProvider.TaskParams[i3].ServiceIdsRefs = mrsp.ResolvedReferences
+
+	}
+	for i3 := 0; i3 < len(mg.Spec.InitProvider.TaskParams); i3++ {
+		rsp, err = r.Resolve(ctx, reference.ResolutionRequest{
+			CurrentValue: reference.FromPtrValue(mg.Spec.InitProvider.TaskParams[i3].SeverityID),
+			Extract:      reference.ExternalName(),
+			Namespace:    mg.GetNamespace(),
+			Reference:    mg.Spec.InitProvider.TaskParams[i3].SeverityIDRef,
+			Selector:     mg.Spec.InitProvider.TaskParams[i3].SeverityIDSelector,
+			To: reference.To{
+				List:    &v1alpha12.SeverityList{},
+				Managed: &v1alpha12.Severity{},
+			},
+		})
+		if err != nil {
+			return errors.Wrap(err, "mg.Spec.InitProvider.TaskParams[i3].SeverityID")
+		}
+		mg.Spec.InitProvider.TaskParams[i3].SeverityID = reference.ToPtrValue(rsp.ResolvedValue)
+		mg.Spec.InitProvider.TaskParams[i3].SeverityIDRef = rsp.ResolvedReference
+
+	}
+	rsp, err = r.Resolve(ctx, reference.ResolutionRequest{
+		CurrentValue: reference.FromPtrValue(mg.Spec.InitProvider.WorkflowID),
+		Extract:      reference.ExternalName(),
+		Namespace:    mg.GetNamespace(),
+		Reference:    mg.Spec.InitProvider.WorkflowIDRef,
+		Selector:     mg.Spec.InitProvider.WorkflowIDSelector,
+		To: reference.To{
+			List:    &WorkflowAlertList{},
+			Managed: &WorkflowAlert{},
+		},
+	})
+	if err != nil {
+		return errors.Wrap(err, "mg.Spec.InitProvider.WorkflowID")
+	}
+	mg.Spec.InitProvider.WorkflowID = reference.ToPtrValue(rsp.ResolvedValue)
+	mg.Spec.InitProvider.WorkflowIDRef = rsp.ResolvedReference
+
+	return nil
+}

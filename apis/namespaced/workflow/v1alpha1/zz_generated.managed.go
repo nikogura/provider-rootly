@@ -207,3 +207,43 @@ func (mg *WorkflowTaskPublishIncident) SetProviderConfigReference(r *xpv2.Provid
 func (mg *WorkflowTaskPublishIncident) SetWriteConnectionSecretToReference(r *xpv2.LocalSecretReference) {
 	mg.Spec.WriteConnectionSecretToReference = r
 }
+
+// GetCondition of this WorkflowTaskUpdateIncident.
+func (mg *WorkflowTaskUpdateIncident) GetCondition(ct xpv2.ConditionType) xpv2.Condition {
+	return mg.Status.GetCondition(ct)
+}
+
+// GetManagementPolicies of this WorkflowTaskUpdateIncident.
+func (mg *WorkflowTaskUpdateIncident) GetManagementPolicies() xpv2.ManagementPolicies {
+	return mg.Spec.ManagementPolicies
+}
+
+// GetProviderConfigReference of this WorkflowTaskUpdateIncident.
+func (mg *WorkflowTaskUpdateIncident) GetProviderConfigReference() *xpv2.ProviderConfigReference {
+	return mg.Spec.ProviderConfigReference
+}
+
+// GetWriteConnectionSecretToReference of this WorkflowTaskUpdateIncident.
+func (mg *WorkflowTaskUpdateIncident) GetWriteConnectionSecretToReference() *xpv2.LocalSecretReference {
+	return mg.Spec.WriteConnectionSecretToReference
+}
+
+// SetConditions of this WorkflowTaskUpdateIncident.
+func (mg *WorkflowTaskUpdateIncident) SetConditions(c ...xpv2.Condition) {
+	mg.Status.SetConditions(c...)
+}
+
+// SetManagementPolicies of this WorkflowTaskUpdateIncident.
+func (mg *WorkflowTaskUpdateIncident) SetManagementPolicies(r xpv2.ManagementPolicies) {
+	mg.Spec.ManagementPolicies = r
+}
+
+// SetProviderConfigReference of this WorkflowTaskUpdateIncident.
+func (mg *WorkflowTaskUpdateIncident) SetProviderConfigReference(r *xpv2.ProviderConfigReference) {
+	mg.Spec.ProviderConfigReference = r
+}
+
+// SetWriteConnectionSecretToReference of this WorkflowTaskUpdateIncident.
+func (mg *WorkflowTaskUpdateIncident) SetWriteConnectionSecretToReference(r *xpv2.LocalSecretReference) {
+	mg.Spec.WriteConnectionSecretToReference = r
+}

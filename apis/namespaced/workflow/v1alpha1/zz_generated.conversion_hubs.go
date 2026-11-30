@@ -20,3 +20,6 @@ func (tr *WorkflowTaskPageRootlyOnCallResponders) Hub() {}
 
 // Hub marks this type as a conversion hub.
 func (tr *WorkflowTaskPublishIncident) Hub() {}
+
+// Hub marks this type as a conversion hub.
+func (tr *WorkflowTaskUpdateIncident) Hub() {}

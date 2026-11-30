@@ -35,6 +35,7 @@ var ExternalNameConfigs = map[string]config.ExternalName{
 	tfWorkflowTaskCreateIncident:             config.IdentifierFromProvider,
 	tfWorkflowTaskPublishIncident:            config.IdentifierFromProvider,
 	tfWorkflowTaskPageRootlyOnCallResponders: config.IdentifierFromProvider,
+	tfWorkflowTaskUpdateIncident:             config.IdentifierFromProvider,
 	tfStatusPage:                             config.IdentifierFromProvider,
 	tfStatusPageComponent:                    config.IdentifierFromProvider,
 	tfStatusPageComponentGroup:               config.IdentifierFromProvider,
