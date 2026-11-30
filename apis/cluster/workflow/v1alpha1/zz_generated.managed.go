@@ -257,3 +257,53 @@ func (mg *WorkflowTaskPublishIncident) SetProviderConfigReference(r *xpv2.Refere
 func (mg *WorkflowTaskPublishIncident) SetWriteConnectionSecretToReference(r *xpv2.SecretReference) {
 	mg.Spec.WriteConnectionSecretToReference = r
 }
+
+// GetCondition of this WorkflowTaskUpdateIncident.
+func (mg *WorkflowTaskUpdateIncident) GetCondition(ct xpv2.ConditionType) xpv2.Condition {
+	return mg.Status.GetCondition(ct)
+}
+
+// GetDeletionPolicy of this WorkflowTaskUpdateIncident.
+func (mg *WorkflowTaskUpdateIncident) GetDeletionPolicy() xpv2.DeletionPolicy {
+	return mg.Spec.DeletionPolicy
+}
+
+// GetManagementPolicies of this WorkflowTaskUpdateIncident.
+func (mg *WorkflowTaskUpdateIncident) GetManagementPolicies() xpv2.ManagementPolicies {
+	return mg.Spec.ManagementPolicies
+}
+
+// GetProviderConfigReference of this WorkflowTaskUpdateIncident.
+func (mg *WorkflowTaskUpdateIncident) GetProviderConfigReference() *xpv2.Reference {
+	return mg.Spec.ProviderConfigReference
+}
+
+// GetWriteConnectionSecretToReference of this WorkflowTaskUpdateIncident.
+func (mg *WorkflowTaskUpdateIncident) GetWriteConnectionSecretToReference() *xpv2.SecretReference {
+	return mg.Spec.WriteConnectionSecretToReference
+}
+
+// SetConditions of this WorkflowTaskUpdateIncident.
+func (mg *WorkflowTaskUpdateIncident) SetConditions(c ...xpv2.Condition) {
+	mg.Status.SetConditions(c...)
+}
+
+// SetDeletionPolicy of this WorkflowTaskUpdateIncident.
+func (mg *WorkflowTaskUpdateIncident) SetDeletionPolicy(r xpv2.DeletionPolicy) {
+	mg.Spec.DeletionPolicy = r
+}
+
+// SetManagementPolicies of this WorkflowTaskUpdateIncident.
+func (mg *WorkflowTaskUpdateIncident) SetManagementPolicies(r xpv2.ManagementPolicies) {
+	mg.Spec.ManagementPolicies = r
+}
+
+// SetProviderConfigReference of this WorkflowTaskUpdateIncident.
+func (mg *WorkflowTaskUpdateIncident) SetProviderConfigReference(r *xpv2.Reference) {
+	mg.Spec.ProviderConfigReference = r
+}
+
+// SetWriteConnectionSecretToReference of this WorkflowTaskUpdateIncident.
+func (mg *WorkflowTaskUpdateIncident) SetWriteConnectionSecretToReference(r *xpv2.SecretReference) {
+	mg.Spec.WriteConnectionSecretToReference = r
+}

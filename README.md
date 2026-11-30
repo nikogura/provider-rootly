@@ -33,6 +33,7 @@ The on-call set, and the kinds that take an alert through to a status page:
 | `WorkflowTaskCreateIncident` | `workflow.rootly.crossplane.io` | `rootly_workflow_task_create_incident` |
 | `WorkflowTaskPublishIncident` | `workflow.rootly.crossplane.io` | `rootly_workflow_task_publish_incident` |
 | `WorkflowTaskPageRootlyOnCallResponders` | `workflow.rootly.crossplane.io` | `rootly_workflow_task_page_rootly_on_call_responders` |
+| `WorkflowTaskUpdateIncident` | `workflow.rootly.crossplane.io` | `rootly_workflow_task_update_incident` |
 | `StatusPage` | `statuspage.rootly.crossplane.io` | `rootly_status_page` |
 | `StatusPageComponentGroup` | `statuspage.rootly.crossplane.io` | `rootly_status_page_component_group` |
 | `StatusPageComponent` | `statuspage.rootly.crossplane.io` | `rootly_status_page_component` |
