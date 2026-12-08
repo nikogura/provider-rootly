@@ -26,6 +26,7 @@ const (
 	tfWorkflowTaskCreateIncident             = "rootly_workflow_task_create_incident"
 	tfWorkflowTaskPublishIncident            = "rootly_workflow_task_publish_incident"
 	tfWorkflowTaskPageRootlyOnCallResponders = "rootly_workflow_task_page_rootly_on_call_responders"
+	tfWorkflowTaskUpdateIncident             = "rootly_workflow_task_update_incident"
 	tfStatusPage                             = "rootly_status_page"
 	tfStatusPageComponent                    = "rootly_status_page_component"
 	tfStatusPageComponentGroup               = "rootly_status_page_component_group"

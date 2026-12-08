@@ -34,6 +34,7 @@ var KindDescriptions = map[string]string{
 	tfWorkflowIncident:                       "A workflow triggered by incident events, where the incident is in scope for its steps. Its steps are the WorkflowTask kinds that reference it.",
 	tfWorkflowTaskCreateIncident:             "A workflow step that creates an incident, optionally attached to services, with a severity and type.",
 	tfWorkflowTaskPublishIncident:            "A workflow step that publishes an incident update to a status page.",
+	tfWorkflowTaskUpdateIncident:             "A workflow step that updates an incident: its status (for example resolved), title, summary, severity, timestamps or linked services, teams and functionalities.",
 	tfWorkflowTaskPageRootlyOnCallResponders: "A workflow step that pages the on-call responders of a service, team, functionality, escalation policy or user through Rootly On-Call, at a given alert urgency.",
 	tfStatusPage:                             "A status page: a public or authenticated page reporting the state of services and functionalities.",
 	tfStatusPageComponent:                    "A component shown on a status page, either ad hoc or mirroring a service or functionality.",

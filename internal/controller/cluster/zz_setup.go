@@ -33,6 +33,7 @@ import (
 	workflowtaskcreateincident "github.com/nikogura/provider-rootly/internal/controller/cluster/workflow/workflowtaskcreateincident"
 	workflowtaskpagerootlyoncallresponders "github.com/nikogura/provider-rootly/internal/controller/cluster/workflow/workflowtaskpagerootlyoncallresponders"
 	workflowtaskpublishincident "github.com/nikogura/provider-rootly/internal/controller/cluster/workflow/workflowtaskpublishincident"
+	workflowtaskupdateincident "github.com/nikogura/provider-rootly/internal/controller/cluster/workflow/workflowtaskupdateincident"
 )
 
 // Setup creates all controllers with the supplied logger and adds them to
@@ -63,6 +64,7 @@ func Setup(mgr ctrl.Manager, o controller.Options) error {
 		workflowtaskcreateincident.Setup,
 		workflowtaskpagerootlyoncallresponders.Setup,
 		workflowtaskpublishincident.Setup,
+		workflowtaskupdateincident.Setup,
 	} {
 		if err := setup(mgr, o); err != nil {
 			return err
@@ -99,6 +101,7 @@ func SetupGated(mgr ctrl.Manager, o controller.Options) error {
 		workflowtaskcreateincident.SetupGated,
 		workflowtaskpagerootlyoncallresponders.SetupGated,
 		workflowtaskpublishincident.SetupGated,
+		workflowtaskupdateincident.SetupGated,
 	} {
 		if err := setup(mgr, o); err != nil {
 			return err
@@ -134,6 +137,7 @@ func SetupWebhookWithManager(mgr ctrl.Manager) error {
 		workflowtaskcreateincident.SetupWebhookWithManager,
 		workflowtaskpagerootlyoncallresponders.SetupWebhookWithManager,
 		workflowtaskpublishincident.SetupWebhookWithManager,
+		workflowtaskupdateincident.SetupWebhookWithManager,
 	} {
 		if err := setup(mgr); err != nil {
 			return err

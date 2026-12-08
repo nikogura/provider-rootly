@@ -1,0 +1,40 @@
+apiVersion: workflow.rootly.crossplane.io/v1alpha1
+kind: WorkflowAlert
+metadata:
+  name: alert-resolved
+spec:
+  forProvider:
+    name: Alert resolved
+    description: Resolves the incident a Prometheus alert opened once the alert resolves.
+    enabled: true
+    triggerParams:
+      - triggers:
+          - alert_status_updated
+        alertConditionStatus: IS
+        alertStatuses:
+          - resolved
+        alertConditionSource: IS
+        alertSources:
+          - Prometheus
+  providerConfigRef:
+    name: default
+---
+apiVersion: workflow.rootly.crossplane.io/v1alpha1
+kind: WorkflowTaskUpdateIncident
+metadata:
+  name: alert-resolved-resolve-incident
+spec:
+  forProvider:
+    name: Resolve incident
+    position: 1
+    enabled: true
+    skipOnFailure: false
+    # The workflow this is a step of, referenced by name.
+    workflowIdRef:
+      name: alert-resolved
+    taskParams:
+      # The incident the alert opened; attributeToQueryBy defaults to id.
+      - incidentId: "{{ alert.incidents[0].id }}"
+        status: resolved
+  providerConfigRef:
+    name: default

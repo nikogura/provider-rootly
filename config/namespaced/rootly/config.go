@@ -308,6 +308,34 @@ func configureWorkflows(p *ujconfig.Provider) {
 		// userTarget. A reference resolves a scalar id, not a map value, so
 		// each target takes the Rootly id and name as written.
 	})
+	p.AddResourceConfigurator(tfWorkflowTaskUpdateIncident, func(r *ujconfig.Resource) {
+		r.ShortGroup = groupWorkflow
+		r.Kind = "WorkflowTaskUpdateIncident"
+		// Alert workflows are the common case: resolve the incident an alert
+		// opened when that alert resolves, naming it with a Liquid incident_id
+		// such as "{{ alert.incidents[0].id }}". An incident workflow takes its
+		// workflowId as written.
+		r.References["workflow_id"] = ujconfig.Reference{
+			TerraformName: tfWorkflowAlert,
+		}
+		r.References["task_params.group_ids"] = ujconfig.Reference{
+			TerraformName: tfTeam,
+		}
+		r.References["task_params.service_ids"] = ujconfig.Reference{
+			TerraformName: tfService,
+		}
+		r.References["task_params.functionality_ids"] = ujconfig.Reference{
+			TerraformName: tfFunctionality,
+		}
+		r.References["task_params.incident_type_ids"] = ujconfig.Reference{
+			TerraformName: tfIncidentType,
+		}
+		r.References["task_params.severity_id"] = ujconfig.Reference{
+			TerraformName: tfSeverity,
+		}
+		// environment_ids takes Rootly ids as written: this provider has no
+		// Environment kind.
+	})
 }
 
 // configureStatusPages covers the page and what is shown on it.
