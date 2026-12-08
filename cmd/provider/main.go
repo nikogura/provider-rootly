@@ -48,6 +48,7 @@ import (
 	apisNamespaced "github.com/nikogura/provider-rootly/apis/namespaced"
 	"github.com/nikogura/provider-rootly/config"
 	"github.com/nikogura/provider-rootly/internal/clients"
+	"github.com/nikogura/provider-rootly/internal/clients/refpatch"
 	controllerCluster "github.com/nikogura/provider-rootly/internal/controller/cluster"
 	controllerNamespaced "github.com/nikogura/provider-rootly/internal/controller/namespaced"
 	"github.com/nikogura/provider-rootly/internal/features"
@@ -149,6 +150,11 @@ func main() {
 	kingpin.FatalIfError(apiextensionsv1.AddToScheme(scheme), "Cannot add CustomResourceDefinition to scheme")
 
 	mgr, err := ctrl.NewManager(cfg, ctrl.Options{
+		// Persist resolved references with JSON merge patches instead of
+		// server-side apply, which prunes IDs resolved in earlier reconciles
+		// when a reference is added to an existing resource (see
+		// internal/clients/refpatch).
+		NewClient:        refpatch.NewClientFunc(nil),
 		Scheme:           scheme,
 		LeaderElection:   *leaderElection,
 		LeaderElectionID: "crossplane-leader-election-provider-rootly",
