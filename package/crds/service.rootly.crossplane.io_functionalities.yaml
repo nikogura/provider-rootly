@@ -76,13 +76,16 @@ spec:
                 properties:
                   backstageId:
                     description: 'The Backstage entity id associated to this functionality.
-                      eg: :namespace/:kind/:entity_name'
+                      eg: :namespace/:kind/:entity_name. Omit to preserve an existing
+                      value; set to an empty string to clear it.'
                     type: string
                   color:
                     description: The hex color of the functionality
                     type: string
                   cortexId:
-                    description: The Cortex group id associated to this functionality
+                    description: The Cortex group id associated to this functionality.
+                      Omit to preserve an existing value; set to an empty string to
+                      clear it.
                     type: string
                   description:
                     description: The description of the functionality
@@ -172,7 +175,9 @@ spec:
                         type: object
                     type: object
                   externalId:
-                    description: The external id associated to this functionality
+                    description: The external id associated to this functionality.
+                      Omit to preserve an existing value; set to an empty string to
+                      clear it.
                     type: string
                   name:
                     description: The name of the functionality
@@ -183,10 +188,14 @@ spec:
                       type: string
                     type: array
                   opsgenieId:
-                    description: The Opsgenie service id associated to this functionality
+                    description: The Opsgenie service id associated to this functionality.
+                      Omit to preserve an existing value; set to an empty string to
+                      clear it.
                     type: string
                   opsgenieTeamId:
-                    description: The Opsgenie team id associated to this functionality
+                    description: The Opsgenie team id associated to this functionality.
+                      Omit to preserve an existing value; set to an empty string to
+                      clear it.
                     type: string
                   ownerGroupIds:
                     description: Owner Teams associated with this functionality
@@ -276,7 +285,9 @@ spec:
                       type: number
                     type: array
                   pagerdutyId:
-                    description: The PagerDuty service id associated to this functionality
+                    description: The PagerDuty service id associated to this functionality.
+                      Omit to preserve an existing value; set to an empty string to
+                      clear it.
                     type: string
                   position:
                     description: Position of the functionality
@@ -295,6 +306,10 @@ spec:
                     type: array
                   publicDescription:
                     description: The status page description of the functionality
+                    type: string
+                  publicName:
+                    description: The public name of the functionality shown on status
+                      pages instead of its name
                     type: string
                   serviceIds:
                     description: Services associated with this functionality
@@ -425,13 +440,16 @@ spec:
                 properties:
                   backstageId:
                     description: 'The Backstage entity id associated to this functionality.
-                      eg: :namespace/:kind/:entity_name'
+                      eg: :namespace/:kind/:entity_name. Omit to preserve an existing
+                      value; set to an empty string to clear it.'
                     type: string
                   color:
                     description: The hex color of the functionality
                     type: string
                   cortexId:
-                    description: The Cortex group id associated to this functionality
+                    description: The Cortex group id associated to this functionality.
+                      Omit to preserve an existing value; set to an empty string to
+                      clear it.
                     type: string
                   description:
                     description: The description of the functionality
@@ -521,7 +539,9 @@ spec:
                         type: object
                     type: object
                   externalId:
-                    description: The external id associated to this functionality
+                    description: The external id associated to this functionality.
+                      Omit to preserve an existing value; set to an empty string to
+                      clear it.
                     type: string
                   name:
                     description: The name of the functionality
@@ -532,10 +552,14 @@ spec:
                       type: string
                     type: array
                   opsgenieId:
-                    description: The Opsgenie service id associated to this functionality
+                    description: The Opsgenie service id associated to this functionality.
+                      Omit to preserve an existing value; set to an empty string to
+                      clear it.
                     type: string
                   opsgenieTeamId:
-                    description: The Opsgenie team id associated to this functionality
+                    description: The Opsgenie team id associated to this functionality.
+                      Omit to preserve an existing value; set to an empty string to
+                      clear it.
                     type: string
                   ownerGroupIds:
                     description: Owner Teams associated with this functionality
@@ -625,7 +649,9 @@ spec:
                       type: number
                     type: array
                   pagerdutyId:
-                    description: The PagerDuty service id associated to this functionality
+                    description: The PagerDuty service id associated to this functionality.
+                      Omit to preserve an existing value; set to an empty string to
+                      clear it.
                     type: string
                   position:
                     description: Position of the functionality
@@ -644,6 +670,10 @@ spec:
                     type: array
                   publicDescription:
                     description: The status page description of the functionality
+                    type: string
+                  publicName:
+                    description: The public name of the functionality shown on status
+                      pages instead of its name
                     type: string
                   serviceIds:
                     description: Services associated with this functionality
@@ -857,13 +887,16 @@ spec:
                 properties:
                   backstageId:
                     description: 'The Backstage entity id associated to this functionality.
-                      eg: :namespace/:kind/:entity_name'
+                      eg: :namespace/:kind/:entity_name. Omit to preserve an existing
+                      value; set to an empty string to clear it.'
                     type: string
                   color:
                     description: The hex color of the functionality
                     type: string
                   cortexId:
-                    description: The Cortex group id associated to this functionality
+                    description: The Cortex group id associated to this functionality.
+                      Omit to preserve an existing value; set to an empty string to
+                      clear it.
                     type: string
                   description:
                     description: The description of the functionality
@@ -877,7 +910,9 @@ spec:
                     description: The escalation policy id of the functionality
                     type: string
                   externalId:
-                    description: The external id associated to this functionality
+                    description: The external id associated to this functionality.
+                      Omit to preserve an existing value; set to an empty string to
+                      clear it.
                     type: string
                   id:
                     type: string
@@ -893,10 +928,14 @@ spec:
                       type: string
                     type: array
                   opsgenieId:
-                    description: The Opsgenie service id associated to this functionality
+                    description: The Opsgenie service id associated to this functionality.
+                      Omit to preserve an existing value; set to an empty string to
+                      clear it.
                     type: string
                   opsgenieTeamId:
-                    description: The Opsgenie team id associated to this functionality
+                    description: The Opsgenie team id associated to this functionality.
+                      Omit to preserve an existing value; set to an empty string to
+                      clear it.
                     type: string
                   ownerGroupIds:
                     description: Owner Teams associated with this functionality
@@ -909,7 +948,9 @@ spec:
                       type: number
                     type: array
                   pagerdutyId:
-                    description: The PagerDuty service id associated to this functionality
+                    description: The PagerDuty service id associated to this functionality.
+                      Omit to preserve an existing value; set to an empty string to
+                      clear it.
                     type: string
                   position:
                     description: Position of the functionality
@@ -928,6 +969,10 @@ spec:
                     type: array
                   publicDescription:
                     description: The status page description of the functionality
+                    type: string
+                  publicName:
+                    description: The public name of the functionality shown on status
+                      pages instead of its name
                     type: string
                   serviceIds:
                     description: Services associated with this functionality

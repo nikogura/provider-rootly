@@ -21,7 +21,7 @@ func (mg *AlertsSource) GetTerraformResourceType() string {
 
 // GetConnectionDetailsMapping for this AlertsSource
 func (tr *AlertsSource) GetConnectionDetailsMapping() map[string]string {
-	return map[string]string{"secret": "secretSecretRef"}
+	return map[string]string{"secret": "status.atProvider.secret"}
 }
 
 // GetObservation of this AlertsSource

@@ -36,6 +36,9 @@ type IncidentTypeInitParameters struct {
 	// The status page description of the incident type
 	PublicDescription *string `json:"publicDescription,omitempty" tf:"public_description,omitempty"`
 
+	// The public name of the incident type shown on status pages instead of its name. Only used and returned when `status-page-v3-phase-1` is enabled
+	PublicName *string `json:"publicName,omitempty" tf:"public_name,omitempty"`
+
 	// Slack Aliases associated with this incident type
 	SlackAliases []SlackAliasesInitParameters `json:"slackAliases,omitempty" tf:"slack_aliases,omitempty"`
 
@@ -70,6 +73,9 @@ type IncidentTypeObservation struct {
 
 	// The status page description of the incident type
 	PublicDescription *string `json:"publicDescription,omitempty" tf:"public_description,omitempty"`
+
+	// The public name of the incident type shown on status pages instead of its name. Only used and returned when `status-page-v3-phase-1` is enabled
+	PublicName *string `json:"publicName,omitempty" tf:"public_name,omitempty"`
 
 	// Slack Aliases associated with this incident type
 	SlackAliases []SlackAliasesObservation `json:"slackAliases,omitempty" tf:"slack_aliases,omitempty"`
@@ -110,6 +116,10 @@ type IncidentTypeParameters struct {
 	// The status page description of the incident type
 	// +kubebuilder:validation:Optional
 	PublicDescription *string `json:"publicDescription,omitempty" tf:"public_description,omitempty"`
+
+	// The public name of the incident type shown on status pages instead of its name. Only used and returned when `status-page-v3-phase-1` is enabled
+	// +kubebuilder:validation:Optional
+	PublicName *string `json:"publicName,omitempty" tf:"public_name,omitempty"`
 
 	// Slack Aliases associated with this incident type
 	// +kubebuilder:validation:Optional

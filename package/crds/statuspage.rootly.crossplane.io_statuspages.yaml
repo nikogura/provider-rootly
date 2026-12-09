@@ -73,9 +73,22 @@ spec:
                 type: string
               forProvider:
                 properties:
+                  allowEmailSubscribers:
+                    description: Allow users to receive notifications via email. Value
+                      must be one of true or false
+                    type: boolean
+                  allowRssAtomFeeds:
+                    description: Allow users to access incident feeds via RSS/Atom.
+                      The API ignores this on private status pages. Value must be
+                      one of true or false
+                    type: boolean
                   allowSearchEngineIndex:
                     description: Allow search engines to include your public status
                       page in search results. Value must be one of true or false
+                    type: boolean
+                  allowSmsSubscribers:
+                    description: Allow users to receive notifications via SMS. Value
+                      must be one of true or false
                     type: boolean
                   authenticationEnabled:
                     description: Enable authentication (deprecated - use authentication_method
@@ -367,9 +380,22 @@ spec:
                   for example because of an external controller is managing them, like an
                   autoscaler.
                 properties:
+                  allowEmailSubscribers:
+                    description: Allow users to receive notifications via email. Value
+                      must be one of true or false
+                    type: boolean
+                  allowRssAtomFeeds:
+                    description: Allow users to access incident feeds via RSS/Atom.
+                      The API ignores this on private status pages. Value must be
+                      one of true or false
+                    type: boolean
                   allowSearchEngineIndex:
                     description: Allow search engines to include your public status
                       page in search results. Value must be one of true or false
+                    type: boolean
+                  allowSmsSubscribers:
+                    description: Allow users to receive notifications via SMS. Value
+                      must be one of true or false
                     type: boolean
                   authenticationEnabled:
                     description: Enable authentication (deprecated - use authentication_method
@@ -744,9 +770,22 @@ spec:
             properties:
               atProvider:
                 properties:
+                  allowEmailSubscribers:
+                    description: Allow users to receive notifications via email. Value
+                      must be one of true or false
+                    type: boolean
+                  allowRssAtomFeeds:
+                    description: Allow users to access incident feeds via RSS/Atom.
+                      The API ignores this on private status pages. Value must be
+                      one of true or false
+                    type: boolean
                   allowSearchEngineIndex:
                     description: Allow search engines to include your public status
                       page in search results. Value must be one of true or false
+                    type: boolean
+                  allowSmsSubscribers:
+                    description: Allow users to receive notifications via SMS. Value
+                      must be one of true or false
                     type: boolean
                   authenticationEnabled:
                     description: Enable authentication (deprecated - use authentication_method

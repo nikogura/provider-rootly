@@ -76,7 +76,8 @@ spec:
                 properties:
                   alertBroadcastChannel:
                     description: Map must contain two fields, `id` and `name`. Slack
-                      channel to broadcast alerts to
+                      channel to broadcast alerts to. To clear, supply an empty block
+                      `alert_broadcast_channel {}`.
                     items:
                       properties:
                         id:
@@ -103,13 +104,16 @@ spec:
                     type: boolean
                   backstageId:
                     description: 'The Backstage entity id associated to this service.
-                      eg: :namespace/:kind/:entity_name'
+                      eg: :namespace/:kind/:entity_name. Omit to preserve an existing
+                      value; set to an empty string to clear it.'
                     type: string
                   color:
                     description: The hex color of the service
                     type: string
                   cortexId:
-                    description: The Cortex group id associated to this service
+                    description: The Cortex group id associated to this service. Omit
+                      to preserve an existing value; set to an empty string to clear
+                      it.
                     type: string
                   description:
                     description: The description of the service
@@ -199,7 +203,9 @@ spec:
                         type: object
                     type: object
                   externalId:
-                    description: The external id associated to this service
+                    description: The external id associated to this service. Omit
+                      to preserve an existing value; set to an empty string to clear
+                      it.
                     type: string
                   githubRepositoryBranch:
                     description: 'The GitHub repository branch associated to this
@@ -247,7 +253,9 @@ spec:
                       type: string
                     type: array
                   opsgenieId:
-                    description: The Opsgenie service id associated to this service
+                    description: The Opsgenie service id associated to this service.
+                      Omit to preserve an existing value; set to an empty string to
+                      clear it.
                     type: string
                   ownerGroupIds:
                     description: Owner Teams associated with this service
@@ -337,7 +345,9 @@ spec:
                       type: number
                     type: array
                   pagerdutyId:
-                    description: The PagerDuty service id associated to this service
+                    description: The PagerDuty service id associated to this service.
+                      Omit to preserve an existing value; set to an empty string to
+                      clear it.
                     type: string
                   position:
                     description: Position of the service
@@ -408,7 +418,8 @@ spec:
                 properties:
                   alertBroadcastChannel:
                     description: Map must contain two fields, `id` and `name`. Slack
-                      channel to broadcast alerts to
+                      channel to broadcast alerts to. To clear, supply an empty block
+                      `alert_broadcast_channel {}`.
                     items:
                       properties:
                         id:
@@ -435,13 +446,16 @@ spec:
                     type: boolean
                   backstageId:
                     description: 'The Backstage entity id associated to this service.
-                      eg: :namespace/:kind/:entity_name'
+                      eg: :namespace/:kind/:entity_name. Omit to preserve an existing
+                      value; set to an empty string to clear it.'
                     type: string
                   color:
                     description: The hex color of the service
                     type: string
                   cortexId:
-                    description: The Cortex group id associated to this service
+                    description: The Cortex group id associated to this service. Omit
+                      to preserve an existing value; set to an empty string to clear
+                      it.
                     type: string
                   description:
                     description: The description of the service
@@ -531,7 +545,9 @@ spec:
                         type: object
                     type: object
                   externalId:
-                    description: The external id associated to this service
+                    description: The external id associated to this service. Omit
+                      to preserve an existing value; set to an empty string to clear
+                      it.
                     type: string
                   githubRepositoryBranch:
                     description: 'The GitHub repository branch associated to this
@@ -579,7 +595,9 @@ spec:
                       type: string
                     type: array
                   opsgenieId:
-                    description: The Opsgenie service id associated to this service
+                    description: The Opsgenie service id associated to this service.
+                      Omit to preserve an existing value; set to an empty string to
+                      clear it.
                     type: string
                   ownerGroupIds:
                     description: Owner Teams associated with this service
@@ -669,7 +687,9 @@ spec:
                       type: number
                     type: array
                   pagerdutyId:
-                    description: The PagerDuty service id associated to this service
+                    description: The PagerDuty service id associated to this service.
+                      Omit to preserve an existing value; set to an empty string to
+                      clear it.
                     type: string
                   position:
                     description: Position of the service
@@ -823,7 +843,8 @@ spec:
                 properties:
                   alertBroadcastChannel:
                     description: Map must contain two fields, `id` and `name`. Slack
-                      channel to broadcast alerts to
+                      channel to broadcast alerts to. To clear, supply an empty block
+                      `alert_broadcast_channel {}`.
                     items:
                       properties:
                         id:
@@ -850,13 +871,16 @@ spec:
                     type: boolean
                   backstageId:
                     description: 'The Backstage entity id associated to this service.
-                      eg: :namespace/:kind/:entity_name'
+                      eg: :namespace/:kind/:entity_name. Omit to preserve an existing
+                      value; set to an empty string to clear it.'
                     type: string
                   color:
                     description: The hex color of the service
                     type: string
                   cortexId:
-                    description: The Cortex group id associated to this service
+                    description: The Cortex group id associated to this service. Omit
+                      to preserve an existing value; set to an empty string to clear
+                      it.
                     type: string
                   description:
                     description: The description of the service
@@ -870,7 +894,9 @@ spec:
                     description: The escalation policy id of the service
                     type: string
                   externalId:
-                    description: The external id associated to this service
+                    description: The external id associated to this service. Omit
+                      to preserve an existing value; set to an empty string to clear
+                      it.
                     type: string
                   githubRepositoryBranch:
                     description: 'The GitHub repository branch associated to this
@@ -923,7 +949,9 @@ spec:
                       type: string
                     type: array
                   opsgenieId:
-                    description: The Opsgenie service id associated to this service
+                    description: The Opsgenie service id associated to this service.
+                      Omit to preserve an existing value; set to an empty string to
+                      clear it.
                     type: string
                   ownerGroupIds:
                     description: Owner Teams associated with this service
@@ -936,7 +964,9 @@ spec:
                       type: number
                     type: array
                   pagerdutyId:
-                    description: The PagerDuty service id associated to this service
+                    description: The PagerDuty service id associated to this service.
+                      Omit to preserve an existing value; set to an empty string to
+                      clear it.
                     type: string
                   position:
                     description: Position of the service

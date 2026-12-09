@@ -21,7 +21,7 @@ func (mg *Heartbeat) GetTerraformResourceType() string {
 
 // GetConnectionDetailsMapping for this Heartbeat
 func (tr *Heartbeat) GetConnectionDetailsMapping() map[string]string {
-	return map[string]string{"secret": "status.atProvider.secret"}
+	return map[string]string{"ping_url": "status.atProvider.pingUrl", "secret": "status.atProvider.secret"}
 }
 
 // GetObservation of this Heartbeat

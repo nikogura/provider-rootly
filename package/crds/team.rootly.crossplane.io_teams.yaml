@@ -81,7 +81,8 @@ spec:
                     type: array
                   alertBroadcastChannel:
                     description: Map must contain two fields, `id` and `name`. Slack
-                      channel to broadcast alerts to
+                      channel to broadcast alerts to. To clear, supply an empty block
+                      `alert_broadcast_channel {}`.
                     items:
                       properties:
                         id:
@@ -171,6 +172,14 @@ spec:
                           type: string
                       type: object
                     type: array
+                  scheduleOverridePolicy:
+                    description: 'Who can create and update overrides for schedules
+                      owned by this team: `everyone` in the organization, only team
+                      `members`, or only team `admins`. Users still need override
+                      permission from their on-call role. Only available when the
+                      team-level schedule override policy feature is enabled for the
+                      organization. Value must be one of `everyone`, `members`, `admins`.'
+                    type: string
                   serviceNowCiSysId:
                     description: The Service Now CI sys id associated to this team
                     type: string
@@ -194,12 +203,20 @@ spec:
                           description: Slack channel ID
                           type: string
                         name:
-                          description: Slack channel name
+                          description: Slack channel name. Rootly looks it up from
+                            `id`, so any configured value is ignored. It will become
+                            read-only in the next major version.
                           type: string
                       type: object
                     type: array
                   slug:
                     type: string
+                  syncMembersWithSlackAliases:
+                    description: Mirror team membership changes to the Slack user
+                      groups listed in `slack_aliases`. Only takes effect when the
+                      Slack user group sync feature is enabled for the organization.
+                      Value must be one of true or false
+                    type: boolean
                   userIds:
                     description: The user ids of the members of this team.
                     items:
@@ -230,7 +247,8 @@ spec:
                     type: array
                   alertBroadcastChannel:
                     description: Map must contain two fields, `id` and `name`. Slack
-                      channel to broadcast alerts to
+                      channel to broadcast alerts to. To clear, supply an empty block
+                      `alert_broadcast_channel {}`.
                     items:
                       properties:
                         id:
@@ -320,6 +338,14 @@ spec:
                           type: string
                       type: object
                     type: array
+                  scheduleOverridePolicy:
+                    description: 'Who can create and update overrides for schedules
+                      owned by this team: `everyone` in the organization, only team
+                      `members`, or only team `admins`. Users still need override
+                      permission from their on-call role. Only available when the
+                      team-level schedule override policy feature is enabled for the
+                      organization. Value must be one of `everyone`, `members`, `admins`.'
+                    type: string
                   serviceNowCiSysId:
                     description: The Service Now CI sys id associated to this team
                     type: string
@@ -343,12 +369,20 @@ spec:
                           description: Slack channel ID
                           type: string
                         name:
-                          description: Slack channel name
+                          description: Slack channel name. Rootly looks it up from
+                            `id`, so any configured value is ignored. It will become
+                            read-only in the next major version.
                           type: string
                       type: object
                     type: array
                   slug:
                     type: string
+                  syncMembersWithSlackAliases:
+                    description: Mirror team membership changes to the Slack user
+                      groups listed in `slack_aliases`. Only takes effect when the
+                      Slack user group sync feature is enabled for the organization.
+                      Value must be one of true or false
+                    type: boolean
                   userIds:
                     description: The user ids of the members of this team.
                     items:
@@ -462,7 +496,8 @@ spec:
                     type: array
                   alertBroadcastChannel:
                     description: Map must contain two fields, `id` and `name`. Slack
-                      channel to broadcast alerts to
+                      channel to broadcast alerts to. To clear, supply an empty block
+                      `alert_broadcast_channel {}`.
                     items:
                       properties:
                         id:
@@ -554,6 +589,14 @@ spec:
                           type: string
                       type: object
                     type: array
+                  scheduleOverridePolicy:
+                    description: 'Who can create and update overrides for schedules
+                      owned by this team: `everyone` in the organization, only team
+                      `members`, or only team `admins`. Users still need override
+                      permission from their on-call role. Only available when the
+                      team-level schedule override policy feature is enabled for the
+                      organization. Value must be one of `everyone`, `members`, `admins`.'
+                    type: string
                   serviceNowCiSysId:
                     description: The Service Now CI sys id associated to this team
                     type: string
@@ -577,12 +620,20 @@ spec:
                           description: Slack channel ID
                           type: string
                         name:
-                          description: Slack channel name
+                          description: Slack channel name. Rootly looks it up from
+                            `id`, so any configured value is ignored. It will become
+                            read-only in the next major version.
                           type: string
                       type: object
                     type: array
                   slug:
                     type: string
+                  syncMembersWithSlackAliases:
+                    description: Mirror team membership changes to the Slack user
+                      groups listed in `slack_aliases`. Only takes effect when the
+                      Slack user group sync feature is enabled for the organization.
+                      Value must be one of true or false
+                    type: boolean
                   userIds:
                     description: The user ids of the members of this team.
                     items:

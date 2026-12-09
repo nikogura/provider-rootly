@@ -78,7 +78,8 @@ spec:
                   alertSourceUrgencyRulesAttributes:
                     description: List of rules that define the conditions under which
                       the alert urgency will be set automatically based on the alert
-                      payload
+                      payload. For `kibana` sources, leaving this unset keeps the
+                      urgency rules Rootly creates with the source
                     items:
                       properties:
                         alertUrgencyId:
@@ -132,6 +133,10 @@ spec:
                     description: ID for the default alert urgency assigned to this
                       alert source
                     type: string
+                  attachOwnerGroupsToAlerts:
+                    description: Whether to attach the alert source's owning teams
+                      to its alerts. Attached teams are not paged.
+                    type: boolean
                   deduplicateAlertsByKey:
                     description: Toggle alert deduplication using deduplication key.
                       If enabled, deduplication_key_kind and deduplication_key_path
@@ -152,6 +157,10 @@ spec:
                   email:
                     description: The email generated for email alert sources
                     type: string
+                  enabled:
+                    description: Whether the alert source is enabled. Disabled sources
+                      do not create alerts from incoming events.
+                    type: boolean
                   name:
                     description: The name of the alert source
                     type: string
@@ -226,25 +235,13 @@ spec:
                           type: string
                       type: object
                     type: array
-                  secretSecretRef:
-                    description: The secret used to authenticate non-email alert sources
-                    properties:
-                      key:
-                        type: string
-                      name:
-                        description: Name of the secret.
-                        type: string
-                    required:
-                    - key
-                    - name
-                    type: object
                   sourceType:
                     description: The alert source type. Value must be one of `email`,
-                      `app_dynamics`, `catchpoint`, `datadog`, `dynatrace`, `alertmanager`,
-                      `google_cloud`, `grafana`, `sentry`, `generic_webhook`, `cloud_watch`,
-                      `aws_sns`, `checkly`, `azure`, `new_relic`, `splunk`, `chronosphere`,
-                      `app_optics`, `bug_snag`, `honeycomb`, `monte_carlo`, `nagios`,
-                      `prtg`.
+                      `app_dynamics`, `catchpoint`, `cloudflare`, `kibana`, `datadog`,
+                      `dynatrace`, `alertmanager`, `google_cloud`, `grafana`, `sentry`,
+                      `generic_webhook`, `cloud_watch`, `aws_sns`, `checkly`, `azure`,
+                      `new_relic`, `splunk`, `chronosphere`, `app_optics`, `bug_snag`,
+                      `honeycomb`, `monte_carlo`, `nagios`, `prtg`.
                     type: string
                   sourceableAttributes:
                     description: Provide additional attributes for generic_webhook
@@ -322,7 +319,8 @@ spec:
                   alertSourceUrgencyRulesAttributes:
                     description: List of rules that define the conditions under which
                       the alert urgency will be set automatically based on the alert
-                      payload
+                      payload. For `kibana` sources, leaving this unset keeps the
+                      urgency rules Rootly creates with the source
                     items:
                       properties:
                         alertUrgencyId:
@@ -376,6 +374,10 @@ spec:
                     description: ID for the default alert urgency assigned to this
                       alert source
                     type: string
+                  attachOwnerGroupsToAlerts:
+                    description: Whether to attach the alert source's owning teams
+                      to its alerts. Attached teams are not paged.
+                    type: boolean
                   deduplicateAlertsByKey:
                     description: Toggle alert deduplication using deduplication key.
                       If enabled, deduplication_key_kind and deduplication_key_path
@@ -396,6 +398,10 @@ spec:
                   email:
                     description: The email generated for email alert sources
                     type: string
+                  enabled:
+                    description: Whether the alert source is enabled. Disabled sources
+                      do not create alerts from incoming events.
+                    type: boolean
                   name:
                     description: The name of the alert source
                     type: string
@@ -470,25 +476,13 @@ spec:
                           type: string
                       type: object
                     type: array
-                  secretSecretRef:
-                    description: The secret used to authenticate non-email alert sources
-                    properties:
-                      key:
-                        type: string
-                      name:
-                        description: Name of the secret.
-                        type: string
-                    required:
-                    - key
-                    - name
-                    type: object
                   sourceType:
                     description: The alert source type. Value must be one of `email`,
-                      `app_dynamics`, `catchpoint`, `datadog`, `dynatrace`, `alertmanager`,
-                      `google_cloud`, `grafana`, `sentry`, `generic_webhook`, `cloud_watch`,
-                      `aws_sns`, `checkly`, `azure`, `new_relic`, `splunk`, `chronosphere`,
-                      `app_optics`, `bug_snag`, `honeycomb`, `monte_carlo`, `nagios`,
-                      `prtg`.
+                      `app_dynamics`, `catchpoint`, `cloudflare`, `kibana`, `datadog`,
+                      `dynatrace`, `alertmanager`, `google_cloud`, `grafana`, `sentry`,
+                      `generic_webhook`, `cloud_watch`, `aws_sns`, `checkly`, `azure`,
+                      `new_relic`, `splunk`, `chronosphere`, `app_optics`, `bug_snag`,
+                      `honeycomb`, `monte_carlo`, `nagios`, `prtg`.
                     type: string
                   sourceableAttributes:
                     description: Provide additional attributes for generic_webhook
@@ -621,7 +615,8 @@ spec:
                   alertSourceUrgencyRulesAttributes:
                     description: List of rules that define the conditions under which
                       the alert urgency will be set automatically based on the alert
-                      payload
+                      payload. For `kibana` sources, leaving this unset keeps the
+                      urgency rules Rootly creates with the source
                     items:
                       properties:
                         alertUrgencyId:
@@ -675,6 +670,10 @@ spec:
                     description: ID for the default alert urgency assigned to this
                       alert source
                     type: string
+                  attachOwnerGroupsToAlerts:
+                    description: Whether to attach the alert source's owning teams
+                      to its alerts. Attached teams are not paged.
+                    type: boolean
                   deduplicateAlertsByKey:
                     description: Toggle alert deduplication using deduplication key.
                       If enabled, deduplication_key_kind and deduplication_key_path
@@ -695,6 +694,10 @@ spec:
                   email:
                     description: The email generated for email alert sources
                     type: string
+                  enabled:
+                    description: Whether the alert source is enabled. Disabled sources
+                      do not create alerts from incoming events.
+                    type: boolean
                   id:
                     type: string
                   name:
@@ -773,11 +776,11 @@ spec:
                     type: array
                   sourceType:
                     description: The alert source type. Value must be one of `email`,
-                      `app_dynamics`, `catchpoint`, `datadog`, `dynatrace`, `alertmanager`,
-                      `google_cloud`, `grafana`, `sentry`, `generic_webhook`, `cloud_watch`,
-                      `aws_sns`, `checkly`, `azure`, `new_relic`, `splunk`, `chronosphere`,
-                      `app_optics`, `bug_snag`, `honeycomb`, `monte_carlo`, `nagios`,
-                      `prtg`.
+                      `app_dynamics`, `catchpoint`, `cloudflare`, `kibana`, `datadog`,
+                      `dynatrace`, `alertmanager`, `google_cloud`, `grafana`, `sentry`,
+                      `generic_webhook`, `cloud_watch`, `aws_sns`, `checkly`, `azure`,
+                      `new_relic`, `splunk`, `chronosphere`, `app_optics`, `bug_snag`,
+                      `honeycomb`, `monte_carlo`, `nagios`, `prtg`.
                     type: string
                   sourceableAttributes:
                     description: Provide additional attributes for generic_webhook

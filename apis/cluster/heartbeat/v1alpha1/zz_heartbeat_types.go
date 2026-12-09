@@ -24,6 +24,9 @@ type HeartbeatInitParameters struct {
 	// Urgency of alerts triggered when heartbeat expires.
 	AlertUrgencyID *string `json:"alertUrgencyId,omitempty" tf:"alert_urgency_id,omitempty"`
 
+	// Whether to attach this heartbeat's owning teams to the alerts it creates. Attached teams are not paged.. Value must be one of true or false
+	AttachOwnerGroupsToAlerts *bool `json:"attachOwnerGroupsToAlerts,omitempty" tf:"attach_owner_groups_to_alerts,omitempty"`
+
 	// The description of the heartbeat
 	Description *string `json:"description,omitempty" tf:"description,omitempty"`
 
@@ -32,7 +35,7 @@ type HeartbeatInitParameters struct {
 
 	Enabled *bool `json:"enabled,omitempty" tf:"enabled,omitempty"`
 
-	// When heartbeat expires
+	// Persisted expiry deadline, including up to 30 seconds of coalescing grace.
 	ExpiresAt *string `json:"expiresAt,omitempty" tf:"expires_at,omitempty"`
 
 	Interval *float64 `json:"interval,omitempty" tf:"interval,omitempty"`
@@ -40,7 +43,7 @@ type HeartbeatInitParameters struct {
 	// Value must be one of `minutes`, `hours`, `days`.
 	IntervalUnit *string `json:"intervalUnit,omitempty" tf:"interval_unit,omitempty"`
 
-	// When the heartbeat was last pinged.
+	// Last persisted heartbeat ping timestamp. Accepted pings may be coalesced for up to 30 seconds.
 	LastPingedAt *string `json:"lastPingedAt,omitempty" tf:"last_pinged_at,omitempty"`
 
 	// The name of the heartbeat
@@ -69,6 +72,9 @@ type HeartbeatObservation struct {
 	// Urgency of alerts triggered when heartbeat expires.
 	AlertUrgencyID *string `json:"alertUrgencyId,omitempty" tf:"alert_urgency_id,omitempty"`
 
+	// Whether to attach this heartbeat's owning teams to the alerts it creates. Attached teams are not paged.. Value must be one of true or false
+	AttachOwnerGroupsToAlerts *bool `json:"attachOwnerGroupsToAlerts,omitempty" tf:"attach_owner_groups_to_alerts,omitempty"`
+
 	// The description of the heartbeat
 	Description *string `json:"description,omitempty" tf:"description,omitempty"`
 
@@ -77,7 +83,7 @@ type HeartbeatObservation struct {
 
 	Enabled *bool `json:"enabled,omitempty" tf:"enabled,omitempty"`
 
-	// When heartbeat expires
+	// Persisted expiry deadline, including up to 30 seconds of coalescing grace.
 	ExpiresAt *string `json:"expiresAt,omitempty" tf:"expires_at,omitempty"`
 
 	ID *string `json:"id,omitempty" tf:"id,omitempty"`
@@ -87,7 +93,7 @@ type HeartbeatObservation struct {
 	// Value must be one of `minutes`, `hours`, `days`.
 	IntervalUnit *string `json:"intervalUnit,omitempty" tf:"interval_unit,omitempty"`
 
-	// When the heartbeat was last pinged.
+	// Last persisted heartbeat ping timestamp. Accepted pings may be coalesced for up to 30 seconds.
 	LastPingedAt *string `json:"lastPingedAt,omitempty" tf:"last_pinged_at,omitempty"`
 
 	// The name of the heartbeat
@@ -100,9 +106,6 @@ type HeartbeatObservation struct {
 
 	// List of team IDs that own this heartbeat
 	OwnerGroupIds []*string `json:"ownerGroupIds,omitempty" tf:"owner_group_ids,omitempty"`
-
-	// URL to receive heartbeat pings.
-	PingURL *string `json:"pingUrl,omitempty" tf:"ping_url,omitempty"`
 
 	// Value must be one of `waiting`, `active`, `expired`.
 	Status *string `json:"status,omitempty" tf:"status,omitempty"`
@@ -122,6 +125,10 @@ type HeartbeatParameters struct {
 	// +kubebuilder:validation:Optional
 	AlertUrgencyID *string `json:"alertUrgencyId,omitempty" tf:"alert_urgency_id,omitempty"`
 
+	// Whether to attach this heartbeat's owning teams to the alerts it creates. Attached teams are not paged.. Value must be one of true or false
+	// +kubebuilder:validation:Optional
+	AttachOwnerGroupsToAlerts *bool `json:"attachOwnerGroupsToAlerts,omitempty" tf:"attach_owner_groups_to_alerts,omitempty"`
+
 	// The description of the heartbeat
 	// +kubebuilder:validation:Optional
 	Description *string `json:"description,omitempty" tf:"description,omitempty"`
@@ -133,7 +140,7 @@ type HeartbeatParameters struct {
 	// +kubebuilder:validation:Optional
 	Enabled *bool `json:"enabled,omitempty" tf:"enabled,omitempty"`
 
-	// When heartbeat expires
+	// Persisted expiry deadline, including up to 30 seconds of coalescing grace.
 	// +kubebuilder:validation:Optional
 	ExpiresAt *string `json:"expiresAt,omitempty" tf:"expires_at,omitempty"`
 
@@ -144,7 +151,7 @@ type HeartbeatParameters struct {
 	// +kubebuilder:validation:Optional
 	IntervalUnit *string `json:"intervalUnit,omitempty" tf:"interval_unit,omitempty"`
 
-	// When the heartbeat was last pinged.
+	// Last persisted heartbeat ping timestamp. Accepted pings may be coalesced for up to 30 seconds.
 	// +kubebuilder:validation:Optional
 	LastPingedAt *string `json:"lastPingedAt,omitempty" tf:"last_pinged_at,omitempty"`
 

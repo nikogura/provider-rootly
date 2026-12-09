@@ -75,23 +75,36 @@ spec:
                 properties:
                   allTimeCoverage:
                     description: 24/7 coverage of the schedule. Value must be one
-                      of true or false
+                      of true or false.
                     type: boolean
+                  businessHours:
+                    properties:
+                      endTime:
+                        description: End time in HH:MM 24-hour format.
+                        type: string
+                      includeWeekends:
+                        description: Whether to include weekends.
+                        type: boolean
+                      startTime:
+                        description: Start time in HH:MM 24-hour format.
+                        type: string
+                    type: object
                   description:
-                    description: The description of the schedule
+                    description: The description of the schedule.
                     type: string
                   includeShadowsInSlackNotifications:
                     description: Whether shadow users are included in Slack notifications
-                      and user group syncing. Value must be one of true or false
+                      and user group syncing. Value must be one of true or false.
                     type: boolean
                   name:
-                    description: The name of the schedule
+                    description: The name of the schedule.
                     type: string
                   ownerGroupIds:
                     description: The owning teams for this schedules.
                     items:
                       type: string
                     type: array
+                    x-kubernetes-list-type: set
                   ownerUserId:
                     description: ID of user assigned as owner of the schedule. Defaults
                       to the API token's user if not specified.
@@ -104,7 +117,7 @@ spec:
                   shiftReportEnabled:
                     description: Whether the weekly shift summary report is sent.
                       Requires `slack_channel` to be set. Value must be one of true
-                      or false
+                      or false.
                     type: boolean
                   shiftReportTimeOfDay:
                     description: Time of day the weekly shift summary is sent, in
@@ -117,31 +130,35 @@ spec:
                   shiftStartNotificationsEnabled:
                     description: Whether to send a Slack message every time a new
                       shift begins. Requires `slack_channel` to be set. Value must
-                      be one of true or false
+                      be one of true or false.
                     type: boolean
                   shiftUpdateNotificationsEnabled:
                     description: Whether to send a Slack message whenever a shift
                       is updated (overrides, removed users, rotation changes, etc.).
                       Requires `slack_channel` to be set. Value must be one of true
-                      or false
+                      or false.
                     type: boolean
                   slackChannel:
-                    additionalProperties:
-                      type: string
-                    description: Map must contain two fields, `id` and `name`. Synced
-                      slack channel of the schedule
+                    properties:
+                      id:
+                        description: Slack channel ID.
+                        type: string
+                      name:
+                        description: Slack channel name.
+                        type: string
                     type: object
-                    x-kubernetes-map-type: granular
                   slackUserGroup:
-                    additionalProperties:
-                      type: string
-                    description: Map must contain two fields, `id` and `name`. Synced
-                      slack group of the schedule
+                    properties:
+                      id:
+                        description: Slack user group ID.
+                        type: string
+                      name:
+                        description: Slack user group name.
+                        type: string
                     type: object
-                    x-kubernetes-map-type: granular
                   syncLinearEnabled:
                     description: Whether the schedule is synced with Linear. Value
-                      must be one of true or false
+                      must be one of true or false.
                     type: boolean
                   timeZone:
                     description: A valid IANA time zone name. Only applicable when
@@ -163,23 +180,36 @@ spec:
                 properties:
                   allTimeCoverage:
                     description: 24/7 coverage of the schedule. Value must be one
-                      of true or false
+                      of true or false.
                     type: boolean
+                  businessHours:
+                    properties:
+                      endTime:
+                        description: End time in HH:MM 24-hour format.
+                        type: string
+                      includeWeekends:
+                        description: Whether to include weekends.
+                        type: boolean
+                      startTime:
+                        description: Start time in HH:MM 24-hour format.
+                        type: string
+                    type: object
                   description:
-                    description: The description of the schedule
+                    description: The description of the schedule.
                     type: string
                   includeShadowsInSlackNotifications:
                     description: Whether shadow users are included in Slack notifications
-                      and user group syncing. Value must be one of true or false
+                      and user group syncing. Value must be one of true or false.
                     type: boolean
                   name:
-                    description: The name of the schedule
+                    description: The name of the schedule.
                     type: string
                   ownerGroupIds:
                     description: The owning teams for this schedules.
                     items:
                       type: string
                     type: array
+                    x-kubernetes-list-type: set
                   ownerUserId:
                     description: ID of user assigned as owner of the schedule. Defaults
                       to the API token's user if not specified.
@@ -192,7 +222,7 @@ spec:
                   shiftReportEnabled:
                     description: Whether the weekly shift summary report is sent.
                       Requires `slack_channel` to be set. Value must be one of true
-                      or false
+                      or false.
                     type: boolean
                   shiftReportTimeOfDay:
                     description: Time of day the weekly shift summary is sent, in
@@ -205,31 +235,35 @@ spec:
                   shiftStartNotificationsEnabled:
                     description: Whether to send a Slack message every time a new
                       shift begins. Requires `slack_channel` to be set. Value must
-                      be one of true or false
+                      be one of true or false.
                     type: boolean
                   shiftUpdateNotificationsEnabled:
                     description: Whether to send a Slack message whenever a shift
                       is updated (overrides, removed users, rotation changes, etc.).
                       Requires `slack_channel` to be set. Value must be one of true
-                      or false
+                      or false.
                     type: boolean
                   slackChannel:
-                    additionalProperties:
-                      type: string
-                    description: Map must contain two fields, `id` and `name`. Synced
-                      slack channel of the schedule
+                    properties:
+                      id:
+                        description: Slack channel ID.
+                        type: string
+                      name:
+                        description: Slack channel name.
+                        type: string
                     type: object
-                    x-kubernetes-map-type: granular
                   slackUserGroup:
-                    additionalProperties:
-                      type: string
-                    description: Map must contain two fields, `id` and `name`. Synced
-                      slack group of the schedule
+                    properties:
+                      id:
+                        description: Slack user group ID.
+                        type: string
+                      name:
+                        description: Slack user group name.
+                        type: string
                     type: object
-                    x-kubernetes-map-type: granular
                   syncLinearEnabled:
                     description: Whether the schedule is synced with Linear. Value
-                      must be one of true or false
+                      must be one of true or false.
                     type: boolean
                   timeZone:
                     description: A valid IANA time zone name. Only applicable when
@@ -334,25 +368,38 @@ spec:
                 properties:
                   allTimeCoverage:
                     description: 24/7 coverage of the schedule. Value must be one
-                      of true or false
+                      of true or false.
                     type: boolean
+                  businessHours:
+                    properties:
+                      endTime:
+                        description: End time in HH:MM 24-hour format.
+                        type: string
+                      includeWeekends:
+                        description: Whether to include weekends.
+                        type: boolean
+                      startTime:
+                        description: Start time in HH:MM 24-hour format.
+                        type: string
+                    type: object
                   description:
-                    description: The description of the schedule
+                    description: The description of the schedule.
                     type: string
                   id:
                     type: string
                   includeShadowsInSlackNotifications:
                     description: Whether shadow users are included in Slack notifications
-                      and user group syncing. Value must be one of true or false
+                      and user group syncing. Value must be one of true or false.
                     type: boolean
                   name:
-                    description: The name of the schedule
+                    description: The name of the schedule.
                     type: string
                   ownerGroupIds:
                     description: The owning teams for this schedules.
                     items:
                       type: string
                     type: array
+                    x-kubernetes-list-type: set
                   ownerUserId:
                     description: ID of user assigned as owner of the schedule. Defaults
                       to the API token's user if not specified.
@@ -365,7 +412,7 @@ spec:
                   shiftReportEnabled:
                     description: Whether the weekly shift summary report is sent.
                       Requires `slack_channel` to be set. Value must be one of true
-                      or false
+                      or false.
                     type: boolean
                   shiftReportTimeOfDay:
                     description: Time of day the weekly shift summary is sent, in
@@ -378,31 +425,35 @@ spec:
                   shiftStartNotificationsEnabled:
                     description: Whether to send a Slack message every time a new
                       shift begins. Requires `slack_channel` to be set. Value must
-                      be one of true or false
+                      be one of true or false.
                     type: boolean
                   shiftUpdateNotificationsEnabled:
                     description: Whether to send a Slack message whenever a shift
                       is updated (overrides, removed users, rotation changes, etc.).
                       Requires `slack_channel` to be set. Value must be one of true
-                      or false
+                      or false.
                     type: boolean
                   slackChannel:
-                    additionalProperties:
-                      type: string
-                    description: Map must contain two fields, `id` and `name`. Synced
-                      slack channel of the schedule
+                    properties:
+                      id:
+                        description: Slack channel ID.
+                        type: string
+                      name:
+                        description: Slack channel name.
+                        type: string
                     type: object
-                    x-kubernetes-map-type: granular
                   slackUserGroup:
-                    additionalProperties:
-                      type: string
-                    description: Map must contain two fields, `id` and `name`. Synced
-                      slack group of the schedule
+                    properties:
+                      id:
+                        description: Slack user group ID.
+                        type: string
+                      name:
+                        description: Slack user group name.
+                        type: string
                     type: object
-                    x-kubernetes-map-type: granular
                   syncLinearEnabled:
                     description: Whether the schedule is synced with Linear. Value
-                      must be one of true or false
+                      must be one of true or false.
                     type: boolean
                   timeZone:
                     description: A valid IANA time zone name. Only applicable when

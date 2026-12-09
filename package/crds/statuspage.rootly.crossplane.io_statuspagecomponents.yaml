@@ -79,8 +79,9 @@ spec:
                       for catalog-backed components)
                     type: string
                   name:
-                    description: Name of the component (derived from the source for
-                      catalog-backed components)
+                    description: Name of the component. Returns the component's own
+                      name when set, otherwise the source's public name, otherwise
+                      the source's name
                     type: string
                   position:
                     description: Position of the component
@@ -348,8 +349,9 @@ spec:
                       for catalog-backed components)
                     type: string
                   name:
-                    description: Name of the component (derived from the source for
-                      catalog-backed components)
+                    description: Name of the component. Returns the component's own
+                      name when set, otherwise the source's public name, otherwise
+                      the source's name
                     type: string
                   position:
                     description: Position of the component
@@ -697,8 +699,9 @@ spec:
                   id:
                     type: string
                   name:
-                    description: Name of the component (derived from the source for
-                      catalog-backed components)
+                    description: Name of the component. Returns the component's own
+                      name when set, otherwise the source's public name, otherwise
+                      the source's name
                     type: string
                   position:
                     description: Position of the component

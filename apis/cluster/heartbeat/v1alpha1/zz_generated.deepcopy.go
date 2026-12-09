@@ -57,6 +57,11 @@ func (in *HeartbeatInitParameters) DeepCopyInto(out *HeartbeatInitParameters) {
 		*out = new(string)
 		**out = **in
 	}
+	if in.AttachOwnerGroupsToAlerts != nil {
+		in, out := &in.AttachOwnerGroupsToAlerts, &out.AttachOwnerGroupsToAlerts
+		*out = new(bool)
+		**out = **in
+	}
 	if in.Description != nil {
 		in, out := &in.Description, &out.Description
 		*out = new(string)
@@ -185,6 +190,11 @@ func (in *HeartbeatObservation) DeepCopyInto(out *HeartbeatObservation) {
 		*out = new(string)
 		**out = **in
 	}
+	if in.AttachOwnerGroupsToAlerts != nil {
+		in, out := &in.AttachOwnerGroupsToAlerts, &out.AttachOwnerGroupsToAlerts
+		*out = new(bool)
+		**out = **in
+	}
 	if in.Description != nil {
 		in, out := &in.Description, &out.Description
 		*out = new(string)
@@ -251,11 +261,6 @@ func (in *HeartbeatObservation) DeepCopyInto(out *HeartbeatObservation) {
 			}
 		}
 	}
-	if in.PingURL != nil {
-		in, out := &in.PingURL, &out.PingURL
-		*out = new(string)
-		**out = **in
-	}
 	if in.Status != nil {
 		in, out := &in.Status, &out.Status
 		*out = new(string)
@@ -289,6 +294,11 @@ func (in *HeartbeatParameters) DeepCopyInto(out *HeartbeatParameters) {
 	if in.AlertUrgencyID != nil {
 		in, out := &in.AlertUrgencyID, &out.AlertUrgencyID
 		*out = new(string)
+		**out = **in
+	}
+	if in.AttachOwnerGroupsToAlerts != nil {
+		in, out := &in.AttachOwnerGroupsToAlerts, &out.AttachOwnerGroupsToAlerts
+		*out = new(bool)
 		**out = **in
 	}
 	if in.Description != nil {

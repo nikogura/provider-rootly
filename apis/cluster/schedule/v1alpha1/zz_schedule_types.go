@@ -13,21 +13,63 @@ import (
 	v2 "github.com/crossplane/crossplane/apis/v2/core/v2"
 )
 
+type BusinessHoursInitParameters struct {
+
+	// End time in HH:MM 24-hour format.
+	EndTime *string `json:"endTime,omitempty" tf:"end_time,omitempty"`
+
+	// Whether to include weekends.
+	IncludeWeekends *bool `json:"includeWeekends,omitempty" tf:"include_weekends,omitempty"`
+
+	// Start time in HH:MM 24-hour format.
+	StartTime *string `json:"startTime,omitempty" tf:"start_time,omitempty"`
+}
+
+type BusinessHoursObservation struct {
+
+	// End time in HH:MM 24-hour format.
+	EndTime *string `json:"endTime,omitempty" tf:"end_time,omitempty"`
+
+	// Whether to include weekends.
+	IncludeWeekends *bool `json:"includeWeekends,omitempty" tf:"include_weekends,omitempty"`
+
+	// Start time in HH:MM 24-hour format.
+	StartTime *string `json:"startTime,omitempty" tf:"start_time,omitempty"`
+}
+
+type BusinessHoursParameters struct {
+
+	// End time in HH:MM 24-hour format.
+	// +kubebuilder:validation:Optional
+	EndTime *string `json:"endTime,omitempty" tf:"end_time,omitempty"`
+
+	// Whether to include weekends.
+	// +kubebuilder:validation:Optional
+	IncludeWeekends *bool `json:"includeWeekends,omitempty" tf:"include_weekends,omitempty"`
+
+	// Start time in HH:MM 24-hour format.
+	// +kubebuilder:validation:Optional
+	StartTime *string `json:"startTime,omitempty" tf:"start_time,omitempty"`
+}
+
 type ScheduleInitParameters struct {
 
-	// 24/7 coverage of the schedule. Value must be one of true or false
+	// 24/7 coverage of the schedule. Value must be one of true or false.
 	AllTimeCoverage *bool `json:"allTimeCoverage,omitempty" tf:"all_time_coverage,omitempty"`
 
-	// The description of the schedule
+	BusinessHours *BusinessHoursInitParameters `json:"businessHours,omitempty" tf:"business_hours,omitempty"`
+
+	// The description of the schedule.
 	Description *string `json:"description,omitempty" tf:"description,omitempty"`
 
-	// Whether shadow users are included in Slack notifications and user group syncing. Value must be one of true or false
+	// Whether shadow users are included in Slack notifications and user group syncing. Value must be one of true or false.
 	IncludeShadowsInSlackNotifications *bool `json:"includeShadowsInSlackNotifications,omitempty" tf:"include_shadows_in_slack_notifications,omitempty"`
 
-	// The name of the schedule
+	// The name of the schedule.
 	Name *string `json:"name,omitempty" tf:"name,omitempty"`
 
 	// The owning teams for this schedules.
+	// +listType=set
 	OwnerGroupIds []*string `json:"ownerGroupIds,omitempty" tf:"owner_group_ids,omitempty"`
 
 	// ID of user assigned as owner of the schedule. Defaults to the API token's user if not specified.
@@ -36,7 +78,7 @@ type ScheduleInitParameters struct {
 	// Day of week the weekly shift summary is sent. Value must be one of `monday`, `tuesday`, `wednesday`, `thursday`, `friday`, `saturday`, `sunday`.
 	ShiftReportDayOfWeek *string `json:"shiftReportDayOfWeek,omitempty" tf:"shift_report_day_of_week,omitempty"`
 
-	// Whether the weekly shift summary report is sent. Requires `slack_channel` to be set. Value must be one of true or false
+	// Whether the weekly shift summary report is sent. Requires `slack_channel` to be set. Value must be one of true or false.
 	ShiftReportEnabled *bool `json:"shiftReportEnabled,omitempty" tf:"shift_report_enabled,omitempty"`
 
 	// Time of day the weekly shift summary is sent, in `HH:MM` 24-hour format.
@@ -45,21 +87,17 @@ type ScheduleInitParameters struct {
 	// IANA time zone used for the weekly shift summary (e.g. `Australia/Sydney`).
 	ShiftReportTimeZone *string `json:"shiftReportTimeZone,omitempty" tf:"shift_report_time_zone,omitempty"`
 
-	// Whether to send a Slack message every time a new shift begins. Requires `slack_channel` to be set. Value must be one of true or false
+	// Whether to send a Slack message every time a new shift begins. Requires `slack_channel` to be set. Value must be one of true or false.
 	ShiftStartNotificationsEnabled *bool `json:"shiftStartNotificationsEnabled,omitempty" tf:"shift_start_notifications_enabled,omitempty"`
 
-	// Whether to send a Slack message whenever a shift is updated (overrides, removed users, rotation changes, etc.). Requires `slack_channel` to be set. Value must be one of true or false
+	// Whether to send a Slack message whenever a shift is updated (overrides, removed users, rotation changes, etc.). Requires `slack_channel` to be set. Value must be one of true or false.
 	ShiftUpdateNotificationsEnabled *bool `json:"shiftUpdateNotificationsEnabled,omitempty" tf:"shift_update_notifications_enabled,omitempty"`
 
-	// Map must contain two fields, `id` and `name`. Synced slack channel of the schedule
-	// +mapType=granular
-	SlackChannel map[string]*string `json:"slackChannel,omitempty" tf:"slack_channel,omitempty"`
+	SlackChannel *SlackChannelInitParameters `json:"slackChannel,omitempty" tf:"slack_channel,omitempty"`
 
-	// Map must contain two fields, `id` and `name`. Synced slack group of the schedule
-	// +mapType=granular
-	SlackUserGroup map[string]*string `json:"slackUserGroup,omitempty" tf:"slack_user_group,omitempty"`
+	SlackUserGroup *SlackUserGroupInitParameters `json:"slackUserGroup,omitempty" tf:"slack_user_group,omitempty"`
 
-	// Whether the schedule is synced with Linear. Value must be one of true or false
+	// Whether the schedule is synced with Linear. Value must be one of true or false.
 	SyncLinearEnabled *bool `json:"syncLinearEnabled,omitempty" tf:"sync_linear_enabled,omitempty"`
 
 	// A valid IANA time zone name. Only applicable when config_one_timezone_per_schedule_enabled is true for the organization.
@@ -68,21 +106,24 @@ type ScheduleInitParameters struct {
 
 type ScheduleObservation struct {
 
-	// 24/7 coverage of the schedule. Value must be one of true or false
+	// 24/7 coverage of the schedule. Value must be one of true or false.
 	AllTimeCoverage *bool `json:"allTimeCoverage,omitempty" tf:"all_time_coverage,omitempty"`
 
-	// The description of the schedule
+	BusinessHours *BusinessHoursObservation `json:"businessHours,omitempty" tf:"business_hours,omitempty"`
+
+	// The description of the schedule.
 	Description *string `json:"description,omitempty" tf:"description,omitempty"`
 
 	ID *string `json:"id,omitempty" tf:"id,omitempty"`
 
-	// Whether shadow users are included in Slack notifications and user group syncing. Value must be one of true or false
+	// Whether shadow users are included in Slack notifications and user group syncing. Value must be one of true or false.
 	IncludeShadowsInSlackNotifications *bool `json:"includeShadowsInSlackNotifications,omitempty" tf:"include_shadows_in_slack_notifications,omitempty"`
 
-	// The name of the schedule
+	// The name of the schedule.
 	Name *string `json:"name,omitempty" tf:"name,omitempty"`
 
 	// The owning teams for this schedules.
+	// +listType=set
 	OwnerGroupIds []*string `json:"ownerGroupIds,omitempty" tf:"owner_group_ids,omitempty"`
 
 	// ID of user assigned as owner of the schedule. Defaults to the API token's user if not specified.
@@ -91,7 +132,7 @@ type ScheduleObservation struct {
 	// Day of week the weekly shift summary is sent. Value must be one of `monday`, `tuesday`, `wednesday`, `thursday`, `friday`, `saturday`, `sunday`.
 	ShiftReportDayOfWeek *string `json:"shiftReportDayOfWeek,omitempty" tf:"shift_report_day_of_week,omitempty"`
 
-	// Whether the weekly shift summary report is sent. Requires `slack_channel` to be set. Value must be one of true or false
+	// Whether the weekly shift summary report is sent. Requires `slack_channel` to be set. Value must be one of true or false.
 	ShiftReportEnabled *bool `json:"shiftReportEnabled,omitempty" tf:"shift_report_enabled,omitempty"`
 
 	// Time of day the weekly shift summary is sent, in `HH:MM` 24-hour format.
@@ -100,21 +141,17 @@ type ScheduleObservation struct {
 	// IANA time zone used for the weekly shift summary (e.g. `Australia/Sydney`).
 	ShiftReportTimeZone *string `json:"shiftReportTimeZone,omitempty" tf:"shift_report_time_zone,omitempty"`
 
-	// Whether to send a Slack message every time a new shift begins. Requires `slack_channel` to be set. Value must be one of true or false
+	// Whether to send a Slack message every time a new shift begins. Requires `slack_channel` to be set. Value must be one of true or false.
 	ShiftStartNotificationsEnabled *bool `json:"shiftStartNotificationsEnabled,omitempty" tf:"shift_start_notifications_enabled,omitempty"`
 
-	// Whether to send a Slack message whenever a shift is updated (overrides, removed users, rotation changes, etc.). Requires `slack_channel` to be set. Value must be one of true or false
+	// Whether to send a Slack message whenever a shift is updated (overrides, removed users, rotation changes, etc.). Requires `slack_channel` to be set. Value must be one of true or false.
 	ShiftUpdateNotificationsEnabled *bool `json:"shiftUpdateNotificationsEnabled,omitempty" tf:"shift_update_notifications_enabled,omitempty"`
 
-	// Map must contain two fields, `id` and `name`. Synced slack channel of the schedule
-	// +mapType=granular
-	SlackChannel map[string]*string `json:"slackChannel,omitempty" tf:"slack_channel,omitempty"`
+	SlackChannel *SlackChannelObservation `json:"slackChannel,omitempty" tf:"slack_channel,omitempty"`
 
-	// Map must contain two fields, `id` and `name`. Synced slack group of the schedule
-	// +mapType=granular
-	SlackUserGroup map[string]*string `json:"slackUserGroup,omitempty" tf:"slack_user_group,omitempty"`
+	SlackUserGroup *SlackUserGroupObservation `json:"slackUserGroup,omitempty" tf:"slack_user_group,omitempty"`
 
-	// Whether the schedule is synced with Linear. Value must be one of true or false
+	// Whether the schedule is synced with Linear. Value must be one of true or false.
 	SyncLinearEnabled *bool `json:"syncLinearEnabled,omitempty" tf:"sync_linear_enabled,omitempty"`
 
 	// A valid IANA time zone name. Only applicable when config_one_timezone_per_schedule_enabled is true for the organization.
@@ -123,24 +160,28 @@ type ScheduleObservation struct {
 
 type ScheduleParameters struct {
 
-	// 24/7 coverage of the schedule. Value must be one of true or false
+	// 24/7 coverage of the schedule. Value must be one of true or false.
 	// +kubebuilder:validation:Optional
 	AllTimeCoverage *bool `json:"allTimeCoverage,omitempty" tf:"all_time_coverage,omitempty"`
 
-	// The description of the schedule
+	// +kubebuilder:validation:Optional
+	BusinessHours *BusinessHoursParameters `json:"businessHours,omitempty" tf:"business_hours,omitempty"`
+
+	// The description of the schedule.
 	// +kubebuilder:validation:Optional
 	Description *string `json:"description,omitempty" tf:"description,omitempty"`
 
-	// Whether shadow users are included in Slack notifications and user group syncing. Value must be one of true or false
+	// Whether shadow users are included in Slack notifications and user group syncing. Value must be one of true or false.
 	// +kubebuilder:validation:Optional
 	IncludeShadowsInSlackNotifications *bool `json:"includeShadowsInSlackNotifications,omitempty" tf:"include_shadows_in_slack_notifications,omitempty"`
 
-	// The name of the schedule
+	// The name of the schedule.
 	// +kubebuilder:validation:Optional
 	Name *string `json:"name,omitempty" tf:"name,omitempty"`
 
 	// The owning teams for this schedules.
 	// +kubebuilder:validation:Optional
+	// +listType=set
 	OwnerGroupIds []*string `json:"ownerGroupIds,omitempty" tf:"owner_group_ids,omitempty"`
 
 	// ID of user assigned as owner of the schedule. Defaults to the API token's user if not specified.
@@ -151,7 +192,7 @@ type ScheduleParameters struct {
 	// +kubebuilder:validation:Optional
 	ShiftReportDayOfWeek *string `json:"shiftReportDayOfWeek,omitempty" tf:"shift_report_day_of_week,omitempty"`
 
-	// Whether the weekly shift summary report is sent. Requires `slack_channel` to be set. Value must be one of true or false
+	// Whether the weekly shift summary report is sent. Requires `slack_channel` to be set. Value must be one of true or false.
 	// +kubebuilder:validation:Optional
 	ShiftReportEnabled *bool `json:"shiftReportEnabled,omitempty" tf:"shift_report_enabled,omitempty"`
 
@@ -163,31 +204,85 @@ type ScheduleParameters struct {
 	// +kubebuilder:validation:Optional
 	ShiftReportTimeZone *string `json:"shiftReportTimeZone,omitempty" tf:"shift_report_time_zone,omitempty"`
 
-	// Whether to send a Slack message every time a new shift begins. Requires `slack_channel` to be set. Value must be one of true or false
+	// Whether to send a Slack message every time a new shift begins. Requires `slack_channel` to be set. Value must be one of true or false.
 	// +kubebuilder:validation:Optional
 	ShiftStartNotificationsEnabled *bool `json:"shiftStartNotificationsEnabled,omitempty" tf:"shift_start_notifications_enabled,omitempty"`
 
-	// Whether to send a Slack message whenever a shift is updated (overrides, removed users, rotation changes, etc.). Requires `slack_channel` to be set. Value must be one of true or false
+	// Whether to send a Slack message whenever a shift is updated (overrides, removed users, rotation changes, etc.). Requires `slack_channel` to be set. Value must be one of true or false.
 	// +kubebuilder:validation:Optional
 	ShiftUpdateNotificationsEnabled *bool `json:"shiftUpdateNotificationsEnabled,omitempty" tf:"shift_update_notifications_enabled,omitempty"`
 
-	// Map must contain two fields, `id` and `name`. Synced slack channel of the schedule
 	// +kubebuilder:validation:Optional
-	// +mapType=granular
-	SlackChannel map[string]*string `json:"slackChannel,omitempty" tf:"slack_channel,omitempty"`
+	SlackChannel *SlackChannelParameters `json:"slackChannel,omitempty" tf:"slack_channel,omitempty"`
 
-	// Map must contain two fields, `id` and `name`. Synced slack group of the schedule
 	// +kubebuilder:validation:Optional
-	// +mapType=granular
-	SlackUserGroup map[string]*string `json:"slackUserGroup,omitempty" tf:"slack_user_group,omitempty"`
+	SlackUserGroup *SlackUserGroupParameters `json:"slackUserGroup,omitempty" tf:"slack_user_group,omitempty"`
 
-	// Whether the schedule is synced with Linear. Value must be one of true or false
+	// Whether the schedule is synced with Linear. Value must be one of true or false.
 	// +kubebuilder:validation:Optional
 	SyncLinearEnabled *bool `json:"syncLinearEnabled,omitempty" tf:"sync_linear_enabled,omitempty"`
 
 	// A valid IANA time zone name. Only applicable when config_one_timezone_per_schedule_enabled is true for the organization.
 	// +kubebuilder:validation:Optional
 	TimeZone *string `json:"timeZone,omitempty" tf:"time_zone,omitempty"`
+}
+
+type SlackChannelInitParameters struct {
+
+	// Slack channel ID.
+	ID *string `json:"id,omitempty" tf:"id,omitempty"`
+
+	// Slack channel name.
+	Name *string `json:"name,omitempty" tf:"name,omitempty"`
+}
+
+type SlackChannelObservation struct {
+
+	// Slack channel ID.
+	ID *string `json:"id,omitempty" tf:"id,omitempty"`
+
+	// Slack channel name.
+	Name *string `json:"name,omitempty" tf:"name,omitempty"`
+}
+
+type SlackChannelParameters struct {
+
+	// Slack channel ID.
+	// +kubebuilder:validation:Optional
+	ID *string `json:"id,omitempty" tf:"id,omitempty"`
+
+	// Slack channel name.
+	// +kubebuilder:validation:Optional
+	Name *string `json:"name,omitempty" tf:"name,omitempty"`
+}
+
+type SlackUserGroupInitParameters struct {
+
+	// Slack user group ID.
+	ID *string `json:"id,omitempty" tf:"id,omitempty"`
+
+	// Slack user group name.
+	Name *string `json:"name,omitempty" tf:"name,omitempty"`
+}
+
+type SlackUserGroupObservation struct {
+
+	// Slack user group ID.
+	ID *string `json:"id,omitempty" tf:"id,omitempty"`
+
+	// Slack user group name.
+	Name *string `json:"name,omitempty" tf:"name,omitempty"`
+}
+
+type SlackUserGroupParameters struct {
+
+	// Slack user group ID.
+	// +kubebuilder:validation:Optional
+	ID *string `json:"id,omitempty" tf:"id,omitempty"`
+
+	// Slack user group name.
+	// +kubebuilder:validation:Optional
+	Name *string `json:"name,omitempty" tf:"name,omitempty"`
 }
 
 // ScheduleSpec defines the desired state of Schedule

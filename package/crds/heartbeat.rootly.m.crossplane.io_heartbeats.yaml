@@ -69,6 +69,11 @@ spec:
                   alertUrgencyId:
                     description: Urgency of alerts triggered when heartbeat expires.
                     type: string
+                  attachOwnerGroupsToAlerts:
+                    description: Whether to attach this heartbeat's owning teams to
+                      the alerts it creates. Attached teams are not paged.. Value
+                      must be one of true or false
+                    type: boolean
                   description:
                     description: The description of the heartbeat
                     type: string
@@ -78,7 +83,8 @@ spec:
                   enabled:
                     type: boolean
                   expiresAt:
-                    description: When heartbeat expires
+                    description: Persisted expiry deadline, including up to 30 seconds
+                      of coalescing grace.
                     type: string
                   interval:
                     type: number
@@ -86,7 +92,8 @@ spec:
                     description: Value must be one of `minutes`, `hours`, `days`.
                     type: string
                   lastPingedAt:
-                    description: When the heartbeat was last pinged.
+                    description: Last persisted heartbeat ping timestamp. Accepted
+                      pings may be coalesced for up to 30 seconds.
                     type: string
                   name:
                     description: The name of the heartbeat
@@ -130,6 +137,11 @@ spec:
                   alertUrgencyId:
                     description: Urgency of alerts triggered when heartbeat expires.
                     type: string
+                  attachOwnerGroupsToAlerts:
+                    description: Whether to attach this heartbeat's owning teams to
+                      the alerts it creates. Attached teams are not paged.. Value
+                      must be one of true or false
+                    type: boolean
                   description:
                     description: The description of the heartbeat
                     type: string
@@ -139,7 +151,8 @@ spec:
                   enabled:
                     type: boolean
                   expiresAt:
-                    description: When heartbeat expires
+                    description: Persisted expiry deadline, including up to 30 seconds
+                      of coalescing grace.
                     type: string
                   interval:
                     type: number
@@ -147,7 +160,8 @@ spec:
                     description: Value must be one of `minutes`, `hours`, `days`.
                     type: string
                   lastPingedAt:
-                    description: When the heartbeat was last pinged.
+                    description: Last persisted heartbeat ping timestamp. Accepted
+                      pings may be coalesced for up to 30 seconds.
                     type: string
                   name:
                     description: The name of the heartbeat
@@ -258,6 +272,11 @@ spec:
                   alertUrgencyId:
                     description: Urgency of alerts triggered when heartbeat expires.
                     type: string
+                  attachOwnerGroupsToAlerts:
+                    description: Whether to attach this heartbeat's owning teams to
+                      the alerts it creates. Attached teams are not paged.. Value
+                      must be one of true or false
+                    type: boolean
                   description:
                     description: The description of the heartbeat
                     type: string
@@ -267,7 +286,8 @@ spec:
                   enabled:
                     type: boolean
                   expiresAt:
-                    description: When heartbeat expires
+                    description: Persisted expiry deadline, including up to 30 seconds
+                      of coalescing grace.
                     type: string
                   id:
                     type: string
@@ -277,7 +297,8 @@ spec:
                     description: Value must be one of `minutes`, `hours`, `days`.
                     type: string
                   lastPingedAt:
-                    description: When the heartbeat was last pinged.
+                    description: Last persisted heartbeat ping timestamp. Accepted
+                      pings may be coalesced for up to 30 seconds.
                     type: string
                   name:
                     description: The name of the heartbeat
@@ -295,9 +316,6 @@ spec:
                     items:
                       type: string
                     type: array
-                  pingUrl:
-                    description: URL to receive heartbeat pings.
-                    type: string
                   status:
                     description: Value must be one of `waiting`, `active`, `expired`.
                     type: string

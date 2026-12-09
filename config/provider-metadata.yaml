@@ -1,5 +1,95 @@
 name: rootlyhq/rootly
 resources:
+    Resource rootly_ai_instruction - terraform-provider-rootly:
+        subCategory: ""
+        description: 'Manages the team-wide AI instruction for one surface. Requires a personal or organization API key (team API keys get a 404) and AI instructions enabled for the team; the sre surface also needs AI SRE enabled. Import with the surface as the ID: global or sre.'
+        name: Resource rootly_ai_instruction - terraform-provider-rootly
+        title: Resource rootly_ai_instruction - terraform-provider-rootly
+        argumentDocs:
+            body: (String) The instruction text, at most 20,000 characters. Rootly trims leading and trailing whitespace, so a trailing newline from file() does not cause a diff.
+            id: (String) The ID of this resource.
+            source: '(String) The active source: custom while this resource manages it.'
+            surface: (String) Which instruction to manage. Value must be one of global, sre.
+            updated_at: (String)
+        importStatements:
+            - |-
+              resource "rootly_ai_instruction" "sre" {
+                surface = "sre"
+                body    = file("${path.module}/ai-sre-instructions.md")
+              }
+    Resource rootly_ai_investigation_rule - terraform-provider-rootly:
+        subCategory: ""
+        description: 'Manages an AI SRE investigation rule: which alerts or incidents AI SRE investigates, and how. Requires a personal or organization API key (team API keys get a 404) and AI SRE enabled for the team.'
+        name: Resource rootly_ai_investigation_rule - terraform-provider-rootly
+        title: Resource rootly_ai_investigation_rule - terraform-provider-rootly
+        argumentDocs:
+            conditions: (Block Set) All conditions must match. Leave empty to match every alert or incident of resource_type. (see below for nested schema)
+            cooldown_seconds: (Number) Minimum seconds between auto-run investigations for this rule. Defaults to 0.
+            field: '(String) Alert: summary, description, urgency, source, status, group_status, payload or alert_field:<UUID>. Incident: severity, services, groups, incident_types.'
+            id: (String) The ID of this resource.
+            instruction: (String) Extra instruction AI SRE follows when this rule matches.
+            key: (String) JSON path into the payload, when field is payload.
+            name: (String) The rule name.
+            operator: (String) Value must be one of is_one_of, contains_one_of, is_not_one_of.
+            position: (Number) Evaluation order; the first matching rule wins. Creating or deleting other rules can shift it, so leave it unset unless order matters.
+            resource_type: (String) What the rule matches. Value must be one of alert, incident.
+            status: (String) Value must be one of manual, auto_run, paused. Defaults to manual.
+            values: (List of String) Values to compare against.
+        importStatements:
+            - |-
+              resource "rootly_ai_investigation_rule" "checkout_errors" {
+                name             = "Checkout error alerts"
+                resource_type    = "alert"
+                status           = "auto_run"
+                cooldown_seconds = 900
+                instruction      = "Start with the checkout service's recent deploys."
+
+                conditions {
+                  field    = "source"
+                  operator = "is_one_of"
+                  values   = ["datadog"]
+                }
+
+                conditions {
+                  field    = "payload"
+                  key      = "service"
+                  operator = "is_one_of"
+                  values   = ["checkout"]
+                }
+              }
+    Resource rootly_alert_configuration - terraform-provider-rootly:
+        subCategory: ""
+        description: 'Manages the organization''s alert configuration. There is one per organization: creating this resource adopts the existing record, and destroying it only removes it from Terraform state without resetting anything in Rootly.'
+        name: Resource rootly_alert_configuration - terraform-provider-rootly
+        title: Resource rootly_alert_configuration - terraform-provider-rootly
+        argumentDocs:
+            alert_acknowledgment: (Attributes) Re-trigger behaviour for acknowledged alerts. Replaces the stored object as a whole. (see below for nested schema)
+            audible_contact_types: '(List of String) Channels enabled on a newly created user''s audible notification rule. At least one channel is required. Possible values: email, sms, call, device. At least one value is required.'
+            default_user_notification_settings: (Attributes) Channel defaults for new users, per urgency level. Omitted levels keep the built-in defaults; existing users are never changed. Only available to organizations with organization-wide default notification settings enabled; for other organizations, requests that set this attribute are rejected with 403. Contact support if you need it enabled. (see below for nested schema)
+            id: (String) The ID of the alert configuration.
+            manual_paging_form_settings: '(List of String) Stored entity types for the manual paging form, as configured; at least one is required. The form itself may hide a type the team cannot use yet, such as functionality. Possible values: escalation_policy, functionality, service, team, user.'
+            manual_paging_urgency_ids: (List of String) Alert urgency ids allowed when manually paging. Empty means all; deleted urgencies are left out. Only available to organizations with the manual paging urgency allowlist enabled; for other organizations, requests that set this attribute are rejected with 403. Contact support if you need it enabled.
+            quiet_contact_types: '(List of String) Channels enabled on a newly created user''s quiet notification rule. At least one channel is required. Possible values: email, sms, call, device. At least one value is required.'
+            retrigger_manual_alerts: (Boolean) Whether alerts created from a manual page also re-trigger. Changing it is rejected with 422 until the manual page re-trigger opt-out is enabled for the team.
+            timeout_enabled: (Boolean) Re-trigger an acknowledged alert after the timeout.
+            timeout_minutes: '(Number) Minutes before an acknowledged alert re-triggers. Possible values: 10, 20, 30, 40, 50, 60, 90, 120, 180, 240, 300, 360, 720, 1440.'
+        importStatements:
+            - |-
+              resource "rootly_alert_configuration" "default" {
+                # Requires a feature that must be enabled for your organization.
+                default_user_notification_settings = {
+                  audible_contact_types = ["call", "sms", "device"] # High urgency
+                  quiet_contact_types   = ["email", "device"]       # Low urgency
+                }
+
+                alert_acknowledgment = {
+                  timeout_enabled         = true
+                  timeout_minutes         = 30
+                  retrigger_manual_alerts = false
+                }
+
+                manual_paging_form_settings = ["user", "team", "escalation_policy"]
+              }
     Resource rootly_alert_field - terraform-provider-rootly:
         subCategory: ""
         name: Resource rootly_alert_field - terraform-provider-rootly
@@ -8,6 +98,7 @@ resources:
             id: (String) The ID of this resource.
             kind: (String) The kind of alert field
             name: (String) The name of the alert field
+            owner_group_ids: (List of String) IDs of the teams that own the alert field. Empty for org-wide fields.
             slug: (String, Deprecated) The slug of the alert field
         importStatements:
             - |-
@@ -33,6 +124,7 @@ resources:
             id: (String) The ID of this resource.
             json_path: (String) The JSON path to the value to group by.
             name: (String) The name of the alert group
+            owner_group_ids: '(List of String) Teams that own this alert group. Admins of an owning team can manage it, and an owned alert group can only target destinations that belong to its owning teams. Only available when owning teams for alert groups are enabled for the organization. Set this explicitly when the provider uses a team-scoped API key: omitting it makes the API assign that key''s own teams, which the key cannot later clear.'
             property_field_condition_type: (String) The condition type of the property field. Value must be one of is_one_of, is_not_one_of, contains, does_not_contain, starts_with, ends_with, matches_regex, is_empty, matches_existing_alert.
             property_field_name: (String) The name of the property field. If the property field type is selected as 'attribute', then the allowed property field names are 'summary' (for Title), 'description', 'alert_urgency' and 'external_url' (for Alert Source URL). If the property field type is selected as 'payload', then the property field name should be supplied in JSON Path syntax.
             property_field_type: (String) The type of the property field. Value must be one of attribute, payload, alert_field.
@@ -70,6 +162,8 @@ resources:
         argumentDocs:
             alert_urgency_ids: (List of String) The Alert Urgency IDs to check in the condition
             alerts_source_ids: (List of String)
+            catalog_id: (String) Dynamic destinations only. The custom catalog's ID when catalog_type is CatalogEntity.
+            catalog_type: '(String) Dynamic destinations only. The catalog the matched entity belongs to: CatalogEntity for a custom catalog. Value must be one of Service, Group, Functionality, CatalogEntity.'
             condition_groups: (Block List) Must be specified if fallback_rule is false. (see below for nested schema)
             conditionable_id: (String) The ID of the conditionable
             conditionable_type: (String) The type of the conditionable. Value must be one of AlertField.
@@ -77,8 +171,14 @@ resources:
             destinations: (Block List) (see below for nested schema)
             enabled: (Boolean)
             fallback_rule: (Boolean) Whether this is a fallback rule. Must be true if condition_groups is not specified.
+            fallback_target_id: (String) Dynamic destinations only. The ID of the fallback destination. Set together with fallback_target_type.
+            fallback_target_type: (String) Dynamic destinations only. The type of the destination paged when no catalog entity matches, more than one matches, or the lookup fails. Set together with fallback_target_id. Only available when dynamic alert routing is enabled for the organization. Value must be one of Service, Group, Functionality, EscalationPolicy, CatalogEntity.
             id: (String) The ID of this resource.
+            ignore_case: (Boolean) Whether letter case is ignored when matching. Turning it off is only available when dynamic alert routing is enabled for the organization.
+            ignore_whitespace: (Boolean) Whether whitespace is ignored when matching. Turning it off is only available when dynamic alert routing is enabled for the organization.
+            match_keys: '(Block List, Max: 2) Dynamic destinations only. How an alert value is matched to a catalog entity property. A second match key narrows the match to entities that match both. A second match key is only available when dynamic alert routing is enabled for the organization. (see below for nested schema)'
             name: (String) The name of the alert route
+            non_paging: (Boolean) Whether alerts matching this rule are left unpaged. A non-paging rule takes no destinations. Only available when dynamic alert routing is enabled for the organization.
             owning_team_ids: (List of String)
             position: (Number) The position of the alert routing rule for ordering evaluation
             property_field_condition_type: (String) Value must be one of is_one_of, is_not_one_of, contains, does_not_contain, starts_with, ends_with, matches_regex, is_empty.
@@ -86,9 +186,14 @@ resources:
             property_field_type: (String) Value must be one of attribute, payload, alert_field.
             property_field_value: (String) The value of the property field
             property_field_values: (List of String)
+            property_ref: '(String) The catalog property to match: builtin:<name> (for example builtin:name or builtin:external_id) or the ID of a text catalog field.'
             rules: (Block List) (see below for nested schema)
-            target_id: (String) The ID of the target
-            target_type: (String) The type of the target. Value must be one of Service, Group, Functionality, EscalationPolicy.
+            source_kind: (String) Where the alert value comes from. Value must be one of payload, attribute, alert_field.
+            source_ref: (String) A JSONPath into the payload for payload, an alert attribute name for attribute, or an alert field ID for alert_field.
+            strip_prefix: (String) Text removed from the start of the alert value before matching. Only available when dynamic alert routing is enabled for the organization.
+            strip_suffix: (String) Text removed from the end of the alert value before matching. Only available when dynamic alert routing is enabled for the organization.
+            target_id: (String) The ID of the target. Required for every target_type except dynamic.
+            target_type: (String) The type of the target. CatalogEntity pages the escalation policy of a custom catalog entity. dynamic pages the escalation policy of the catalog entity matched from the alert and takes catalog_type, catalog_id and match_keys instead of target_id. CatalogEntity and dynamic are only available when dynamic alert routing is enabled for the organization. Value must be one of Service, Group, Functionality, EscalationPolicy, CatalogEntity, dynamic.
         importStatements:
             - |-
               data "rootly_user" "user_1" {
@@ -185,6 +290,46 @@ resources:
                 }
 
                 rules {
+                  name              = "Owning Service Route"
+                  alerts_source_ids = [resource.rootly_alerts_source.monitoring_source.id]
+                  destinations {
+                    target_type          = "dynamic"
+                    catalog_type         = "Service"
+                    fallback_target_type = "EscalationPolicy"
+                    fallback_target_id   = rootly_escalation_policy.production_ep.id
+                    match_keys {
+                      property_ref = "builtin:name"
+                      source_kind  = "payload"
+                      source_ref   = "$.service"
+                      strip_prefix = "svc-"
+                    }
+                  }
+                  condition_groups {
+                    position = 1
+                    conditions {
+                      property_field_type           = "payload"
+                      property_field_name           = "$.environment"
+                      property_field_condition_type = "is_one_of"
+                      property_field_values         = ["production"]
+                    }
+                  }
+                }
+
+                rules {
+                  name       = "Ignore Test Alerts"
+                  non_paging = true
+                  condition_groups {
+                    position = 1
+                    conditions {
+                      property_field_type           = "payload"
+                      property_field_name           = "$.environment"
+                      property_field_condition_type = "is_one_of"
+                      property_field_values         = ["test"]
+                    }
+                  }
+                }
+
+                rules {
                   destinations {
                     target_type = "EscalationPolicy"
                     target_id   = rootly_escalation_policy.production_ep.id
@@ -197,6 +342,7 @@ resources:
         name: Resource rootly_alert_routing_rule - terraform-provider-rootly
         title: Resource rootly_alert_routing_rule - terraform-provider-rootly
         argumentDocs:
+            ai_sre_provider: (String) AI SRE provider that investigates alerts matching this rule. Null disables AI SRE for the rule. Omit to preserve an existing value; set to an empty string to disable AI SRE. Value must be one of rootly, devin.
             alerts_source_id: (String) The ID of the alerts source
             condition_groups: (Block List) The condition groups for the alert routing rule (see below for nested schema)
             condition_type: (String) The type of condition for the alert routing rule. Value must be one of all, any.
@@ -215,7 +361,7 @@ resources:
             property_field_value: (String) The value of the property field
             property_field_values: (List of String) The values of the property field
             target_id: (String) The ID of the target
-            target_type: (String) The type of the target. Please contact support if you encounter issues using Functionality as a target type.. Value must be one of Service, Group, Functionality, EscalationPolicy.
+            target_type: (String) The type of the target. Please contact support if you encounter issues using Functionality as a target type.. Value must be one of Service, Group, Functionality, EscalationPolicy, CatalogEntity.
             updated_at: (String) Date of last update
         importStatements:
             - |-
@@ -233,6 +379,7 @@ resources:
             id: (String) Unique ID of the alert urgency
             name: (String) The name of the alert urgency
             position: (Number) Position of the alert urgency
+            retrigger_timeout_minutes: (Number) Re-trigger acknowledged alerts of this urgency after N minutes; null inherits the workspace default, -1 = never.. Value must be one of -1, 10, 20, 30, 40, 50, 60, 90, 120, 180, 240, 300, 360, 720, 1440.
             team_id: (Number) The ID of the team this urgency belongs to
             urgency: (String) The urgency level
         importStatements:
@@ -259,9 +406,10 @@ resources:
             accept_threaded_emails: (Boolean) Set this to false to reject threaded emails. Value must be one of true or false
             alert_field_id: (String) The ID of the alert field
             alert_source_fields_attributes: '(Block List) List of alert fields to be added to the alert source. Note: This attribute requires the alert field feature to be enabled on your account. Contact Rootly customer support if you need assistance with this feature. (see below for nested schema)'
-            alert_source_urgency_rules_attributes: (Block List) List of rules that define the conditions under which the alert urgency will be set automatically based on the alert payload (see below for nested schema)
+            alert_source_urgency_rules_attributes: (Block List) List of rules that define the conditions under which the alert urgency will be set automatically based on the alert payload. For kibana sources, leaving this unset keeps the urgency rules Rootly creates with the source (see below for nested schema)
             alert_template_attributes: '(Block List, Max: 1) Note that when alert fields are enabled at the team level, alert template attributes cannot be provided. Use alert_source_fields_attributes instead. (see below for nested schema)'
             alert_urgency_id: (String) ID for the default alert urgency assigned to this alert source
+            attach_owner_groups_to_alerts: (Boolean) Whether to attach the alert source's owning teams to its alerts. Attached teams are not paged.
             auto_resolve: (Boolean) Set this to true to auto-resolve alerts based on field_mappings_attributes conditions. Value must be one of true or false
             condition_type: (String) The type of condition to evaluate to apply auto resolution rule. Value must be one of all, any.
             conditionable_id: (String) The ID of the conditionable. If conditionable_type is AlertField, this is the ID of the alert field.
@@ -273,7 +421,7 @@ resources:
             deduplication_key_regexp: (String) Regular expression to extract key from value found at key path.
             description: '- Alert description field'
             email: (String) The email generated for email alert sources
-            enabled: (Boolean)
+            enabled: (Boolean) Whether the alert source is enabled. Disabled sources do not create alerts from incoming events.
             external_url: '- Alert source URL/external URL field'
             field: (String) JSON path expression to extract a specific value from the alert's payload for evaluation
             field_mappings_attributes: (Block List) Specify rules to auto resolve alerts (see below for nested schema)
@@ -291,7 +439,7 @@ resources:
             resolution_rule_attributes: '(Block List, Max: 1) Provide additional attributes for email alerts source (see below for nested schema)'
             resolve_state: (String) This value is matched with the value extracted from alerts payload using JSON path in field_mappings_attributes
             secret: (String, Sensitive) The secret used to authenticate non-email alert sources
-            source_type: (String) The alert source type. Value must be one of email, app_dynamics, catchpoint, datadog, dynatrace, alertmanager, google_cloud, grafana, sentry, generic_webhook, cloud_watch, aws_sns, checkly, azure, new_relic, splunk, chronosphere, app_optics, bug_snag, honeycomb, monte_carlo, nagios, prtg.
+            source_type: (String) The alert source type. Value must be one of email, app_dynamics, catchpoint, cloudflare, kibana, datadog, dynatrace, alertmanager, google_cloud, grafana, sentry, generic_webhook, cloud_watch, aws_sns, checkly, azure, new_relic, splunk, chronosphere, app_optics, bug_snag, honeycomb, monte_carlo, nagios, prtg.
             sourceable_attributes: '(Block List, Max: 1) Provide additional attributes for generic_webhook alerts source (see below for nested schema)'
             status: (String) The status of the alert source. Value must be one of connected, setup_complete, setup_incomplete.
             template_body: (String) Liquid expression to extract a specific value from the alert's payload for evaluation
@@ -374,17 +522,70 @@ resources:
             description: (String) A description of the API key
             expires_at: (String) Expiration date
             grace_period_ends_at: (String) Grace period end date
+            group_id: (String) The group (team) ID for team API keys. Keys created via the API have exactly one group; for keys with multiple groups this is the first group.
             id: (String) The ID of this resource.
             kind: (String) The kind of the API key. Value must be one of personal, team, organization.
             last_used_at: (String) Date of last use
             name: (String) The name of the API key
             on_call_role_id: (String) The on-call role ID
             role_id: (String) The role ID
+            terraform import: .
+            token: (String, Sensitive) The API key token. Returned only when the key is created or rotated; omitted from list, show, update and delete responses.
         importStatements:
             - |-
               resource "rootly_api_key" "ci_pipeline" {
                 name       = "CI Pipeline"
                 expires_at = "2027-01-01T00:00:00Z"
+              }
+
+              resource "rootly_team" "payments" {
+                name = "Payments"
+              }
+
+              resource "rootly_api_key" "payments_team" {
+                name       = "Payments Team"
+                expires_at = "2027-01-01T00:00:00Z"
+                kind       = "team"
+                group_id   = rootly_team.payments.id
+              }
+    Resource rootly_api_key_rotation - terraform-provider-rootly:
+        subCategory: ""
+        description: 'Rotates the token of the API key that the provider is authenticated with, and exposes the new token as the sensitive token attribute. A rotation happens when the resource is created, and again whenever any argument changes (for example triggers). The new token is only returned once, at rotation time, so store it securely (for example in a secret manager) and then update the provider configuration to use it. Important notes: The API key must be the one the provider is authenticated with. The Rootly API only lets a key rotate itself. Rotating any other key returns an error.Use one rootly_api_key_rotation per provider configuration. Every instance rotates the same key. If two instances share a provider configuration, the second rotation invalidates the first one''s token. Terraform can''t detect this at plan time, so keep it to one instance (no count or for_each) per provider configuration.The provider keeps using the old token for the rest of the apply. It doesn''t switch to the new token mid-run. If grace_period_minutes is 0, or the grace period feature isn''t enabled for your organization, the old token stops working immediately, and every later API call in the same run fails. That includes refreshes of other resources. Keep the default grace period, and switch the provider to the new token before it ends.Switch the provider to the new token before the next rotation. The grace period only covers the token that was just replaced. If the provider is still configured with an older token when the key is rotated again, that older token stops working immediately.Destroying this resource doesn''t revoke or change any token. It only removes the resource from the Terraform state.'
+        name: Resource rootly_api_key_rotation - terraform-provider-rootly
+        title: Resource rootly_api_key_rotation - terraform-provider-rootly
+        argumentDocs:
+            api_key_id: (String) The ID of the API key to rotate. This must be the API key the provider is authenticated with.
+            count: or for_each) per provider configuration.
+            expires_at: (String) The expiration date of the new token, in RFC 3339 format (for example 2027-01-01T00:00:00Z), up to 5 years in the future. Defaults to 90 days after rotation if omitted. Changing this value rotates the API key again. The actual expiration date is exported as token_expires_at.
+            grace_period_ends_at: (String) The time when the previous token stops working. Null if the grace period feature isn't enabled for your organization.
+            grace_period_minutes: is 0, or the grace period feature isn't enabled for your organization, the old token stops working immediately, and every later API call in the same run fails. That includes refreshes of other resources. Keep the default grace period, and switch the provider to the new token before it ends.
+            rootly_api_key_rotation: per provider configuration.
+            token: (String, Sensitive) The new API key token issued by the rotation.
+            token_expires_at: (String) The expiration date of the new token.
+            triggers: (Map of String) Arbitrary map of values. Changing any of them rotates the API key again. Use it, for example, with time_rotating from the hashicorp/time provider to rotate on a schedule.
+        importStatements:
+            - |-
+              # Rotate the API key the provider is authenticated with every 30 days.
+              resource "time_rotating" "rootly_api_key" {
+                rotation_days = 30
+              }
+
+              resource "rootly_api_key_rotation" "this" {
+                # Must be the ID of the API key the provider is authenticated with.
+                api_key_id = "00000000-0000-0000-0000-000000000000"
+
+                # Keep the previous token valid for an hour, so the new token can be rolled out.
+                grace_period_minutes = 60
+
+                triggers = {
+                  rotation = time_rotating.rootly_api_key.id
+                }
+              }
+
+              # Store the new token, then point the provider at it.
+              resource "aws_secretsmanager_secret_version" "rootly_api_token" {
+                secret_id     = "rootly-api-token"
+                secret_string = rootly_api_key_rotation.this.token
               }
     Resource rootly_authorization - terraform-provider-rootly:
         subCategory: ""
@@ -451,6 +652,7 @@ resources:
             catalog_id: (String) The ID of the parent catalog
             catalog_property_id: (String) Unique ID of the catalog property
             description: (String)
+            escalation_policy_id: (String) The escalation policy id of the catalog entity
             external_id: (String) An external identifier for this catalog entity. Must be unique within the catalog.
             id: (String) The ID of this resource.
             managed_by: (String) Which source manages this resource (read-only).. Value must be one of web, admin_web, api, terraform, pulumi, backstage, catalog_sync.
@@ -458,6 +660,7 @@ resources:
             position: (Number) Default position of the item when displayed in a list.
             properties: (Block List) Array of property values for this catalog entity (see below for nested schema)
             public_description: (String) The status page description of the catalog entity
+            public_name: (String) The public name of the catalog entity shown on status pages instead of its name. Only used and returned when status-page-v3-phase-1 is enabled
             slug: (String, Deprecated) The slug of the catalog entity. Derived from name.
             value: (String) The value for this property
         importStatements:
@@ -480,6 +683,7 @@ resources:
         argumentDocs:
             catalog_id: (String)
             catalog_type: (String) The type of catalog the property belongs to.. Value must be one of catalog, cause, environment, functionality, incident_type, service, team.
+            description: (String) Helper text shown under the property when filling in a catalog entry.
             id: (String) The ID of this resource.
             kind: (String) Value must be one of text, reference, boolean, service, functionality, environment, group, cause, incident_type, user.
             kind_catalog_id: (String) Restricts values to items of specified catalog.
@@ -490,9 +694,10 @@ resources:
         importStatements:
             - |-
               resource "rootly_catalog_property" "support_level" {
-                catalog_id = rootly_catalog.customer_tier.id
-                name       = "Support Level"
-                kind       = "select"
+                catalog_id  = rootly_catalog.customer_tier.id
+                name        = "Support Level"
+                kind        = "select"
+                description = "Use Gold, Silver or Bronze, matching the customer's contract."
               }
     Resource rootly_cause - terraform-provider-rootly:
         subCategory: ""
@@ -506,6 +711,7 @@ resources:
             position: (Number) Position of the cause
             properties: (Block List) Array of property values for this cause. (see below for nested schema)
             public_description: (String) The status page description of the cause
+            public_name: (String) The public name of the cause shown on status pages instead of its name. Only used and returned when status-page-v3-phase-1 is enabled
             slug: (String, Deprecated) The slug of the cause
             value: (String) The property value
         importStatements:
@@ -726,7 +932,7 @@ resources:
             datalabels: '(Block List, Max: 1) (see below for nested schema)'
             datasets: (Block List) (see below for nested schema)
             description: (String)
-            display: (String) Value must be one of line_chart, line_stepped_chart, column_chart, stacked_column_chart, monitoring_chart, pie_chart, table, aggregate_value.
+            display: (String) Value must be one of line_chart, line_stepped_chart, column_chart, stacked_column_chart, monitoring_chart, pie_chart, breakdown_table, table, aggregate_value.
             enabled: (Boolean)
             filter: (Block List) (see below for nested schema)
             group_by: (String)
@@ -832,6 +1038,7 @@ resources:
             position: (Number) Position of the environment
             properties: (Block List) Array of property values for this environment. (see below for nested schema)
             public_description: (String) The status page description of the environment
+            public_name: (String) The public name of the environment shown on status pages instead of its name. Only used and returned when status-page-v3-phase-1 is enabled
             slack_aliases: (Block List) Slack Aliases associated with this environment (see below for nested schema)
             slack_channels: (Block List) Slack Channels associated with this environment (see below for nested schema)
             slug: (String, Deprecated) The slug of the environment
@@ -909,7 +1116,7 @@ resources:
             paging_strategy_configuration_strategy: (String) Value must be one of default, random, cycle, alert.
             position: (Number) Position of the escalation policy level
             team_members: (String) For targets with type=team, controls whether to notify admins, all team members, or escalate to team EP.. Value must be one of all, admins, escalate.
-            type: (String) The type of the notification target. Value must be one of team, user, schedule, slack_channel, microsoft_teams_channel, service.
+            type: (String) The type of the notification target. Value must be one of team, user, schedule, slack_channel, microsoft_teams_channel, service, ai_sre. For ai_sre, set id to the AI SRE provider (e.g. rootly) to start an AI SRE investigation when this level is reached; the level must also have at least one other target. AI SRE is only available to organizations that have the feature enabled; contact your Customer Success Manager if you are interested.
         importStatements:
             - |-
               data "rootly_user" "john" {
@@ -1051,6 +1258,19 @@ resources:
                 }
               }
 
+              # Page a Microsoft Teams channel — supply the external Teams channel ID
+              # (e.g. from the channel link: https://teams.microsoft.com/l/channel/<id>/...).
+              resource "rootly_escalation_level" "teams_channel" {
+                escalation_policy_path_id = rootly_escalation_path.default.id
+                escalation_policy_id      = rootly_escalation_policy.primary.id
+                position                  = 4
+                delay                     = 5
+                notification_target_params {
+                  type = "microsoft_teams_channel"
+                  id   = "19:49a01245b7d04e57b314b55986f771e4@thread.tacv2"
+                }
+              }
+
               # cycle-based round-robin everyone on the schedule
               resource "rootly_escalation_level" "second" {
                 escalation_policy_path_id                       = rootly_escalation_path.default.id
@@ -1083,6 +1303,22 @@ resources:
                   id   = rootly_schedule.primary.id
                 }
               }
+              # Start a Rootly AI SRE investigation when this level is reached.
+              # An ai_sre target needs at least one other target on the same level.
+              resource "rootly_escalation_level" "ai_sre" {
+                escalation_policy_path_id = rootly_escalation_path.default.id
+                escalation_policy_id      = rootly_escalation_policy.primary.id
+                position                  = 5
+                delay                     = 5
+                notification_target_params {
+                  type = "ai_sre"
+                  id   = "rootly"
+                }
+                notification_target_params {
+                  type = "schedule"
+                  id   = rootly_schedule.primary.id
+                }
+              }
     Resource rootly_escalation_path - terraform-provider-rootly:
         subCategory: ""
         name: Resource rootly_escalation_path - terraform-provider-rootly
@@ -1091,6 +1327,7 @@ resources:
             after_deferral_behavior: (String) What happens after a deferral path finishes. Required for deferral paths.. Value must be one of re_evaluate, execute_path.
             after_deferral_path_id: (String) The escalation path to execute after this deferral path when after_deferral_behavior is execute_path.
             all_day: (Boolean) Whether this time block covers the entire day
+            conditions: '(Block List, Min: 1, Max: 5) Conditions combined per match_mode, at least one per rule. A deferral_window condition matches when the alert falls inside its time blocks. Maximum of 5 conditions. (see below for nested schema)'
             default: (Boolean) Whether this escalation path is the default path. Value must be one of true or false
             end_day: (String) Value must be one of monday, tuesday, wednesday, thursday, friday, saturday, sunday.
             end_time: (String) Formatted as HH:MM
@@ -1105,11 +1342,14 @@ resources:
             monday: (Boolean) Whether the time block applies on Monday
             name: (String) The name of the escalation path
             notification_type: (String) Notification rule type
+            notification_type_fallback: (String) Paged when no notification type rule matches. Considered only when notification_type_rules are present — the path's notification_type is aligned to it; without rules it is aligned to notification_type instead. Only available when notification type conditions are enabled for the team. Value must be one of audible, quiet.
+            notification_type_rules: '(Block List, Max: 10) Rules deciding whether an alert pages audible or quiet, evaluated in order — the first matching rule''s notification_type wins, otherwise notification_type_fallback applies. When present, the path''s notification_type is aligned to notification_type_fallback. Only available when notification type conditions are enabled for the team. Maximum of 10 rules. (see below for nested schema)'
             operator: '(String) How the value should be matched. For json_path rule type: is, is_not, contains, does_not_contain. For field rule type: is, is_not, contains, does_not_contain, is_one_of, is_not_one_of, is_empty, is_not_empty, contains_key, does_not_contain_key, starts_with, does_not_start_with, matches, does_not_match. For source rule type: is, is_not, is_one_of, is_not_one_of. For related_incidents rule type: is_set, is_not_set.'
             path_type: (String) The type of escalation path. Cannot be changed after creation.. Value must be one of escalation, deferral.
             position: (Number) The position of this path in the paths for this EP.
             repeat: (Boolean) Whether this path should be repeated until someone acknowledges the alert. Value must be one of true or false
             repeat_count: (Number) The number of times this path will be executed until someone acknowledges the alert
+            retrigger_timeout_minutes: (Number) Re-trigger acknowledged alerts on this path after N minutes; null inherits the urgency/workspace default, negative = never.
             rule_type: (String) The type of the escalation path rule. Value must be one of alert_urgency, working_hour, json_path, field, service, deferral_window, source, related_incidents.
             rules: (Block List) Escalation path rules (see below for nested schema)
             saturday: (Boolean) Whether the time block applies on Saturday
@@ -1371,6 +1611,52 @@ resources:
                   team_members = "all"
                 }
               }
+              # Audible/quiet conditions on a single path - rules are evaluated in order and the
+              # first match wins, otherwise notification_type_fallback applies
+              resource "rootly_escalation_path" "conditional_notifications" {
+                name                       = "Conditional Notifications"
+                default                    = false
+                escalation_policy_id       = rootly_escalation_policy.primary.id
+                notification_type_fallback = "quiet"
+
+                # Page audibly for low urgency alerts during business hours
+                notification_type_rules {
+                  notification_type = "audible"
+                  match_mode        = "match-all-rules"
+
+                  conditions {
+                    rule_type   = "alert_urgency"
+                    urgency_ids = [data.rootly_alert_urgency.low.id]
+                  }
+
+                  conditions {
+                    rule_type = "deferral_window"
+                    time_zone = "America/New_York"
+                    time_blocks {
+                      monday     = true
+                      tuesday    = true
+                      wednesday  = true
+                      thursday   = true
+                      friday     = true
+                      start_time = "09:00"
+                      end_time   = "17:00"
+                    }
+                  }
+                }
+
+                # Stay quiet for informational alerts regardless of when they arrive
+                notification_type_rules {
+                  notification_type = "quiet"
+                  match_mode        = "match-all-rules"
+
+                  conditions {
+                    rule_type = "json_path"
+                    json_path = "$.severity"
+                    operator  = "is"
+                    value     = "info"
+                  }
+                }
+              }
     Resource rootly_escalation_policy - terraform-provider-rootly:
         subCategory: ""
         name: Resource rootly_escalation_policy - terraform-provider-rootly
@@ -1555,7 +1841,7 @@ resources:
             enabled: (Boolean)
             id: (String) The ID of this resource.
             input_kind: (String) The input kind of the form field. Value must be one of text, textarea, select, multi_select, date, datetime, number, checkbox, tags, rich_text.
-            kind: (String) The kind of the form field. Value must be one of custom, title, summary, mitigation_message, resolution_message, severity, environments, types, services, causes, functionalities, teams, status, visibility, mark_as_test, mark_as_backfilled, labels, notify_emails, trigger_manual_workflows, show_ongoing_incidents, attach_alerts, mark_as_in_triage, in_triage_at, started_at, detected_at, acknowledged_at, mitigated_at, resolved_at, closed_at, custom_sub_status, manual_starting_datetime_field.
+            kind: (String) The kind of the form field. Value must be one of custom, title, summary, mitigation_message, resolution_message, cancellation_message, severity, environments, types, services, causes, functionalities, teams, status, visibility, mark_as_test, mark_as_backfilled, labels, notify_emails, trigger_manual_workflows, show_ongoing_incidents, attach_alerts, mark_as_in_triage, in_triage_at, started_at, detected_at, acknowledged_at, mitigated_at, resolved_at, closed_at, custom_sub_status, manual_starting_datetime_field, priority, scope, exit_criteria, impact_so_far, root_cause, resolution, approved_by, reason_and_accepted_risk, re_review_date, cancellation_reason, problem_services, problem_environments, problem_functionalities, problem_teams, problem_title, problem_description, problem_incidents, problem_due_date, owner.
             name: (String) The name of the form field
             required: (List of String)
             resource_type: (String) The resource type this field belongs to. Value must be one of incident, problem.
@@ -1630,7 +1916,7 @@ resources:
         argumentDocs:
             form: (String) The form this field is placed on.
             form_field_id: (String) The form field that is placed.
-            form_set_id: (String) The form set this field is placed in.
+            form_set_id: (String) The form set this field is placed in. The form set must have the same resource_type as the form field, otherwise the request is rejected with 422.
             id: (String) The ID of this resource.
             non_editable: (Boolean) Whether the field is read-only and cannot be edited by users.. Value must be one of true or false
             placement_operator: (String) Logical operator when evaluating multiple form_field_placement_conditions with conditioned=placement. Value must be one of and, or.
@@ -1644,6 +1930,7 @@ resources:
         title: Resource rootly_form_field_placement_condition - terraform-provider-rootly
         argumentDocs:
             comparison: (String) The condition comparison.. Value must be one of equal, not_equal, is_set, is_not_set.
+            condition_group_id: (String) The condition group this condition belongs to.
             conditioned: (String) The resource or attribute the condition applies.. Value must be one of placement, required.
             form_field_id: (String) The condition field.
             form_field_placement_id: (String) The form field placement this condition applies.
@@ -1656,7 +1943,7 @@ resources:
         name: Resource rootly_form_field_position - terraform-provider-rootly
         title: Resource rootly_form_field_position - terraform-provider-rootly
         argumentDocs:
-            form: (String) The form for the position. Value must be one of web_new_incident_form, web_update_incident_form, web_incident_post_mortem_form, web_incident_mitigation_form, web_incident_resolution_form, web_incident_cancellation_form, web_scheduled_incident_form, web_update_scheduled_incident_form, incident_post_mortem, slack_new_incident_form, slack_update_incident_form, slack_update_incident_status_form, slack_incident_mitigation_form, slack_incident_resolution_form, slack_incident_cancellation_form, slack_scheduled_incident_form, slack_update_scheduled_incident_form, web_action_item_form, slack_action_item_form.
+            form: (String) The form for the position. Value must be one of web_new_incident_form, web_update_incident_form, web_incident_post_mortem_form, web_incident_mitigation_form, web_incident_resolution_form, web_incident_cancellation_form, web_scheduled_incident_form, web_update_scheduled_incident_form, incident_post_mortem, slack_new_incident_form, slack_update_incident_form, slack_update_incident_status_form, slack_incident_mitigation_form, slack_incident_resolution_form, slack_incident_cancellation_form, slack_scheduled_incident_form, slack_update_scheduled_incident_form, web_action_item_form, slack_action_item_form, google_chat_action_item_form, web_task_form, slack_task_form, google_chat_task_form.
             form_field_id: (String) The ID of the form field.
             id: (String) The ID of this resource.
             position: (Number) The position of the form_field_position
@@ -1666,10 +1953,11 @@ resources:
         name: Resource rootly_form_set - terraform-provider-rootly
         title: Resource rootly_form_set - terraform-provider-rootly
         argumentDocs:
-            forms: '(List of String) The forms included in the form set. Add custom forms using the custom form''s slug field. Or choose a built-in form: web_new_incident_form, web_update_incident_form, web_incident_post_mortem_form, web_incident_mitigation_form, web_incident_resolution_form, web_incident_cancellation_form, web_scheduled_incident_form, web_update_scheduled_incident_form, slack_new_incident_form, slack_update_incident_form, slack_update_incident_status_form, slack_incident_mitigation_form, slack_incident_resolution_form, slack_incident_cancellation_form, slack_scheduled_incident_form, slack_update_scheduled_incident_form, google_chat_new_incident_form, google_chat_update_incident_form, microsoft_teams_new_incident_form'
+            forms: '(List of String) The forms included in the form set. Add custom forms using the custom form''s slug field. Or choose a built-in form: web_new_incident_form, web_update_incident_form, web_incident_post_mortem_form, web_incident_mitigation_form, web_incident_resolution_form, web_incident_cancellation_form, web_scheduled_incident_form, web_update_scheduled_incident_form, slack_new_incident_form, slack_update_incident_form, slack_update_incident_status_form, slack_incident_mitigation_form, slack_incident_resolution_form, slack_incident_cancellation_form, slack_scheduled_incident_form, slack_update_scheduled_incident_form, google_chat_new_incident_form, google_chat_update_incident_form, google_chat_incident_mitigation_form, google_chat_incident_resolution_form, google_chat_incident_cancellation_form, google_chat_scheduled_incident_form, microsoft_teams_new_incident_form. A problem form set accepts only problem forms: web_new_problem_form, web_update_problem_form, web_problem_in_progress_form, web_problem_deferred_form, web_problem_completed_form, web_problem_cancelled_form'
             id: (String) The ID of this resource.
             is_default: (Boolean) Whether the form set is default. Value must be one of true or false
             name: (String) The name of the form set
+            resource_type: (String) The area the form set applies to. problem form sets are only returned when Problem Management is enabled.. Value must be one of incident, problem.
             slug: (String, Deprecated) The slug of the form set
         importStatements: []
     Resource rootly_form_set_condition - terraform-provider-rootly:
@@ -1688,26 +1976,27 @@ resources:
         name: Resource rootly_functionality - terraform-provider-rootly
         title: Resource rootly_functionality - terraform-provider-rootly
         argumentDocs:
-            backstage_id: '(String) The Backstage entity id associated to this functionality. eg: :namespace/:kind/:entity_name'
+            backstage_id: '(String) The Backstage entity id associated to this functionality. eg: :namespace/:kind/:entity_name. Omit to preserve an existing value; set to an empty string to clear it.'
             catalog_property_id: (String) Catalog property ID
             color: (String) The hex color of the functionality
-            cortex_id: (String) The Cortex group id associated to this functionality
+            cortex_id: (String) The Cortex group id associated to this functionality. Omit to preserve an existing value; set to an empty string to clear it.
             description: (String) The description of the functionality
             environment_ids: (List of String) Environments associated with this functionality
             escalation_policy_id: (String) The escalation policy id of the functionality
-            external_id: (String) The external id associated to this functionality
+            external_id: (String) The external id associated to this functionality. Omit to preserve an existing value; set to an empty string to clear it.
             id: (String) The ID of this resource.
             managed_by: '(String) How this functionality is managed (provenance): web, api, terraform, etc. Read-only.. Value must be one of web, admin_web, api, terraform, pulumi, backstage, catalog_sync.'
             name: (String) The name of the functionality
             notify_emails: (List of String) Emails attached to the functionality
-            opsgenie_id: (String) The Opsgenie service id associated to this functionality
-            opsgenie_team_id: (String) The Opsgenie team id associated to this functionality
+            opsgenie_id: (String) The Opsgenie service id associated to this functionality. Omit to preserve an existing value; set to an empty string to clear it.
+            opsgenie_team_id: (String) The Opsgenie team id associated to this functionality. Omit to preserve an existing value; set to an empty string to clear it.
             owner_group_ids: (List of String) Owner Teams associated with this functionality
             owner_user_ids: (List of Number) Owner Users associated with this functionality
-            pagerduty_id: (String) The PagerDuty service id associated to this functionality
+            pagerduty_id: (String) The PagerDuty service id associated to this functionality. Omit to preserve an existing value; set to an empty string to clear it.
             position: (Number) Position of the functionality
             properties: (Block List) Array of property values for this functionality. (see below for nested schema)
             public_description: (String) The status page description of the functionality
+            public_name: (String) The public name of the functionality shown on status pages instead of its name
             service_ids: (List of String) Services associated with this functionality
             service_now_ci_sys_id: (String) The Service Now CI sys id associated to this functionality
             slack_aliases: (Block List) Slack Aliases associated with this functionality (see below for nested schema)
@@ -1759,20 +2048,21 @@ resources:
             alert_description: (String) Description of alerts triggered when heartbeat expires.
             alert_summary: (String) Summary of alerts triggered when heartbeat expires.
             alert_urgency_id: (String) Urgency of alerts triggered when heartbeat expires.
+            attach_owner_groups_to_alerts: (Boolean) Whether to attach this heartbeat's owning teams to the alerts it creates. Attached teams are not paged.. Value must be one of true or false
             description: (String) The description of the heartbeat
             email_address: (String) Email address to receive heartbeat pings.
             enabled: (Boolean)
-            expires_at: (String) When heartbeat expires
+            expires_at: (String) Persisted expiry deadline, including up to 30 seconds of coalescing grace.
             id: (String) The ID of this resource.
             interval: (Number)
             interval_unit: (String) Value must be one of minutes, hours, days.
-            last_pinged_at: (String) When the heartbeat was last pinged.
+            last_pinged_at: (String) Last persisted heartbeat ping timestamp. Accepted pings may be coalesced for up to 30 seconds.
             name: (String) The name of the heartbeat
             notification_target_id: (String)
             notification_target_type: (String) The type of the notification target. Please contact support if you encounter issues using Functionality as a target type.. Value must be one of User, Group, Service, EscalationPolicy, Functionality.
             owner_group_ids: (List of String) List of team IDs that own this heartbeat
-            ping_url: (String) URL to receive heartbeat pings.
-            secret: (String) Secret used as bearer token when pinging heartbeat.
+            ping_url: (String, Sensitive) URL to receive heartbeat pings.
+            secret: (String, Sensitive) Secret used as bearer token when pinging heartbeat.
             status: (String) Value must be one of waiting, active, expired.
         importStatements:
             - |-
@@ -1786,12 +2076,44 @@ resources:
                 notification_target_id   = rootly_service.elasticsearch_prod.id
                 enabled                  = true
               }
+    Resource rootly_incident - terraform-provider-rootly:
+        subCategory: ""
+        description: Manages an incident. Set kind = "scheduled" with scheduled_for, scheduled_until and muted_service_ids to model a maintenance window that mutes paging for the given services.
+        name: Resource rootly_incident - terraform-provider-rootly
+        title: Resource rootly_incident - terraform-provider-rootly
+        argumentDocs:
+            id: (String) The ID of this resource.
+            kind: (String) The kind of the incident. Value must be one of test, test_sub, example, example_sub, normal, normal_sub, backfilled, scheduled, scheduled_sub.
+            labels: (Map of String) Labels to attach to the incident.
+            muted_service_ids: (Set of String) The service IDs to mute alerts for during maintenance. Alerts for these services are still triggered and attached to the incident, but won't page responders.
+            private: (Boolean) Whether the incident is private. Once an incident is private it cannot be made public again, so changing this from true to false is an error. Value must be one of true or false.
+            public_title: (String) The public title of the incident.
+            scheduled_for: (String) Date of when the maintenance begins, in RFC 3339 format.
+            scheduled_until: (String) Date of when the maintenance ends, in RFC 3339 format.
+            started_at: (String) Date of start, in RFC 3339 format.
+            status: (String) The status of the incident. Value must be one of in_triage, started, detected, acknowledged, mitigated, resolved, closed, cancelled, scheduled, in_progress, completed.
+            summary: (String) The summary of the incident.
+            title: (String) The title of the incident. Rootly autogenerates one if unset.
+        importStatements:
+            - |-
+              resource "rootly_service" "api" {
+                name = "api"
+              }
+
+              # Maintenance window that mutes paging for the api service while it runs.
+              resource "rootly_incident" "maintenance" {
+                title             = "Database upgrade"
+                kind              = "scheduled"
+                scheduled_for     = "2030-01-01T01:00:00Z"
+                scheduled_until   = "2030-01-01T03:00:00Z"
+                muted_service_ids = [rootly_service.api.id]
+              }
     Resource rootly_incident_permission_set - terraform-provider-rootly:
         subCategory: ""
         name: Resource rootly_incident_permission_set - terraform-provider-rootly
         title: Resource rootly_incident_permission_set - terraform-provider-rootly
         argumentDocs:
-            description: (String) The incident permission set description.
+            description: (String) A description of the incident permission set. Required when severity-based incident permissions are enabled for your organization.
             id: (String) The ID of this resource.
             name: (String) The incident permission set name.
             private_incident_permissions: (List of String) Value must be one of create, read, update, delete.
@@ -1803,24 +2125,80 @@ resources:
         name: Resource rootly_incident_permission_set_boolean - terraform-provider-rootly
         title: Resource rootly_incident_permission_set_boolean - terraform-provider-rootly
         argumentDocs:
+            applies_to_unassigned: (Boolean) Whether permissions are enabled for incident without severity. Value must be one of true or false
+            create_enabled: (Boolean) Whether permissions are enabled when creating incident. Value must be one of true or false
             enabled: (Boolean)
+            fully_enabled: (Boolean) Whether permissions are enabled for any severity incident. Value must be one of true or false
             id: (String) The ID of this resource.
             incident_permission_set_id: (String)
             kind: (String) Value must be one of publish_to_status_page, assign_incident_roles, invite_subscribers, update_summary, update_timeline, trigger_workflows, create_communications, read_communications, update_communications, delete_communications, send_communications, modify_custom_fields.
             private: (Boolean) Value must be one of true or false
-        importStatements: []
+            severity_ids: (List of String) Severity ids that determine if an incident is permitted based on matching severity
+            severity_params: '(Block List, Max: 1) Severity scoping for this permission. Null unless severity-based incident permissions are enabled for the team. (see below for nested schema)'
+        importStatements:
+            - |-
+              resource "rootly_incident_permission_set" "responders" {
+                name                         = "Responders"
+                description                  = "Can work private incidents"
+                private_incident_permissions = ["read", "update"]
+              }
+
+              # Allow updating the summary of private incidents, but only for SEV0 incidents
+              # and at incident creation time. severity_params only takes effect when
+              # severity-based incident permissions are enabled for the team.
+              resource "rootly_incident_permission_set_boolean" "update_summary" {
+                incident_permission_set_id = rootly_incident_permission_set.responders.id
+                kind                       = "update_summary"
+                private                    = true
+                enabled                    = true
+
+                severity_params {
+                  fully_enabled         = false
+                  applies_to_unassigned = false
+                  create_enabled        = true
+                  severity_ids          = [rootly_severity.sev0.id]
+                }
+              }
     Resource rootly_incident_permission_set_resource - terraform-provider-rootly:
         subCategory: ""
         name: Resource rootly_incident_permission_set_resource - terraform-provider-rootly
         title: Resource rootly_incident_permission_set_resource - terraform-provider-rootly
         argumentDocs:
+            applies_to_unassigned: (Boolean) Whether permissions are enabled for incident without severity. Value must be one of true or false
+            create_enabled: (Boolean) Whether permissions are enabled when creating incident. Value must be one of true or false
+            fully_enabled: (Boolean) Whether permissions are enabled for any severity incident. Value must be one of true or false
             id: (String) The ID of this resource.
             incident_permission_set_id: (String)
             kind: (String) Value must be one of severities, incident_types, statuses, sub_statuses.
             private: (Boolean) Value must be one of true or false
             resource_id: (String)
             resource_type: (String)
-        importStatements: []
+            severity_ids: (List of String) Severity ids that determine if an incident is permitted based on matching severity
+            severity_params: '(Block List, Max: 1) Severity scoping for this permission. Null unless severity-based incident permissions are enabled for the team. (see below for nested schema)'
+        importStatements:
+            - |-
+              resource "rootly_incident_permission_set" "responders" {
+                name                        = "Responders"
+                description                 = "Can work public incidents"
+                public_incident_permissions = ["read", "update"]
+              }
+
+              # Allow setting the SEV1 severity on public incidents, but only on incidents
+              # that are already SEV0 or SEV1. severity_params only takes effect when
+              # severity-based incident permissions are enabled for the team.
+              resource "rootly_incident_permission_set_resource" "sev1" {
+                incident_permission_set_id = rootly_incident_permission_set.responders.id
+                kind                       = "severities"
+                private                    = false
+                resource_type              = "Severity"
+                resource_id                = rootly_severity.sev1.id
+
+                severity_params {
+                  fully_enabled         = false
+                  applies_to_unassigned = false
+                  severity_ids          = [rootly_severity.sev0.id, rootly_severity.sev1.id]
+                }
+              }
     Resource rootly_incident_role - terraform-provider-rootly:
         subCategory: ""
         name: Resource rootly_incident_role - terraform-provider-rootly
@@ -1858,6 +2236,7 @@ resources:
             description: (String) The description of incident task
             id: (String) The ID of this resource.
             incident_role_id: (String)
+            position: (Number) Position of the incident task
             priority: (String) The priority of the incident task. Value must be one of high, medium, low.
             task: (String) The task of the incident task
         importStatements:
@@ -1904,6 +2283,7 @@ resources:
             position: (Number) Position of the incident type
             properties: (Block List) Array of property values for this incident type. (see below for nested schema)
             public_description: (String) The status page description of the incident type
+            public_name: (String) The public name of the incident type shown on status pages instead of its name. Only used and returned when status-page-v3-phase-1 is enabled
             slack_aliases: (Block List) Slack Aliases associated with this incident type (see below for nested schema)
             slack_channels: (Block List) Slack Channels associated with this incident type (see below for nested schema)
             slug: (String, Deprecated) The slug of the incident type
@@ -2041,12 +2421,15 @@ resources:
         name: Resource rootly_playbook - terraform-provider-rootly
         title: Resource rootly_playbook - terraform-provider-rootly
         argumentDocs:
+            cause_ids: (List of String) The Cause IDs to attach to the incident
+            content: (String) Sanitized HTML instructions. Still returned when kind is external_url, where the body may be stale — branch on kind, not on content being present.
             environment_ids: (List of String) The Environment IDs to attach to the incident
             external_url: (String) The external url of the playbook
             functionality_ids: (List of String) The Functionality IDs to attach to the incident
             group_ids: (List of String) The Team IDs to attach to the incident
             id: (String) The ID of this resource.
             incident_type_ids: (List of String) The Incident Type IDs to attach to the incident
+            kind: (String) Whether the playbook body lives in Rootly (internal_document) or at an external link (external_url).. Value must be one of internal_document, external_url.
             service_ids: (List of String) The Service IDs to attach to the incident
             severity_ids: (List of String) The Severity IDs to attach to the incident
             summary: (String) The summary of the playbook
@@ -2176,6 +2559,8 @@ resources:
         name: Resource rootly_role - terraform-provider-rootly
         title: Resource rootly_role - terraform-provider-rootly
         argumentDocs:
+            ai_automations_permissions: (List of String) Value must be one of read, manage.
+            ai_skills_permissions: (List of String) Value must be one of read, manage.
             alerts_permissions: (List of String) Value must be one of create, read.
             api_keys_permissions: (List of String) Value must be one of create, read, update, delete.
             audits_permissions: (List of String) Value must be one of create, read, update, delete.
@@ -2202,6 +2587,7 @@ resources:
             name: (String) The role name.
             paging_permissions: (List of String) Value must be one of create, read, update, delete.
             playbooks_permissions: (List of String) Value must be one of create, read, update, delete.
+            private_agent_permissions: '(List of String) Private Agent management permissions: create issues enrollment tokens, read views agent inventory and details, and delete revokes agent credentials. Create and delete can be used independently through the API; browser inventory requires read.. Value must be one of create, read, update, delete.'
             private_incidents_permissions: (List of String) Value must be one of create, read, update, delete.
             pulses_permissions: (List of String) Value must be one of create, update, read.
             retrospective_permissions: (List of String) Value must be one of create, read, update, delete.
@@ -2211,6 +2597,7 @@ resources:
             severities_permissions: (List of String) Value must be one of create, read, update, delete.
             slas_permissions: (List of String) Value must be one of create, read, update, delete.
             slug: (String, Deprecated) The role slug.
+            status_page_updates_permissions: (List of String) Value must be one of create, read, update, delete.
             status_pages_permissions: (List of String) Value must be one of create, read, update, delete.
             sub_statuses_permissions: (List of String) Value must be one of create, read, update, delete.
             webhooks_permissions: (List of String) Value must be one of create, read, update, delete.
@@ -2240,25 +2627,30 @@ resources:
               }
     Resource rootly_schedule - terraform-provider-rootly:
         subCategory: ""
+        description: Manages a schedule.
         name: Resource rootly_schedule - terraform-provider-rootly
         title: Resource rootly_schedule - terraform-provider-rootly
         argumentDocs:
-            all_time_coverage: (Boolean) 24/7 coverage of the schedule. Value must be one of true or false
-            description: (String) The description of the schedule
+            all_time_coverage: (Boolean) 24/7 coverage of the schedule. Value must be one of true or false.
+            business_hours: (Attributes) Controls shadow paging on the schedule. To enable, specify all nested attributes. To remove, set the attribute to an empty object {}. start_time and end_time are HH:MM 24-hour format strings. (see below for nested schema)
+            description: (String) The description of the schedule.
+            end_time: (String) End time in HH:MM 24-hour format.
             id: (String) The ID of this resource.
-            include_shadows_in_slack_notifications: (Boolean) Whether shadow users are included in Slack notifications and user group syncing. Value must be one of true or false
-            name: (String) The name of the schedule
-            owner_group_ids: (List of String) The owning teams for this schedules.
+            include_shadows_in_slack_notifications: (Boolean) Whether shadow users are included in Slack notifications and user group syncing. Value must be one of true or false.
+            include_weekends: (Boolean) Whether to include weekends.
+            name: (String) The name of the schedule.
+            owner_group_ids: (Set of String) The owning teams for this schedules.
             owner_user_id: (Number) ID of user assigned as owner of the schedule. Defaults to the API token's user if not specified.
             shift_report_day_of_week: (String) Day of week the weekly shift summary is sent. Value must be one of monday, tuesday, wednesday, thursday, friday, saturday, sunday.
-            shift_report_enabled: (Boolean) Whether the weekly shift summary report is sent. Requires slack_channel to be set. Value must be one of true or false
+            shift_report_enabled: (Boolean) Whether the weekly shift summary report is sent. Requires slack_channel to be set. Value must be one of true or false.
             shift_report_time_of_day: (String) Time of day the weekly shift summary is sent, in HH:MM 24-hour format.
             shift_report_time_zone: (String) IANA time zone used for the weekly shift summary (e.g. Australia/Sydney).
-            shift_start_notifications_enabled: (Boolean) Whether to send a Slack message every time a new shift begins. Requires slack_channel to be set. Value must be one of true or false
-            shift_update_notifications_enabled: (Boolean) Whether to send a Slack message whenever a shift is updated (overrides, removed users, rotation changes, etc.). Requires slack_channel to be set. Value must be one of true or false
-            slack_channel: (Map of String) Map must contain two fields, id and name. Synced slack channel of the schedule
-            slack_user_group: (Map of String) Map must contain two fields, id and name. Synced slack group of the schedule
-            sync_linear_enabled: (Boolean) Whether the schedule is synced with Linear. Value must be one of true or false
+            shift_start_notifications_enabled: (Boolean) Whether to send a Slack message every time a new shift begins. Requires slack_channel to be set. Value must be one of true or false.
+            shift_update_notifications_enabled: (Boolean) Whether to send a Slack message whenever a shift is updated (overrides, removed users, rotation changes, etc.). Requires slack_channel to be set. Value must be one of true or false.
+            slack_channel: (Attributes) Synced slack channel of the schedule. To set, specify all nested attributes. To remove, set the attribute to an empty object {}. (see below for nested schema)
+            slack_user_group: (Attributes) Synced slack group of the schedule. To set, specify all nested attributes. To remove, set the attribute to an empty object {}. (see below for nested schema)
+            start_time: (String) Start time in HH:MM 24-hour format.
+            sync_linear_enabled: (Boolean) Whether the schedule is synced with Linear. Value must be one of true or false.
             time_zone: (String) A valid IANA time zone name. Only applicable when config_one_timezone_per_schedule_enabled is true for the organization.
         importStatements:
             - |-
@@ -2364,10 +2756,10 @@ resources:
             active_all_week: (Boolean) Schedule rotation active all week?
             active_days: (Set of String) Value must be one of S, M, T, W, R, F, U.
             active_time_attributes: (Block Set) Schedule rotation's active times. (see below for nested schema)
-            active_time_type: (String) Value must be one of all_day, same_time, or custom. The value chosen will override active_time_attributes in any rootly_schedule_rotation_active_day resources linked to this rootly_schedule_rotation.
+            active_time_type: (String) Value must be one of all_day, same_time, or custom. The value chosen will override active_time_attributes in any rootly_schedule_rotation_active_day resources linked to this rootly_schedule_rotation. Defaults to all_day.
             end_time: (String) ISO8601 date and time when rotation ends. Shifts will only be created before this time.
-            handoff_day: (String) Hand off day. Only applicable for weekly/biweekly, and monthly.
-            handoff_time: (String) Hand off time. Only applicable for daily, weekly/biweekly, monthly, and custom rotations.
+            handoff_day: '- (Optional) Hand off day. Applicable for weekly/biweekly and monthly rotations.'
+            handoff_time: '- (Required) Hand off time, e.g. 09:00. Applicable for daily, weekly/biweekly, monthly, and custom rotations.'
             id: (String) The ID of this resource.
             member_id: (String) ID of the member.
             member_type: (String) Type of member. Value must be one of Schedule or User.
@@ -2375,10 +2767,10 @@ resources:
             position: (Number) Position of the schedule rotation.
             schedule_id: (String) The ID of parent schedule.
             schedule_rotation_members: (Block Set) Schedule rotation members. You can only add schedule rotation members if your account has schedule nesting feature enabled. (see below for nested schema)
-            schedule_rotationable_attributes: '(Attributes) handoff_time and/or handoff_day may be required, depending on schedule_rotationable_type. Please see API docs for options based on schedule_rotationable_type: https://docs.rootly.com/api-reference/schedulerotations/creates-a-schedule-rotation#response-data-attributes-schedule-rotationable-attributes (see below for nested schema)'
+            schedule_rotationable_attributes: '(Map of String) Schedule rotation type specific attributes. handoff_time and/or handoff_day may be required, depending on schedule_rotationable_type. The following keys are supported:'
             schedule_rotationable_type: (String) Schedule rotation type. Value must be one of ScheduleDailyRotation, ScheduleWeeklyRotation, ScheduleBiweeklyRotation, ScheduleMonthlyRotation, ScheduleCustomRotation.
-            shift_length: (Number) Shift length for custom rotation.
-            shift_length_unit: (String) Shift length unit for custom rotation. Value must be one of hours, days, weeks.
+            shift_length: '- (Optional) Shift length, as an integer (e.g. 7 or "7"). Applicable for custom rotations.'
+            shift_length_unit: '- (Optional) Shift length unit. Applicable for custom rotations. Value must be one of hours, days, weeks.'
             start_time: (String) ISO8601 date and time when rotation starts. Shifts will only be created after this time.
             time_zone: (String) A valid IANA time zone name.
         importStatements:
@@ -2723,7 +3115,7 @@ resources:
             hashicorp_vault_version: (Number) The HashiCorp Vault secret version
             id: (String) The ID of this resource.
             name: (String) The name of the secret
-            secret: (String) The redacted secret
+            secret: (String, Sensitive) The redacted secret
         importStatements:
             - |-
               resource "rootly_secret" "pagerduty_api_token" {
@@ -2735,19 +3127,19 @@ resources:
         name: Resource rootly_service - terraform-provider-rootly
         title: Resource rootly_service - terraform-provider-rootly
         argumentDocs:
-            alert_broadcast_channel: '(Block List, Max: 1) Map must contain two fields, id and name. Slack channel to broadcast alerts to (see below for nested schema)'
+            alert_broadcast_channel: '(Block List, Max: 1) Map must contain two fields, id and name. Slack channel to broadcast alerts to. To clear, supply an empty block alert_broadcast_channel {}. (see below for nested schema)'
             alert_broadcast_enabled: (Boolean) Enable alerts to be broadcasted to a specific channel. Value must be one of true or false
             alert_urgency_id: (String) The alert urgency id of the service
             alerts_email_address: (String) Email generated to send alerts to
             alerts_email_enabled: (Boolean) Enable alerts through email. Value must be one of true or false
-            backstage_id: '(String) The Backstage entity id associated to this service. eg: :namespace/:kind/:entity_name'
+            backstage_id: '(String) The Backstage entity id associated to this service. eg: :namespace/:kind/:entity_name. Omit to preserve an existing value; set to an empty string to clear it.'
             catalog_property_id: (String) Catalog property ID
             color: (String) The hex color of the service
-            cortex_id: (String) The Cortex group id associated to this service
+            cortex_id: (String) The Cortex group id associated to this service. Omit to preserve an existing value; set to an empty string to clear it.
             description: (String) The description of the service
             environment_ids: (List of String) Environments associated with this service
             escalation_policy_id: (String) The escalation policy id of the service
-            external_id: (String) The external id associated to this service
+            external_id: (String) The external id associated to this service. Omit to preserve an existing value; set to an empty string to clear it.
             github_repository_branch: '(String) The GitHub repository branch associated to this service. eg: main'
             github_repository_name: '(String) The GitHub repository name associated to this service. eg: rootlyhq/my-service'
             gitlab_repository_branch: '(String) The GitLab repository branch associated to this service. eg: main'
@@ -2759,10 +3151,10 @@ resources:
             managed_by: '(String) How this service is managed (provenance): web, api, terraform, etc. Read-only.. Value must be one of web, admin_web, api, terraform, pulumi, backstage, catalog_sync.'
             name: (String) The name of the service
             notify_emails: (List of String) Emails attached to the service
-            opsgenie_id: (String) The Opsgenie service id associated to this service
+            opsgenie_id: (String) The Opsgenie service id associated to this service. Omit to preserve an existing value; set to an empty string to clear it.
             owner_group_ids: (List of String) Owner Teams associated with this service
             owner_user_ids: (List of Number) Owner Users associated with this service
-            pagerduty_id: (String) The PagerDuty service id associated to this service
+            pagerduty_id: (String) The PagerDuty service id associated to this service. Omit to preserve an existing value; set to an empty string to clear it.
             position: (Number) Position of the service
             properties: (Block List) Array of property values for this service. (see below for nested schema)
             public_description: (String) The status page description of the service
@@ -3010,10 +3402,13 @@ resources:
         name: Resource rootly_status_page - terraform-provider-rootly
         title: Resource rootly_status_page - terraform-provider-rootly
         argumentDocs:
+            allow_email_subscribers: (Boolean) Allow users to receive notifications via email. Value must be one of true or false
+            allow_rss_atom_feeds: (Boolean) Allow users to access incident feeds via RSS/Atom. The API ignores this on private status pages. Value must be one of true or false
             allow_search_engine_index: (Boolean) Allow search engines to include your public status page in search results. Value must be one of true or false
+            allow_sms_subscribers: (Boolean) Allow users to receive notifications via SMS. Value must be one of true or false
             authentication_enabled: (Boolean) Enable authentication (deprecated - use authentication_method instead). Value must be one of true or false
             authentication_method: (String) Authentication method. Value must be one of none, password, saml.
-            authentication_password: (String) Authentication password
+            authentication_password: (String, Sensitive) Authentication password
             cname_records: (Map of String) CNAME records mapping external domain names to their DNS target values. Populated asynchronously after setting external_domain_names.
             description: (String) The description of the status page
             enabled: (Boolean)
@@ -3056,6 +3451,19 @@ resources:
                 service_ids           = [rootly_service.elasticsearch_prod.id]
                 functionality_ids     = [rootly_functionality.checkout.id]
               }
+    Resource rootly_status_page_announcement - terraform-provider-rootly:
+        subCategory: ""
+        name: Resource rootly_status_page_announcement - terraform-provider-rootly
+        title: Resource rootly_status_page_announcement - terraform-provider-rootly
+        argumentDocs:
+            body: (String) Body of the announcement
+            id: (String) The ID of this resource.
+            notify_subscribers: (Boolean) Controls if status page subscribers should be notified. Defaults to true. Value must be one of true or false
+            published_at: (String) Date the announcement was published
+            status_page_id: (String) ID of the status page the announcement was posted to
+            title: (String) Title of the announcement
+            user_id: (Number) ID of the user who posted the announcement
+        importStatements: []
     Resource rootly_status_page_component - terraform-provider-rootly:
         subCategory: ""
         description: Manages a Status Pages V3 component. This resource is in Early Access and is not generally available.
@@ -3064,7 +3472,7 @@ resources:
         argumentDocs:
             description: (String) Description of the component (derived from the source for catalog-backed components)
             id: (String) The ID of this resource.
-            name: (String) Name of the component (derived from the source for catalog-backed components)
+            name: (String) Name of the component. Returns the component's own name when set, otherwise the source's public name, otherwise the source's name
             position: (Number) Position of the component
             source_id: (String) ID of the catalog source backing the component (null for ad-hoc components)
             source_type: (String) Catalog source type backing the component (null for ad-hoc components)
@@ -3121,7 +3529,7 @@ resources:
             should_notify_subscribers: (Boolean) Controls if incident subscribers should be notified. Value must be one of true or false
             status_page_id: (String)
             title: (String) Title of the template
-            update_status: (String) Status of the event the template will populate
+            update_status: (String) Status of the event the template will populate. Allowed values depend on the team's feature flags. Value must be one of investigating, identified, monitoring, resolved, planning, scheduled, in_progress, verifying, completed, cancelled.
             update_title: (String) Title that will be used for the status page update
         importStatements: []
     Resource rootly_sub_status - terraform-provider-rootly:
@@ -3154,7 +3562,7 @@ resources:
         title: Resource rootly_team - terraform-provider-rootly
         argumentDocs:
             admin_ids: (List of Number) The user ids of the admins of this team. These users must also be present in user_ids attribute.
-            alert_broadcast_channel: '(Block List, Max: 1) Map must contain two fields, id and name. Slack channel to broadcast alerts to (see below for nested schema)'
+            alert_broadcast_channel: '(Block List, Max: 1) Map must contain two fields, id and name. Slack channel to broadcast alerts to. To clear, supply an empty block alert_broadcast_channel {}. (see below for nested schema)'
             alert_broadcast_enabled: (Boolean) Enable alerts to be broadcasted to a specific channel. Value must be one of true or false
             alert_urgency_id: (String) The alert urgency id of the team
             auto_add_members_when_attached: (Boolean) Auto add members to incident channel when team is attached. Value must be one of true or false
@@ -3175,10 +3583,12 @@ resources:
             pagertree_id: (String) The PagerTree group id associated to this team
             position: (Number) Position of the team
             properties: (Block List) Array of property values for this team. (see below for nested schema)
+            schedule_override_policy: '(String) Who can create and update overrides for schedules owned by this team: everyone in the organization, only team members, or only team admins. Users still need override permission from their on-call role. Only available when the team-level schedule override policy feature is enabled for the organization. Value must be one of everyone, members, admins.'
             service_now_ci_sys_id: (String) The Service Now CI sys id associated to this team
             slack_aliases: (Block List) Slack Aliases associated with this team (see below for nested schema)
             slack_channels: (Block List) Slack Channels associated with this team (see below for nested schema)
             slug: (String, Deprecated)
+            sync_members_with_slack_aliases: (Boolean) Mirror team membership changes to the Slack user groups listed in slack_aliases. Only takes effect when the Slack user group sync feature is enabled for the organization. Value must be one of true or false
             user_ids: (List of Number) The user ids of the members of this team.
             value: (String) The property value
             victor_ops_id: (String) The VictorOps group id associated to this team
@@ -3195,6 +3605,28 @@ resources:
               resource "rootly_team" "sre" {
                 name     = "SREs On-Call"
                 user_ids = [data.rootly_user.john.id, data.rootly_user.jane.id]
+              }
+    Resource rootly_user_incident_response_role - terraform-provider-rootly:
+        subCategory: ""
+        description: Manages a user's incident response role assignment.
+        name: Resource rootly_user_incident_response_role - terraform-provider-rootly
+        title: Resource rootly_user_incident_response_role - terraform-provider-rootly
+        argumentDocs:
+            role_id: (String) The ID of the incident response role to assign to the user. Role IDs can be found using data source rootly_role.
+            user_id: (String) The ID of the user.
+        importStatements:
+            - |-
+              data "rootly_user" "john" {
+                email = "john@acme.com"
+              }
+
+              data "rootly_role" "user" {
+                slug = "user"
+              }
+
+              resource "rootly_user_incident_response_role" "john" {
+                user_id = data.rootly_user.john.id
+                role_id = data.rootly_role.user.id
               }
     Resource rootly_user_on_call_role - terraform-provider-rootly:
         subCategory: ""
@@ -3222,13 +3654,13 @@ resources:
         argumentDocs:
             custom_headers: (Block List) Custom HTTP headers sent with each delivery. Max 10. Reserved names (Content-Type, X-Rootly-Signature, Host, etc.) are rejected. (see below for nested schema)
             enabled: (Boolean)
-            event_types: (List of String) Value must be one of incident.created, incident.updated, incident.in_triage, incident.mitigated, incident.resolved, incident.cancelled, incident.deleted, incident.scheduled.created, incident.scheduled.updated, incident.scheduled.in_progress, incident.scheduled.completed, incident.scheduled.deleted, incident_post_mortem.created, incident_post_mortem.updated, incident_post_mortem.published, incident_post_mortem.deleted, incident_status_page_event.created, incident_status_page_event.updated, incident_status_page_event.deleted, incident_event.created, incident_event.updated, incident_event.deleted, alert.created, alert.updated, pulse.created, shift.started, genius_workflow_run.queued, genius_workflow_run.started, genius_workflow_run.completed, genius_workflow_run.failed, genius_workflow_run.canceled, audit_log.created.
+            event_types: (List of String) Value must be one of incident.created, incident.updated, incident.custom_field.updated, incident.in_triage, incident.mitigated, incident.resolved, incident.cancelled, incident.deleted, incident.scheduled.created, incident.scheduled.updated, incident.scheduled.in_progress, incident.scheduled.completed, incident.scheduled.deleted, incident_post_mortem.created, incident_post_mortem.updated, incident_post_mortem.published, incident_post_mortem.deleted, incident_status_page_event.created, incident_status_page_event.updated, incident_status_page_event.deleted, incident_event.created, incident_event.updated, incident_event.deleted, alert.created, alert.updated, pulse.created, shift.started, shift.ended, genius_workflow_run.queued, genius_workflow_run.started, genius_workflow_run.completed, genius_workflow_run.failed, genius_workflow_run.canceled, audit_log.created.
             id: (String) The ID of this resource.
             name: (String) The name of the endpoint
-            secret: (String) The webhook signing secret used to verify webhook requests.
+            secret: (String, Sensitive) The webhook signing secret used to verify webhook requests.
             slug: (String, Deprecated) The slug of the endpoint
             url: (String) The URL of the endpoint.
-            value: (String)
+            value: (String, Sensitive)
         importStatements:
             - |-
               resource "rootly_webhooks_endpoint" "datadog_events" {
@@ -3245,11 +3677,14 @@ resources:
             cause_ids: (List of String)
             command: (String) Workflow command
             command_feedback_enabled: (Boolean) This will notify you back when the workflow is starting. Value must be one of true or false
-            continuously_repeat: (Boolean) When continuously repeat is true, repeat workflows aren't automatically stopped when conditions aren't met. This setting won't override your conditions set by repeat_condition_duration_since_first_run and repeat_condition_number_of_repeats parameters.. Value must be one of true or false
+            continuously_repeat: (Boolean) When continuously repeat is true, repeat workflows aren't automatically stopped when conditions aren't met. This setting won't override your conditions set by repeat_condition_duration_since_first_run and repeat_condition_number_of_repeats parameters. Value must be one of true or false
             description: (String) The description of the workflow
             enabled: (Boolean)
             environment_ids: (List of String)
+            failure_notification_channels: (Block List) Slack channels notified when a run of this workflow fails. Used when failure_notification_mode is custom. (see below for nested schema)
+            failure_notification_mode: (String) Where failure notifications for this workflow are sent. inherit uses the account default channel, custom uses failure_notification_channels, off suppresses them. Value must be one of inherit, custom, off.
             functionality_ids: (List of String)
+            group_assignment_ids: (List of String) Owning team IDs. Requires team-scoped workflows.
             group_ids: (List of String)
             id: (String) The ID of this resource.
             incident_action_item_condition: (String) Value must be one of ALL, ANY, NONE.
@@ -3274,6 +3709,8 @@ resources:
             incident_condition_label_use_regexp: (Boolean) Value must be one of true or false
             incident_condition_mitigated_at: (String) Value must be one of SET, UNSET.
             incident_condition_resolved_at: (String) Value must be one of SET, UNSET.
+            incident_condition_scheduled_for: (String) Value must be one of SET, UNSET.
+            incident_condition_scheduled_until: (String) Value must be one of SET, UNSET.
             incident_condition_service: (String) Value must be one of IS, IS NOT, ANY, CONTAINS, CONTAINS_ALL, CONTAINS_NONE, NONE, SET, UNSET.
             incident_condition_severity: (String) Value must be one of IS, IS NOT, ANY, CONTAINS, CONTAINS_ALL, CONTAINS_NONE, NONE, SET, UNSET.
             incident_condition_started_at: (String) Value must be one of SET, UNSET.
@@ -3288,14 +3725,15 @@ resources:
             incident_role_ids: (List of String)
             incident_statuses: (List of String) Value must be one of in_triage, started, detected, acknowledged, mitigated, resolved, closed, cancelled, scheduled, in_progress, completed.
             incident_type_ids: (List of String)
-            incident_visibilities: (List of String)
-            locked: (Boolean) Restricts workflow edits to admins when turned on. Only admins can set this field.. Value must be one of true or false
+            incident_visibilities: (List of Boolean)
+            locked: (Boolean) Restricts workflow edits to admins when turned on. Only admins can set this field. Value must be one of true or false
             name: (String) The title of the workflow
             position: (Number) The order which the workflow should run with other workflows.
             repeat_condition_duration_since_first_run: (String) The workflow will stop repeating if its runtime since it's first workflow run exceeds the duration set in this field
             repeat_condition_number_of_repeats: (Number) The workflow will stop repeating if the number of repeats exceeds the value set in this field
             repeat_every_duration: (String) Repeat workflow every duration
             repeat_on: (List of String) Repeat on weekdays. Value must be one of S, M, T, W, R, F, U.
+            run_once_per_resource: (Boolean) When true, the workflow runs at most once per incident. Later triggers on the same incident create a canceled run instead. Manual runs and repeats are not affected. Only applies to incident workflows. Value must be one of true or false
             service_ids: (List of String)
             severity_ids: (List of String)
             slug: (String, Deprecated) The slug of the workflow
@@ -3337,27 +3775,34 @@ resources:
             alert_condition_payload: (String) Value must be one of IS, IS NOT, ANY, CONTAINS, CONTAINS_ALL, CONTAINS_NONE, NONE, SET, UNSET.
             alert_condition_payload_use_regexp: (Boolean) Value must be one of true or false
             alert_condition_source: (String) Value must be one of IS, IS NOT, ANY, CONTAINS, CONTAINS_ALL, CONTAINS_NONE, NONE, SET, UNSET.
+            alert_condition_source_id: (String) Value must be one of IS, IS NOT, ANY, CONTAINS, CONTAINS_ALL, CONTAINS_NONE, NONE, SET, UNSET.
             alert_condition_source_use_regexp: (Boolean) Value must be one of true or false
             alert_condition_status: (String) Value must be one of IS, IS NOT, ANY, CONTAINS, CONTAINS_ALL, CONTAINS_NONE, NONE, SET, UNSET.
             alert_condition_status_use_regexp: (Boolean) Value must be one of true or false
             alert_condition_urgency: (String) Value must be one of IS, IS NOT, ANY, CONTAINS, CONTAINS_ALL, CONTAINS_NONE, NONE, SET, UNSET.
             alert_field_conditions: (Block List) (see below for nested schema)
+            alert_field_id: (String) The ID of the alert field.
             alert_labels: (List of String)
             alert_payload: (List of String)
             alert_payload_conditions: '(Block List, Max: 1) (see below for nested schema)'
             alert_query_payload: '(String) You can use jsonpath syntax. eg: $.incident.teams[*]'
+            alert_source_ids: (List of String) IDs of the alert sources the alert must come from. Use alert_sources to match on source type instead.
             alert_sources: (List of String)
             alert_statuses: (List of String)
             alert_urgency_ids: (List of String)
             cause_ids: (List of String)
             command: (String) Workflow command
             command_feedback_enabled: (Boolean) This will notify you back when the workflow is starting. Value must be one of true or false
+            condition_type: (String) Value must be one of IS, IS NOT, ANY, CONTAINS, CONTAINS_ALL, CONTAINS_NONE, NONE, SET, UNSET.
             conditions: (Block List) (see below for nested schema)
             continuously_repeat: (Boolean) When continuously repeat is true, repeat workflows aren't automatically stopped when conditions aren't met. This setting won't override your conditions set by repeat_condition_duration_since_first_run and repeat_condition_number_of_repeats parameters.. Value must be one of true or false
             description: (String) The description of the workflow
             enabled: (Boolean)
             environment_ids: (List of String)
+            failure_notification_channels: (Block List) Slack channels notified when a run of this workflow fails. Used when failure_notification_mode is custom. (see below for nested schema)
+            failure_notification_mode: (String) Where failure notifications for this workflow are sent. inherit uses the account default channel, custom uses failure_notification_channels, off suppresses them. Value must be one of inherit, custom, off.
             functionality_ids: (List of String)
+            group_assignment_ids: (List of String) Owning team IDs. Requires team-scoped workflows.
             group_ids: (List of String)
             id: (String) The ID of this resource.
             incident_role_ids: (List of String)
@@ -3372,6 +3817,7 @@ resources:
             repeat_condition_number_of_repeats: (Number) The workflow will stop repeating if the number of repeats exceeds the value set in this field
             repeat_every_duration: (String) Repeat workflow every duration
             repeat_on: (List of String) Repeat on weekdays. Value must be one of S, M, T, W, R, F, U.
+            run_once_per_resource: (Boolean) When true, the workflow runs at most once per incident. Later triggers on the same incident create a canceled run instead. Manual runs and repeats are not affected. Only applies to incident workflows. Value must be one of true or false
             service_ids: (List of String)
             severity_ids: (List of String)
             slug: (String, Deprecated) The slug of the workflow
@@ -3435,7 +3881,7 @@ resources:
             expanded: (Boolean) Whether the group is expanded or collapsed.. Value must be one of true or false
             icon: (String) An emoji icon displayed next to the workflow group.
             id: (String) The ID of this resource.
-            kind: (String) The kind of the workflow group. Value must be one of simple, incident, post_mortem, action_item, pulse, alert.
+            kind: (String) The kind of the workflow group. Value must be one of simple, incident, post_mortem, action_item, pulse, problem, alert.
             name: (String) The name of the workflow group.
             position: (Number) The position of the workflow group
             slug: (String, Deprecated) The slug of the workflow group.
@@ -3448,11 +3894,14 @@ resources:
             cause_ids: (List of String)
             command: (String) Workflow command
             command_feedback_enabled: (Boolean) This will notify you back when the workflow is starting. Value must be one of true or false
-            continuously_repeat: (Boolean) When continuously repeat is true, repeat workflows aren't automatically stopped when conditions aren't met. This setting won't override your conditions set by repeat_condition_duration_since_first_run and repeat_condition_number_of_repeats parameters.. Value must be one of true or false
+            continuously_repeat: (Boolean) When continuously repeat is true, repeat workflows aren't automatically stopped when conditions aren't met. This setting won't override your conditions set by repeat_condition_duration_since_first_run and repeat_condition_number_of_repeats parameters. Value must be one of true or false
             description: (String) The description of the workflow
             enabled: (Boolean)
             environment_ids: (List of String)
+            failure_notification_channels: (Block List) Slack channels notified when a run of this workflow fails. Used when failure_notification_mode is custom. (see below for nested schema)
+            failure_notification_mode: (String) Where failure notifications for this workflow are sent. inherit uses the account default channel, custom uses failure_notification_channels, off suppresses them. Value must be one of inherit, custom, off.
             functionality_ids: (List of String)
+            group_assignment_ids: (List of String) Owning team IDs. Requires team-scoped workflows.
             group_ids: (List of String)
             id: (String) The ID of this resource.
             incident_condition: (String) Value must be one of ALL, ANY, NONE.
@@ -3469,6 +3918,8 @@ resources:
             incident_condition_label_use_regexp: (Boolean) Value must be one of true or false
             incident_condition_mitigated_at: (String) Value must be one of SET, UNSET.
             incident_condition_resolved_at: (String) Value must be one of SET, UNSET.
+            incident_condition_scheduled_for: (String) Value must be one of SET, UNSET.
+            incident_condition_scheduled_until: (String) Value must be one of SET, UNSET.
             incident_condition_service: (String) Value must be one of IS, IS NOT, ANY, CONTAINS, CONTAINS_ALL, CONTAINS_NONE, NONE, SET, UNSET.
             incident_condition_severity: (String) Value must be one of IS, IS NOT, ANY, CONTAINS, CONTAINS_ALL, CONTAINS_NONE, NONE, SET, UNSET.
             incident_condition_started_at: (String) Value must be one of SET, UNSET.
@@ -3480,25 +3931,26 @@ resources:
             incident_inactivity_duration: (String) ex. 10 min, 1h, 3 days, 2 weeks
             incident_kinds: (List of String) Value must be one of test, test_sub, example, example_sub, normal, normal_sub, backfilled, scheduled, scheduled_sub.
             incident_labels: (List of String)
-            incident_post_mortem_condition_cause: (String) [DEPRECATED] Use incident_condition_cause instead. Value must be one of IS, IS NOT, ANY, CONTAINS, CONTAINS_ALL, CONTAINS_NONE, NONE, SET, UNSET.
+            incident_post_mortem_condition_cause: (String, Deprecated) Use incident_condition_cause instead. Value must be one of IS, IS NOT, ANY, CONTAINS, CONTAINS_ALL, CONTAINS_NONE, NONE, SET, UNSET.
             incident_role_ids: (List of String)
             incident_statuses: (List of String) Value must be one of in_triage, started, detected, acknowledged, mitigated, resolved, closed, cancelled, scheduled, in_progress, completed.
             incident_type_ids: (List of String)
-            incident_visibilities: (List of String)
-            locked: (Boolean) Restricts workflow edits to admins when turned on. Only admins can set this field.. Value must be one of true or false
+            incident_visibilities: (List of Boolean)
+            locked: (Boolean) Restricts workflow edits to admins when turned on. Only admins can set this field. Value must be one of true or false
             name: (String) The title of the workflow
             position: (Number) The order which the workflow should run with other workflows.
             repeat_condition_duration_since_first_run: (String) The workflow will stop repeating if its runtime since it's first workflow run exceeds the duration set in this field
             repeat_condition_number_of_repeats: (Number) The workflow will stop repeating if the number of repeats exceeds the value set in this field
             repeat_every_duration: (String) Repeat workflow every duration
             repeat_on: (List of String) Repeat on weekdays. Value must be one of S, M, T, W, R, F, U.
+            run_once_per_resource: (Boolean) When true, the workflow runs at most once per incident. Later triggers on the same incident create a canceled run instead. Manual runs and repeats are not affected. Only applies to incident workflows. Value must be one of true or false
             service_ids: (List of String)
             severity_ids: (List of String)
             slug: (String, Deprecated) The slug of the workflow
             sub_status_ids: (List of String)
             trigger_params: '(Block List, Max: 1) (see below for nested schema)'
             trigger_type: (String) Value must be one of incident.
-            triggers: (List of String) Actions that trigger the workflow. One of custom_fields..updated, incident_in_triage, incident_created, incident_started, incident_updated, title_updated, summary_updated, status_updated, severity_updated, environments_added, environments_removed, environments_updated, incident_types_added, incident_types_removed, incident_types_updated, services_added, services_removed, services_updated, visibility_updated, functionalities_added, functionalities_removed, functionalities_updated, teams_added, teams_removed, teams_updated, causes_added, causes_removed, causes_updated, timeline_updated, status_page_timeline_updated, role_assignments_updated, role_assignments_added, role_assignments_removed, slack_command, slack_channel_created, slack_channel_converted, microsoft_teams_channel_created, microsoft_teams_chat_created, google_chat_space_created, subscribers_updated, subscribers_added, subscribers_removed, user_joined_slack_channel, user_left_slack_channel, meeting_summary_created
+            triggers: (List of String) Actions that trigger the workflow. One of custom_fields..updated, incident_in_triage, incident_created, incident_started, incident_updated, title_updated, summary_updated, status_updated, severity_updated, notify_emails_updated, scheduled_for_updated, scheduled_until_updated, environments_added, environments_removed, environments_updated, incident_types_added, incident_types_removed, incident_types_updated, services_added, services_removed, services_updated, visibility_updated, functionalities_added, functionalities_removed, functionalities_updated, teams_added, teams_removed, teams_updated, causes_added, causes_removed, causes_updated, timeline_updated, status_page_timeline_updated, role_assignments_updated, role_assignments_added, role_assignments_removed, slack_command, slack_channel_created, slack_channel_converted, microsoft_teams_channel_created, microsoft_teams_chat_created, google_chat_space_created, subscribers_updated, subscribers_added, subscribers_removed, user_joined_slack_channel, user_left_slack_channel, meeting_summary_created
             wait: (String) Wait this duration before executing
             workflow_group_id: (String) The group this workflow belongs to.
         importStatements:
@@ -3521,6 +3973,32 @@ resources:
                 severity_ids = [data.rootly_severity.critical.id]
                 enabled      = true
               }
+
+              resource "rootly_workflow_incident" "notify-on-failure" {
+                name = "Page on-call when incident is created"
+                trigger_params {
+                  triggers = ["incident_created"]
+                }
+
+                failure_notification_mode = "custom"
+                failure_notification_channels {
+                  id   = "{{ incident.slack_channel_id }}"
+                  name = "{{ incident.slack_channel_id }}"
+                }
+                failure_notification_channels {
+                  id   = "C0123456789"
+                  name = "workflow-failures"
+                }
+              }
+
+              resource "rootly_workflow_incident" "quiet" {
+                name = "Best-effort enrichment"
+                trigger_params {
+                  triggers = ["incident_updated"]
+                }
+
+                failure_notification_mode = "off"
+              }
     Resource rootly_workflow_post_mortem - terraform-provider-rootly:
         subCategory: Workflows
         name: Resource rootly_workflow_post_mortem - terraform-provider-rootly
@@ -3529,11 +4007,14 @@ resources:
             cause_ids: (List of String)
             command: (String) Workflow command
             command_feedback_enabled: (Boolean) This will notify you back when the workflow is starting. Value must be one of true or false
-            continuously_repeat: (Boolean) When continuously repeat is true, repeat workflows aren't automatically stopped when conditions aren't met. This setting won't override your conditions set by repeat_condition_duration_since_first_run and repeat_condition_number_of_repeats parameters.. Value must be one of true or false
+            continuously_repeat: (Boolean) When continuously repeat is true, repeat workflows aren't automatically stopped when conditions aren't met. This setting won't override your conditions set by repeat_condition_duration_since_first_run and repeat_condition_number_of_repeats parameters. Value must be one of true or false
             description: (String) The description of the workflow
             enabled: (Boolean)
             environment_ids: (List of String)
+            failure_notification_channels: (Block List) Slack channels notified when a run of this workflow fails. Used when failure_notification_mode is custom. (see below for nested schema)
+            failure_notification_mode: (String) Where failure notifications for this workflow are sent. inherit uses the account default channel, custom uses failure_notification_channels, off suppresses them. Value must be one of inherit, custom, off.
             functionality_ids: (List of String)
+            group_assignment_ids: (List of String) Owning team IDs. Requires team-scoped workflows.
             group_ids: (List of String)
             id: (String) The ID of this resource.
             incident_condition: (String) Value must be one of ALL, ANY, NONE.
@@ -3550,6 +4031,8 @@ resources:
             incident_condition_label_use_regexp: (Boolean) Value must be one of true or false
             incident_condition_mitigated_at: (String) Value must be one of SET, UNSET.
             incident_condition_resolved_at: (String) Value must be one of SET, UNSET.
+            incident_condition_scheduled_for: (String) Value must be one of SET, UNSET.
+            incident_condition_scheduled_until: (String) Value must be one of SET, UNSET.
             incident_condition_service: (String) Value must be one of IS, IS NOT, ANY, CONTAINS, CONTAINS_ALL, CONTAINS_NONE, NONE, SET, UNSET.
             incident_condition_severity: (String) Value must be one of IS, IS NOT, ANY, CONTAINS, CONTAINS_ALL, CONTAINS_NONE, NONE, SET, UNSET.
             incident_condition_started_at: (String) Value must be one of SET, UNSET.
@@ -3562,20 +4045,21 @@ resources:
             incident_kinds: (List of String) Value must be one of test, test_sub, example, example_sub, normal, normal_sub, backfilled, scheduled, scheduled_sub.
             incident_labels: (List of String)
             incident_post_mortem_condition: (String) Value must be one of ALL, ANY, NONE.
-            incident_post_mortem_condition_cause: (String) [DEPRECATED] Use incident_condition_cause instead. Value must be one of IS, IS NOT, ANY, CONTAINS, CONTAINS_ALL, CONTAINS_NONE, NONE, SET, UNSET.
+            incident_post_mortem_condition_cause: (String, Deprecated) Use incident_condition_cause instead. Value must be one of IS, IS NOT, ANY, CONTAINS, CONTAINS_ALL, CONTAINS_NONE, NONE, SET, UNSET.
             incident_post_mortem_condition_status: (String) Value must be one of IS, IS NOT, ANY, CONTAINS, CONTAINS_ALL, CONTAINS_NONE, NONE, SET, UNSET.
             incident_post_mortem_statuses: (List of String) Value must be one of draft, published.
             incident_role_ids: (List of String)
             incident_statuses: (List of String) Value must be one of in_triage, started, detected, acknowledged, mitigated, resolved, closed, cancelled, scheduled, in_progress, completed.
             incident_type_ids: (List of String)
-            incident_visibilities: (List of String)
-            locked: (Boolean) Restricts workflow edits to admins when turned on. Only admins can set this field.. Value must be one of true or false
+            incident_visibilities: (List of Boolean)
+            locked: (Boolean) Restricts workflow edits to admins when turned on. Only admins can set this field. Value must be one of true or false
             name: (String) The title of the workflow
             position: (Number) The order which the workflow should run with other workflows.
             repeat_condition_duration_since_first_run: (String) The workflow will stop repeating if its runtime since it's first workflow run exceeds the duration set in this field
             repeat_condition_number_of_repeats: (Number) The workflow will stop repeating if the number of repeats exceeds the value set in this field
             repeat_every_duration: (String) Repeat workflow every duration
             repeat_on: (List of String) Repeat on weekdays. Value must be one of S, M, T, W, R, F, U.
+            run_once_per_resource: (Boolean) When true, the workflow runs at most once per incident. Later triggers on the same incident create a canceled run instead. Manual runs and repeats are not affected. Only applies to incident workflows. Value must be one of true or false
             service_ids: (List of String)
             severity_ids: (List of String)
             slug: (String, Deprecated) The slug of the workflow
@@ -3594,16 +4078,19 @@ resources:
             cause_ids: (List of String)
             command: (String) Workflow command
             command_feedback_enabled: (Boolean) This will notify you back when the workflow is starting. Value must be one of true or false
-            continuously_repeat: (Boolean) When continuously repeat is true, repeat workflows aren't automatically stopped when conditions aren't met. This setting won't override your conditions set by repeat_condition_duration_since_first_run and repeat_condition_number_of_repeats parameters.. Value must be one of true or false
+            continuously_repeat: (Boolean) When continuously repeat is true, repeat workflows aren't automatically stopped when conditions aren't met. This setting won't override your conditions set by repeat_condition_duration_since_first_run and repeat_condition_number_of_repeats parameters. Value must be one of true or false
             description: (String) The description of the workflow
             enabled: (Boolean)
             environment_ids: (List of String)
+            failure_notification_channels: (Block List) Slack channels notified when a run of this workflow fails. Used when failure_notification_mode is custom. (see below for nested schema)
+            failure_notification_mode: (String) Where failure notifications for this workflow are sent. inherit uses the account default channel, custom uses failure_notification_channels, off suppresses them. Value must be one of inherit, custom, off.
             functionality_ids: (List of String)
+            group_assignment_ids: (List of String) Owning team IDs. Requires team-scoped workflows.
             group_ids: (List of String)
             id: (String) The ID of this resource.
             incident_role_ids: (List of String)
             incident_type_ids: (List of String)
-            locked: (Boolean) Restricts workflow edits to admins when turned on. Only admins can set this field.. Value must be one of true or false
+            locked: (Boolean) Restricts workflow edits to admins when turned on. Only admins can set this field. Value must be one of true or false
             name: (String) The title of the workflow
             position: (Number) The order which the workflow should run with other workflows.
             pulse_condition: (String) Value must be one of ALL, ANY, NONE.
@@ -3621,6 +4108,7 @@ resources:
             repeat_condition_number_of_repeats: (Number) The workflow will stop repeating if the number of repeats exceeds the value set in this field
             repeat_every_duration: (String) Repeat workflow every duration
             repeat_on: (List of String) Repeat on weekdays. Value must be one of S, M, T, W, R, F, U.
+            run_once_per_resource: (Boolean) When true, the workflow runs at most once per incident. Later triggers on the same incident create a canceled run instead. Manual runs and repeats are not affected. Only applies to incident workflows. Value must be one of true or false
             service_ids: (List of String)
             severity_ids: (List of String)
             slug: (String, Deprecated) The slug of the workflow
@@ -3649,22 +4137,26 @@ resources:
             cause_ids: (List of String)
             command: (String) Workflow command
             command_feedback_enabled: (Boolean) This will notify you back when the workflow is starting. Value must be one of true or false
-            continuously_repeat: (Boolean) When continuously repeat is true, repeat workflows aren't automatically stopped when conditions aren't met. This setting won't override your conditions set by repeat_condition_duration_since_first_run and repeat_condition_number_of_repeats parameters.. Value must be one of true or false
+            continuously_repeat: (Boolean) When continuously repeat is true, repeat workflows aren't automatically stopped when conditions aren't met. This setting won't override your conditions set by repeat_condition_duration_since_first_run and repeat_condition_number_of_repeats parameters. Value must be one of true or false
             description: (String) The description of the workflow
             enabled: (Boolean)
             environment_ids: (List of String)
+            failure_notification_channels: (Block List) Slack channels notified when a run of this workflow fails. Used when failure_notification_mode is custom. (see below for nested schema)
+            failure_notification_mode: (String) Where failure notifications for this workflow are sent. inherit uses the account default channel, custom uses failure_notification_channels, off suppresses them. Value must be one of inherit, custom, off.
             functionality_ids: (List of String)
+            group_assignment_ids: (List of String) Owning team IDs. Requires team-scoped workflows.
             group_ids: (List of String)
             id: (String) The ID of this resource.
             incident_role_ids: (List of String)
             incident_type_ids: (List of String)
-            locked: (Boolean) Restricts workflow edits to admins when turned on. Only admins can set this field.. Value must be one of true or false
+            locked: (Boolean) Restricts workflow edits to admins when turned on. Only admins can set this field. Value must be one of true or false
             name: (String) The title of the workflow
             position: (Number) The order which the workflow should run with other workflows.
             repeat_condition_duration_since_first_run: (String) The workflow will stop repeating if its runtime since it's first workflow run exceeds the duration set in this field
             repeat_condition_number_of_repeats: (Number) The workflow will stop repeating if the number of repeats exceeds the value set in this field
             repeat_every_duration: (String) Repeat workflow every duration
             repeat_on: (List of String) Repeat on weekdays. Value must be one of S, M, T, W, R, F, U.
+            run_once_per_resource: (Boolean) When true, the workflow runs at most once per incident. Later triggers on the same incident create a canceled run instead. Manual runs and repeats are not affected. Only applies to incident workflows. Value must be one of true or false
             service_ids: (List of String)
             severity_ids: (List of String)
             slug: (String, Deprecated) The slug of the workflow
@@ -3773,6 +4265,8 @@ resources:
             name: (String) Name of the workflow task
             playbook_id: (String) The playbook id if bookmark is of an incident playbook
             position: (Number) The position of the workflow task (1 being top of list)
+            retry_count: (Number) Number of times to retry on rate-limit (HTTP 429) responses (0-4). 0 disables retry.
+            retry_wait_time: (Number) Seconds to wait before each retry (1-15). Retry-After header is honored when present and <= 90s, taking the larger of retry_wait_time and the header value.
             skip_on_failure: (Boolean) Skip workflow task if any failures
             task_params: '(Block List, Min: 1, Max: 1) The parameters for this workflow task. (see below for nested schema)'
             task_type: (String)
@@ -3857,6 +4351,8 @@ resources:
             id: (String) The ID of this resource.
             name: (String) Name of the workflow task
             position: (Number) The position of the workflow task (1 being top of list)
+            retry_count: (Number) Number of times to retry on rate-limit (HTTP 429) responses (0-4). 0 disables retry.
+            retry_wait_time: (Number) Seconds to wait before each retry (1-15). Retry-After header is honored when present and <= 90s, taking the larger of retry_wait_time and the header value.
             skip_on_failure: (Boolean) Skip workflow task if any failures
             task_params: '(Block List, Min: 1, Max: 1) The parameters for this workflow task. (see below for nested schema)'
             task_type: (String)
@@ -3900,6 +4396,41 @@ resources:
             position: (Number) The position of the workflow task (1 being top of list)
             post_to_incident_timeline: (Boolean) Value must be one of true or false
             post_to_slack_channels: (Block List) (see below for nested schema)
+            skip_on_failure: (Boolean) Skip workflow task if any failures
+            task_params: '(Block List, Min: 1, Max: 1) The parameters for this workflow task. (see below for nested schema)'
+            task_type: (String)
+            workflow_id: (String) The ID of the parent workflow
+        importStatements: []
+    Resource rootly_workflow_task_attach_retrospective_pdf_to_freshservice_ticket - terraform-provider-rootly:
+        subCategory: Workflow Tasks
+        description: Manages workflow attach_retrospective_pdf_to_freshservice_ticket task.
+        name: Resource rootly_workflow_task_attach_retrospective_pdf_to_freshservice_ticket - terraform-provider-rootly
+        title: Resource rootly_workflow_task_attach_retrospective_pdf_to_freshservice_ticket - terraform-provider-rootly
+        argumentDocs:
+            enabled: (Boolean) Enable/disable this workflow task
+            filename: (String) The attachment filename
+            id: (String) The ID of this resource.
+            name: (String) Name of the workflow task
+            position: (Number) The position of the workflow task (1 being top of list)
+            skip_on_failure: (Boolean) Skip workflow task if any failures
+            task_params: '(Block List, Min: 1, Max: 1) The parameters for this workflow task. (see below for nested schema)'
+            task_type: (String)
+            ticket_id: (String) The Freshservice ticket id
+            workflow_id: (String) The ID of the parent workflow
+        importStatements: []
+    Resource rootly_workflow_task_attach_retrospective_pdf_to_jira_issue - terraform-provider-rootly:
+        subCategory: Workflow Tasks
+        description: Manages workflow attach_retrospective_pdf_to_jira_issue task.
+        name: Resource rootly_workflow_task_attach_retrospective_pdf_to_jira_issue - terraform-provider-rootly
+        title: Resource rootly_workflow_task_attach_retrospective_pdf_to_jira_issue - terraform-provider-rootly
+        argumentDocs:
+            enabled: (Boolean) Enable/disable this workflow task
+            filename: (String) The attachment filename
+            id: (String) The ID of this resource.
+            integration: (Map of String) Map must contain two fields, id and name. Specify integration id if you have more than one Jira instance
+            issue_id: (String) The issue id
+            name: (String) Name of the workflow task
+            position: (Number) The position of the workflow task (1 being top of list)
             skip_on_failure: (Boolean) Skip workflow task if any failures
             task_params: '(Block List, Min: 1, Max: 1) The parameters for this workflow task. (see below for nested schema)'
             task_type: (String)
@@ -4047,6 +4578,8 @@ resources:
             name: (String) Name of the workflow task
             position: (Number) The position of the workflow task (1 being top of list)
             privacy: (String) Value must be one of private, public.
+            retry_count: (Number) Number of times to retry on rate-limit (HTTP 429) responses (0-4). 0 disables retry.
+            retry_wait_time: (Number) Seconds to wait before each retry (1-15). Retry-After header is honored when present and <= 90s, taking the larger of retry_wait_time and the header value.
             skip_on_failure: (Boolean) Skip workflow task if any failures
             task_params: '(Block List, Min: 1, Max: 1) The parameters for this workflow task. (see below for nested schema)'
             task_type: (String)
@@ -4395,6 +4928,7 @@ resources:
         title: Resource rootly_workflow_task_create_google_docs_page - terraform-provider-rootly
         argumentDocs:
             content: (String) The page content
+            document_mode: (String) Page setup for the Google Doc. pageless makes the doc pageless; pages leaves the page setup unchanged unless the Google Doc template is pageless. Value must be one of pages, pageless.
             drive: (Map of String) Map must contain two fields, id and name.
             enabled: (Boolean) Enable/disable this workflow task
             id: (String) The ID of this resource.
@@ -4459,6 +4993,7 @@ resources:
         argumentDocs:
             conference_solution_key: (String) [DEPRECATED] Sets the video conference type attached to the meeting. Value must be one of eventHangout, eventNamedHangout, hangoutsMeet, addOn.
             description: (String) [DEPRECATED] The meeting description
+            enable_google_meet_bot_auto_join: (Boolean) Invite the signed-in Rootly bot to the meeting so it joins without waiting to be admitted. Only takes effect when the Google Meet integration's auto-join setting is on and the integration has calendar event access; setting it to false turns auto-join off for this task. Value must be one of true or false
             enabled: (Boolean) Enable/disable this workflow task
             id: (String) The ID of this resource.
             name: (String) Name of the workflow task
@@ -4467,6 +5002,8 @@ resources:
             post_to_slack_channels: (Block List) (see below for nested schema)
             record_meeting: (Boolean) Rootly AI will record the meeting and automatically generate a transcript and summary from your meeting. Value must be one of true or false
             recording_mode: (String) The video layout for the bot's recording (e.g. speaker_view, gallery_view, gallery_view_v2, audio_only). Value must be one of speaker_view, gallery_view, gallery_view_v2, audio_only.
+            retry_count: (Number) Number of times to retry on rate-limit (HTTP 429) responses (0-4). 0 disables retry.
+            retry_wait_time: (Number) Seconds to wait before each retry (1-15). Retry-After header is honored when present and <= 90s, taking the larger of retry_wait_time and the header value.
             skip_on_failure: (Boolean) Skip workflow task if any failures
             summary: (String) [DEPRECATED] The meeting summary
             task_params: '(Block List, Min: 1, Max: 1) The parameters for this workflow task. (see below for nested schema)'
@@ -4787,7 +5324,7 @@ resources:
             duration: (String) The duration. Eg.  "NONE", "REMINDER", or a integer greater than 0.
             enabled: (Boolean) Enable/disable this workflow task
             id: (String) The ID of this resource.
-            labels: (List of String)
+            labels: (String) The task labels
             name: (String) Name of the workflow task
             position: (Number) The position of the workflow task (1 being top of list)
             priority: (Map of String) Map must contain two fields, id and name. The priority id and display name
@@ -4809,6 +5346,8 @@ resources:
             content: (String) Custom page content with liquid templating support. When provided, only this content will be rendered (no default sections)
             enabled: (Boolean) Enable/disable this workflow task
             id: (String) The ID of this resource.
+            include_follow_ups: (Boolean) Include follow-up items in the page. Defaults to true. Value must be one of true or false
+            include_timeline: (Boolean) Include the incident timeline in the page. Defaults to true. Value must be one of true or false
             mark_post_mortem_as_published: (Boolean) Value must be one of true or false
             name: (String) Name of the workflow task
             parent_page: (Map of String) Map must contain two fields, id and name. The parent page id and display name
@@ -5051,6 +5590,8 @@ resources:
             name: (String) Name of the workflow task
             position: (Number) The position of the workflow task (1 being top of list)
             private: (String) Value must be one of auto, true, false.
+            retry_count: (Number) Number of times to retry on rate-limit (HTTP 429) responses (0-4). 0 disables retry.
+            retry_wait_time: (Number) Seconds to wait before each retry (1-15). Retry-After header is honored when present and <= 90s, taking the larger of retry_wait_time and the header value.
             skip_on_failure: (Boolean) Skip workflow task if any failures
             task_params: '(Block List, Min: 1, Max: 1) The parameters for this workflow task. (see below for nested schema)'
             task_type: (String)
@@ -5065,9 +5606,16 @@ resources:
         title: Resource rootly_workflow_task_create_sub_incident - terraform-provider-rootly
         argumentDocs:
             enabled: (Boolean) Enable/disable this workflow task
+            environment_ids: (List of String) Array of environment UUIDs. Inherited from the parent incident when blank
+            functionality_ids: (List of String) Array of functionality UUIDs. Inherited from the parent incident when blank
+            group_ids: (List of String) Array of group/team UUIDs. Inherited from the parent incident when blank
             id: (String) The ID of this resource.
+            incident_type_ids: (List of String) Array of incident type UUIDs. Inherited from the parent incident when blank
             name: (String) Name of the workflow task
             position: (Number) The position of the workflow task (1 being top of list)
+            private: (Boolean) Make the sub incident private. Cannot make it public when the parent incident is private. Value must be one of true or false
+            service_ids: (List of String) Array of service UUIDs. Inherited from the parent incident when blank
+            severity_id: (String) Inherited from the parent incident when blank
             skip_on_failure: (Boolean) Skip workflow task if any failures
             summary: (String) The sub incident summary
             task_params: '(Block List, Min: 1, Max: 1) The parameters for this workflow task. (see below for nested schema)'
@@ -5125,7 +5673,7 @@ resources:
             enabled: (Boolean) Enable/disable this workflow task
             id: (String) The ID of this resource.
             name: (String) Name of the workflow task
-            password: (String) The meeting password
+            password: (String, Sensitive) The meeting password
             position: (Number) The position of the workflow task (1 being top of list)
             post_to_incident_timeline: (Boolean) Value must be one of true or false
             post_to_slack_channels: (Block List) (see below for nested schema)
@@ -5191,12 +5739,14 @@ resources:
             enabled: (Boolean) Enable/disable this workflow task
             id: (String) The ID of this resource.
             name: (String) Name of the workflow task
-            password: (String) The meeting password
+            password: (String, Sensitive) The meeting password
             position: (Number) The position of the workflow task (1 being top of list)
             post_to_incident_timeline: (Boolean) Value must be one of true or false
             post_to_slack_channels: (Block List) (see below for nested schema)
             record_meeting: (Boolean) Rootly AI will record the meeting and automatically generate a transcript and summary from your meeting. Value must be one of true or false
             recording_mode: (String) The video layout for the bot's recording (e.g. speaker_view, gallery_view, gallery_view_v2, audio_only). Value must be one of speaker_view, gallery_view, gallery_view_v2, audio_only.
+            retry_count: (Number) Number of times to retry on rate-limit (HTTP 429) responses (0-4). 0 disables retry.
+            retry_wait_time: (Number) Seconds to wait before each retry (1-15). Retry-After header is honored when present and <= 90s, taking the larger of retry_wait_time and the header value.
             skip_on_failure: (Boolean) Skip workflow task if any failures
             task_params: '(Block List, Min: 1, Max: 1) The parameters for this workflow task. (see below for nested schema)'
             task_type: (String)
@@ -5308,7 +5858,9 @@ resources:
             enabled: (Boolean) Enable/disable this workflow task
             event_message: (String)
             event_url: (String)
-            headers: (String) JSON map of HTTP headers
+            expected_response_headers: (Map of String) Map of valid HTTP header names to reg
+            follow_redirects: (Boolean) Whether to follow HTTP 3xx redirects. Defaults to true. Set to false to treat redirect responses as-is. Value must be one of true or false
+            headers: (String, Sensitive) JSON map of HTTP headers
             id: (String) The ID of this resource.
             method: (String) HTTP method. Value must be one of GET, POST, PATCH, PUT, DELETE, OPTIONS.
             name: (String) Name of the workflow task
@@ -5670,6 +6222,8 @@ resources:
             status_page_id: (String)
             status_page_ids: (List of String) Publishes the update to every listed status page. This field is in limited Early Access; contact Rootly Support to request access. When set, it takes precedence over status_page_id and the first entry becomes status_page_id.
             status_page_template: (Map of String) Map must contain two fields, id and name.
+            sync_incident_components: (Boolean) When true, every run also publishes the incident's tagged services and functionalities that are components on the target page. Defaults to true when selected_component_keys is empty. This field is in Early Access and is not generally available; contact Rootly Support to request access. Value must be one of true or false
+            synced_component_status: (String) Default impact status for components synced from the incident. The default only applies to newly synced components and to ones with no earlier status on the incident's updates on a page. A synced component with an earlier status keeps its most recent status there. Defaults to degraded_performance. A component also listed in selected_component_keys keeps its selected_component_statuses entry. Value must be one of operational, degraded_performance, partial_outage, major_outage.
             task_params: '(Block List, Min: 1, Max: 1) The parameters for this workflow task. (see below for nested schema)'
             task_type: (String)
             workflow_id: (String) The ID of the parent workflow
@@ -5760,6 +6314,8 @@ resources:
             id: (String) The ID of this resource.
             name: (String) Name of the workflow task
             position: (Number) The position of the workflow task (1 being top of list)
+            retry_count: (Number) Number of times to retry on rate-limit (HTTP 429) responses (0-4). 0 disables retry.
+            retry_wait_time: (Number) Seconds to wait before each retry (1-15). Retry-After header is honored when present and <= 90s, taking the larger of retry_wait_time and the header value.
             skip_on_failure: (Boolean) Skip workflow task if any failures
             task_params: '(Block List, Min: 1, Max: 1) The parameters for this workflow task. (see below for nested schema)'
             task_type: (String)
@@ -6044,6 +6600,7 @@ resources:
         name: Resource rootly_workflow_task_send_slack_blocks - terraform-provider-rootly
         title: Resource rootly_workflow_task_send_slack_blocks - terraform-provider-rootly
         argumentDocs:
+            allow_cross_workflow_threading: (Boolean) When set to true, allows workflows from different sources (e.g. different incidents or alerts) to thread together on the same parent message. Value must be one of true or false
             attachments: (String) Support liquid markup. Needs to be a valid JSON string after liquid is parsed
             blocks: (String) Support liquid markup. Needs to be a valid JSON string after liquid is parsed
             broadcast_thread_reply_to_channel: (Boolean) Value must be one of true or false
@@ -6055,8 +6612,10 @@ resources:
             parent_message_thread_task: (Map of String) Map must contain two fields, id and name. A hash where [id] is the task id of the parent task that sent a message, and [name] is the name of the parent task
             pin_to_channel: (Boolean) Value must be one of true or false
             position: (Number) The position of the workflow task (1 being top of list)
+            retry_count: (Number) Number of times to retry on rate-limit (HTTP 429) responses (0-4). 0 disables retry.
+            retry_wait_time: (Number) Seconds to wait before each retry (1-15). Retry-After header is honored when present and <= 90s, taking the larger of retry_wait_time and the header value.
             send_as_ephemeral: (Boolean) Value must be one of true or false
-            send_only_as_threaded_message: (Boolean) When set to true, if the parent for this threaded message cannot be found the message will be skipped.. Value must be one of true or false
+            send_only_as_threaded_message: (Boolean) When set to true, if the parent for this threaded message cannot be found the message will be skipped. Value must be one of true or false
             skip_on_failure: (Boolean) Skip workflow task if any failures
             slack_user_groups: (Block List) (see below for nested schema)
             slack_users: (Block List) (see below for nested schema)
@@ -6111,6 +6670,7 @@ resources:
         title: Resource rootly_workflow_task_send_slack_message - terraform-provider-rootly
         argumentDocs:
             actionables: (List of String) Value must be one of update_summary, update_status, archive_channel, manage_incident_roles, update_incident, all_commands, leave_feedback, manage_form_fields, manage_action_items, view_tasks, add_pagerduty_responders, add_opsgenie_responders, add_victor_ops_responders, update_status_page, pause_reminder, snooze_reminder, restart_reminder, cancel_incident, delete_message.
+            allow_cross_workflow_threading: (Boolean) When set to true, allows workflows from different sources (e.g. different incidents or alerts) to thread together on the same parent message. Value must be one of true or false
             broadcast_thread_reply_to_channel: (Boolean) Value must be one of true or false
             channels: (Block List) (see below for nested schema)
             color: (String) A hex color
@@ -6120,8 +6680,10 @@ resources:
             parent_message_thread_task: (Map of String) Map must contain two fields, id and name. A hash where [id] is the task id of the parent task that sent a message, and [name] is the name of the parent task
             pin_to_channel: (Boolean) Value must be one of true or false
             position: (Number) The position of the workflow task (1 being top of list)
+            retry_count: (Number) Number of times to retry on rate-limit (HTTP 429) responses (0-4). 0 disables retry.
+            retry_wait_time: (Number) Seconds to wait before each retry (1-15). Retry-After header is honored when present and <= 90s, taking the larger of retry_wait_time and the header value.
             send_as_ephemeral: (Boolean) Value must be one of true or false
-            send_only_as_threaded_message: (Boolean) When set to true, if the parent for this threaded message cannot be found the message will be skipped.. Value must be one of true or false
+            send_only_as_threaded_message: (Boolean) When set to true, if the parent for this threaded message cannot be found the message will be skipped. Value must be one of true or false
             skip_on_failure: (Boolean) Skip workflow task if any failures
             slack_user_groups: (Block List) (see below for nested schema)
             slack_users: (Block List) (see below for nested schema)
@@ -6304,11 +6866,11 @@ resources:
         name: Resource rootly_workflow_task_trigger_workflow - terraform-provider-rootly
         title: Resource rootly_workflow_task_trigger_workflow - terraform-provider-rootly
         argumentDocs:
-            attribute_to_query_by: (String) ["(incident) kind can only match [:id, :slug, :sequential_id, :pagerduty_incident_id, :opsgenie_incident_id, :victor_ops_incident_id, :jira_issue_id, :asana_task_id, :shortcut_task_id, :linear_issue_id, :zendesk_ticket_id, :motion_task_id, :trello_card_id, :airtable_record_id, :shortcut_story_id, :github_issue_id, :freshservice_ticket_id, :freshservice_task_id, :clickup_task_id]", "(post_mortem) kind can only match [:id]", "(action_item) kind can only match [:id, :jira_issue_id, :asana_task_id, :shortcut_task_id, :linear_issue_id, :zendesk_ticket_id, :motion_task_id, :trello_card_id, :airtable_record_id, :shortcut_story_id, :github_issue_id, :freshservice_ticket_id, :freshservice_task_id, :clickup_task_id]", "(pulse) kind can only match [:id]", "(alert) kind can only match [:id]"]. Value must be one of id, slug, sequential_id, pagerduty_incident_id, opsgenie_incident_id, victor_ops_incident_id, jira_issue_id, asana_task_id, shortcut_task_id, linear_issue_id, zendesk_ticket_id, motion_task_id, trello_card_id, airtable_record_id, shortcut_story_id, github_issue_id, freshservice_ticket_id, freshservice_task_id, clickup_task_id.
+            attribute_to_query_by: (String) ["(incident) kind can only match [:id, :slug, :sequential_id, :pagerduty_incident_id, :opsgenie_incident_id, :victor_ops_incident_id, :jira_issue_id, :asana_task_id, :shortcut_task_id, :linear_issue_id, :zendesk_ticket_id, :motion_task_id, :trello_card_id, :airtable_record_id, :shortcut_story_id, :github_issue_id, :freshservice_ticket_id, :freshservice_task_id, :clickup_task_id]", "(action_item) kind can only match [:id, :jira_issue_id, :asana_task_id, :shortcut_task_id, :linear_issue_id, :zendesk_ticket_id, :motion_task_id, :trello_card_id, :airtable_record_id, :shortcut_story_id, :github_issue_id, :freshservice_ticket_id, :freshservice_task_id, :clickup_task_id]", "(post_mortem) kind can only match [:id]", "(pulse) kind can only match [:id]", "(alert) kind can only match [:id]", "(problem) kind can only match [:id]"]. Value must be one of id, slug, sequential_id, pagerduty_incident_id, opsgenie_incident_id, victor_ops_incident_id, jira_issue_id, asana_task_id, shortcut_task_id, linear_issue_id, zendesk_ticket_id, motion_task_id, trello_card_id, airtable_record_id, shortcut_story_id, github_issue_id, freshservice_ticket_id, freshservice_task_id, clickup_task_id.
             check_workflow_conditions: (Boolean) Value must be one of true or false
             enabled: (Boolean) Enable/disable this workflow task
             id: (String) The ID of this resource.
-            kind: (String) Value must be one of incident, post_mortem, action_item, pulse, alert.
+            kind: (String) Value must be one of incident, action_item, post_mortem, pulse, alert, problem.
             name: (String) Name of the workflow task
             position: (Number) The position of the workflow task (1 being top of list)
             resource: (Map of String) Map must contain two fields, id and name.
@@ -6569,7 +7131,7 @@ resources:
             issue_id: (String) The issue id
             issue_type: (Map of String) Map must contain two fields, id and name. The issue type
             labels: (Block List) The issue labels (see below for nested schema)
-            labels_mode: (String) How to apply labels. 'replace' (default) overwrites all existing labels. 'append' adds to existing labels without removing them.. Value must be one of replace, append.
+            labels_mode: (String) How to apply labels. 'replace' (default) overwrites all existing labels. 'append' adds to existing labels without removing them. Value must be one of replace, append.
             name: (String) Name of the workflow task
             position: (Number) The position of the workflow task (1 being top of list)
             repository: (Map of String) Map must contain two fields, id and name. The repository (used for loading labels and issue types)
@@ -6656,6 +7218,7 @@ resources:
         title: Resource rootly_workflow_task_update_google_docs_page - terraform-provider-rootly
         argumentDocs:
             content: (String) The Google Doc content
+            document_mode: (String) Page setup for the Google Doc. pageless makes the doc pageless; pages leaves the page setup unchanged unless the Google Doc template is pageless. Value must be one of pages, pageless.
             enabled: (Boolean) Enable/disable this workflow task
             file_id: (String) The Google Doc file ID
             id: (String) The ID of this resource.
@@ -6679,6 +7242,7 @@ resources:
         title: Resource rootly_workflow_task_update_incident - terraform-provider-rootly
         argumentDocs:
             acknowledged_at: (String)
+            append_associations: (Boolean) When true, the configured services, functionalities, environments, groups and incident types are added to the incident's existing ones instead of replacing them. Value must be one of true or false
             attribute_to_query_by: (String) Value must be one of id, slug, sequential_id, pagerduty_incident_id, opsgenie_incident_id, victor_ops_incident_id, jira_issue_id, asana_task_id, shortcut_task_id, linear_issue_id, zendesk_ticket_id, motion_task_id, trello_card_id, airtable_record_id, shortcut_story_id, github_issue_id, gitlab_issue_id, freshservice_ticket_id, freshservice_task_id, clickup_task_id.
             custom_fields_mapping: (String) Custom field mappings. Can contain liquid markup and need to be valid JSON. Use 'services', 'functionalities', or 'groups' keys with arrays of names/slugs for name/slug lookup
             detected_at: (String)
@@ -6826,6 +7390,8 @@ resources:
             enabled: (Boolean) Enable/disable this workflow task
             file_id: (String) The Notion page ID
             id: (String) The ID of this resource.
+            include_follow_ups: (Boolean) Include follow-up items in the page. Defaults to true. Value must be one of true or false
+            include_timeline: (Boolean) Include the incident timeline in the page. Defaults to true. Value must be one of true or false
             name: (String) Name of the workflow task
             position: (Number) The position of the workflow task (1 being top of list)
             post_mortem_template_id: (String) Retrospective template to use when creating page task, if desired
@@ -7033,6 +7599,8 @@ resources:
             id: (String) The ID of this resource.
             name: (String) Name of the workflow task
             position: (Number) The position of the workflow task (1 being top of list)
+            retry_count: (Number) Number of times to retry on rate-limit (HTTP 429) responses (0-4). 0 disables retry.
+            retry_wait_time: (Number) Seconds to wait before each retry (1-15). Retry-After header is honored when present and <= 90s, taking the larger of retry_wait_time and the header value.
             skip_on_failure: (Boolean) Skip workflow task if any failures
             task_params: '(Block List, Min: 1, Max: 1) The parameters for this workflow task. (see below for nested schema)'
             task_type: (String)
@@ -7140,4 +7708,130 @@ resources:
             ticket_id: (String) The ticket id
             ticket_payload: (String) Additional Zendesk ticket attributes. Will be merged into whatever was specified in this tasks current parameters. Can contain liquid markup and need to be valid JSON
             workflow_id: (String) The ID of the parent workflow
+        importStatements: []
+    rootly_workflow_task_create_slack_canvas:
+        subCategory: Workflow Tasks
+        description: Configures a Slack Canvas action in a Rootly workflow.
+        name: rootly_workflow_task_create_slack_canvas
+        title: Resource rootly_workflow_task_create_slack_canvas - terraform-provider-rootly
+        examples:
+            - name: report
+              manifest: |-
+                {
+                  "enabled": false,
+                  "name": "Create incident Canvas",
+                  "position": 1,
+                  "task_params": [
+                    {
+                      "channel": [
+                        {
+                          "id": "{{ incident.slack_channel_id }}",
+                          "name": "Incident channel",
+                          "workspace": [
+                            {
+                              "id": "T0123456789",
+                              "name": "Engineering"
+                            }
+                          ]
+                        }
+                      ],
+                      "content": "# Incident update\n\n**Summary:** {{ incident.summary }}\n",
+                      "title": "Incident {{ incident.sequential_id }}: {{ incident.title }}"
+                    }
+                  ],
+                  "workflow_id": "${rootly_workflow_incident.canvas.id}"
+                }
+              references:
+                workflow_id: rootly_workflow_incident.canvas.id
+              dependencies:
+                rootly_workflow_incident.canvas: |-
+                    {
+                      "enabled": false,
+                      "name": "Slack Canvas report",
+                      "trigger_params": [
+                        {
+                          "triggers": [
+                            "slack_channel_created"
+                          ]
+                        }
+                      ]
+                    }
+        argumentDocs:
+            channel: '(Block List, Min: 1, Max: 1) Slack channel containing the canvas. Channel IDs support Liquid variables. (see below for nested schema)'
+            content: (String) The initial canvas content in Markdown. Supports Liquid variables. An existing channel canvas is preserved.
+            enabled: (Boolean) Enable/disable this workflow task
+            id: (String) The ID of this resource.
+            name: (String) Name of the workflow task
+            position: (Number) The position of the workflow task (1 being top of list)
+            retry_count: (Number) Number of times to retry on rate-limit (HTTP 429) responses (0-4). 0 disables retry.
+            retry_wait_time: (Number) Seconds to wait before each retry (1-15). Retry-After header is honored when present and <= 90s, taking the larger of retry_wait_time and the header value.
+            skip_on_failure: (Boolean) Skip workflow task if any failures
+            task_params: '(Block List, Min: 1, Max: 1) The parameters for this workflow task. (see below for nested schema)'
+            task_type: (String)
+            title: (String) The canvas title. Supports Liquid variables.
+            workflow_id: (String) The ID of the parent workflow
+            workspace: '(Block List, Max: 1) Slack workspace containing the channel, used for Enterprise Grid. Omit this block to use automatic workspace resolution; removing a configured block clears the saved workspace. (see below for nested schema)'
+        importStatements: []
+    rootly_workflow_task_update_slack_canvas:
+        subCategory: Workflow Tasks
+        description: Configures a Slack Canvas action in a Rootly workflow.
+        name: rootly_workflow_task_update_slack_canvas
+        title: Resource rootly_workflow_task_update_slack_canvas - terraform-provider-rootly
+        examples:
+            - name: report
+              manifest: |-
+                {
+                  "enabled": false,
+                  "name": "Update incident Canvas",
+                  "position": 1,
+                  "task_params": [
+                    {
+                      "channel": [
+                        {
+                          "id": "{{ incident.slack_channel_id }}",
+                          "name": "Incident channel",
+                          "workspace": [
+                            {
+                              "id": "T0123456789",
+                              "name": "Engineering"
+                            }
+                          ]
+                        }
+                      ],
+                      "content": "# Incident update\n\n**Summary:** {{ incident.summary }}\n",
+                      "operation": "insert_at_end"
+                    }
+                  ],
+                  "workflow_id": "${rootly_workflow_incident.canvas.id}"
+                }
+              references:
+                workflow_id: rootly_workflow_incident.canvas.id
+              dependencies:
+                rootly_workflow_incident.canvas: |-
+                    {
+                      "enabled": false,
+                      "name": "Slack Canvas report",
+                      "trigger_params": [
+                        {
+                          "triggers": [
+                            "incident_updated"
+                          ]
+                        }
+                      ]
+                    }
+        argumentDocs:
+            channel: '(Block List, Min: 1, Max: 1) Slack channel containing the canvas. Channel IDs support Liquid variables. (see below for nested schema)'
+            content: (String) The canvas content in Markdown. Supports Liquid variables.
+            enabled: (Boolean) Enable/disable this workflow task
+            id: (String) The ID of this resource.
+            name: (String) Name of the workflow task
+            operation: (String) Append content, replace all content, or replace only registered tables in a canvas created by Rootly from a managed template while preserving content outside them. Matching labels do not register an existing canvas. Managed sections overwrite edits inside those tables and require Slack reauthorization with canvases:read and canvases:write. Value must be one of insert_at_end, replace, managed_sections.
+            position: (Number) The position of the workflow task (1 being top of list)
+            retry_count: (Number) Number of times to retry on rate-limit (HTTP 429) responses (0-4). 0 disables retry.
+            retry_wait_time: (Number) Seconds to wait before each retry (1-15). Retry-After header is honored when present and <= 90s, taking the larger of retry_wait_time and the header value.
+            skip_on_failure: (Boolean) Skip workflow task if any failures
+            task_params: '(Block List, Min: 1, Max: 1) The parameters for this workflow task. (see below for nested schema)'
+            task_type: (String)
+            workflow_id: (String) The ID of the parent workflow
+            workspace: '(Block List, Max: 1) Slack workspace containing the channel, used for Enterprise Grid. Omit this block to use automatic workspace resolution; removing a configured block clears the saved workspace. (see below for nested schema)'
         importStatements: []

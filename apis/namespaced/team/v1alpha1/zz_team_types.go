@@ -134,7 +134,7 @@ type SlackChannelsInitParameters struct {
 	// Slack channel ID
 	ID *string `json:"id,omitempty" tf:"id,omitempty"`
 
-	// Slack channel name
+	// Slack channel name. Rootly looks it up from `id`, so any configured value is ignored. It will become read-only in the next major version.
 	Name *string `json:"name,omitempty" tf:"name,omitempty"`
 }
 
@@ -143,7 +143,7 @@ type SlackChannelsObservation struct {
 	// Slack channel ID
 	ID *string `json:"id,omitempty" tf:"id,omitempty"`
 
-	// Slack channel name
+	// Slack channel name. Rootly looks it up from `id`, so any configured value is ignored. It will become read-only in the next major version.
 	Name *string `json:"name,omitempty" tf:"name,omitempty"`
 }
 
@@ -153,7 +153,7 @@ type SlackChannelsParameters struct {
 	// +kubebuilder:validation:Optional
 	ID *string `json:"id,omitempty" tf:"id,omitempty"`
 
-	// Slack channel name
+	// Slack channel name. Rootly looks it up from `id`, so any configured value is ignored. It will become read-only in the next major version.
 	// +kubebuilder:validation:Optional
 	Name *string `json:"name,omitempty" tf:"name,omitempty"`
 }
@@ -163,7 +163,7 @@ type TeamInitParameters struct {
 	// The user ids of the admins of this team. These users must also be present in user_ids attribute.
 	AdminIds []*float64 `json:"adminIds,omitempty" tf:"admin_ids,omitempty"`
 
-	// Map must contain two fields, `id` and `name`. Slack channel to broadcast alerts to
+	// Map must contain two fields, `id` and `name`. Slack channel to broadcast alerts to. To clear, supply an empty block `alert_broadcast_channel {}`.
 	AlertBroadcastChannel []AlertBroadcastChannelInitParameters `json:"alertBroadcastChannel,omitempty" tf:"alert_broadcast_channel,omitempty"`
 
 	// Enable alerts to be broadcasted to a specific channel. Value must be one of true or false
@@ -220,6 +220,9 @@ type TeamInitParameters struct {
 	// Array of property values for this team.
 	Properties []PropertiesInitParameters `json:"properties,omitempty" tf:"properties,omitempty"`
 
+	// Who can create and update overrides for schedules owned by this team: `everyone` in the organization, only team `members`, or only team `admins`. Users still need override permission from their on-call role. Only available when the team-level schedule override policy feature is enabled for the organization. Value must be one of `everyone`, `members`, `admins`.
+	ScheduleOverridePolicy *string `json:"scheduleOverridePolicy,omitempty" tf:"schedule_override_policy,omitempty"`
+
 	// The Service Now CI sys id associated to this team
 	ServiceNowCiSysID *string `json:"serviceNowCiSysId,omitempty" tf:"service_now_ci_sys_id,omitempty"`
 
@@ -230,6 +233,9 @@ type TeamInitParameters struct {
 	SlackChannels []SlackChannelsInitParameters `json:"slackChannels,omitempty" tf:"slack_channels,omitempty"`
 
 	Slug *string `json:"slug,omitempty" tf:"slug,omitempty"`
+
+	// Mirror team membership changes to the Slack user groups listed in `slack_aliases`. Only takes effect when the Slack user group sync feature is enabled for the organization. Value must be one of true or false
+	SyncMembersWithSlackAliases *bool `json:"syncMembersWithSlackAliases,omitempty" tf:"sync_members_with_slack_aliases,omitempty"`
 
 	// The user ids of the members of this team.
 	UserIds []*float64 `json:"userIds,omitempty" tf:"user_ids,omitempty"`
@@ -243,7 +249,7 @@ type TeamObservation struct {
 	// The user ids of the admins of this team. These users must also be present in user_ids attribute.
 	AdminIds []*float64 `json:"adminIds,omitempty" tf:"admin_ids,omitempty"`
 
-	// Map must contain two fields, `id` and `name`. Slack channel to broadcast alerts to
+	// Map must contain two fields, `id` and `name`. Slack channel to broadcast alerts to. To clear, supply an empty block `alert_broadcast_channel {}`.
 	AlertBroadcastChannel []AlertBroadcastChannelObservation `json:"alertBroadcastChannel,omitempty" tf:"alert_broadcast_channel,omitempty"`
 
 	// Enable alerts to be broadcasted to a specific channel. Value must be one of true or false
@@ -302,6 +308,9 @@ type TeamObservation struct {
 	// Array of property values for this team.
 	Properties []PropertiesObservation `json:"properties,omitempty" tf:"properties,omitempty"`
 
+	// Who can create and update overrides for schedules owned by this team: `everyone` in the organization, only team `members`, or only team `admins`. Users still need override permission from their on-call role. Only available when the team-level schedule override policy feature is enabled for the organization. Value must be one of `everyone`, `members`, `admins`.
+	ScheduleOverridePolicy *string `json:"scheduleOverridePolicy,omitempty" tf:"schedule_override_policy,omitempty"`
+
 	// The Service Now CI sys id associated to this team
 	ServiceNowCiSysID *string `json:"serviceNowCiSysId,omitempty" tf:"service_now_ci_sys_id,omitempty"`
 
@@ -312,6 +321,9 @@ type TeamObservation struct {
 	SlackChannels []SlackChannelsObservation `json:"slackChannels,omitempty" tf:"slack_channels,omitempty"`
 
 	Slug *string `json:"slug,omitempty" tf:"slug,omitempty"`
+
+	// Mirror team membership changes to the Slack user groups listed in `slack_aliases`. Only takes effect when the Slack user group sync feature is enabled for the organization. Value must be one of true or false
+	SyncMembersWithSlackAliases *bool `json:"syncMembersWithSlackAliases,omitempty" tf:"sync_members_with_slack_aliases,omitempty"`
 
 	// The user ids of the members of this team.
 	UserIds []*float64 `json:"userIds,omitempty" tf:"user_ids,omitempty"`
@@ -326,7 +338,7 @@ type TeamParameters struct {
 	// +kubebuilder:validation:Optional
 	AdminIds []*float64 `json:"adminIds,omitempty" tf:"admin_ids,omitempty"`
 
-	// Map must contain two fields, `id` and `name`. Slack channel to broadcast alerts to
+	// Map must contain two fields, `id` and `name`. Slack channel to broadcast alerts to. To clear, supply an empty block `alert_broadcast_channel {}`.
 	// +kubebuilder:validation:Optional
 	AlertBroadcastChannel []AlertBroadcastChannelParameters `json:"alertBroadcastChannel,omitempty" tf:"alert_broadcast_channel,omitempty"`
 
@@ -402,6 +414,10 @@ type TeamParameters struct {
 	// +kubebuilder:validation:Optional
 	Properties []PropertiesParameters `json:"properties,omitempty" tf:"properties,omitempty"`
 
+	// Who can create and update overrides for schedules owned by this team: `everyone` in the organization, only team `members`, or only team `admins`. Users still need override permission from their on-call role. Only available when the team-level schedule override policy feature is enabled for the organization. Value must be one of `everyone`, `members`, `admins`.
+	// +kubebuilder:validation:Optional
+	ScheduleOverridePolicy *string `json:"scheduleOverridePolicy,omitempty" tf:"schedule_override_policy,omitempty"`
+
 	// The Service Now CI sys id associated to this team
 	// +kubebuilder:validation:Optional
 	ServiceNowCiSysID *string `json:"serviceNowCiSysId,omitempty" tf:"service_now_ci_sys_id,omitempty"`
@@ -416,6 +432,10 @@ type TeamParameters struct {
 
 	// +kubebuilder:validation:Optional
 	Slug *string `json:"slug,omitempty" tf:"slug,omitempty"`
+
+	// Mirror team membership changes to the Slack user groups listed in `slack_aliases`. Only takes effect when the Slack user group sync feature is enabled for the organization. Value must be one of true or false
+	// +kubebuilder:validation:Optional
+	SyncMembersWithSlackAliases *bool `json:"syncMembersWithSlackAliases,omitempty" tf:"sync_members_with_slack_aliases,omitempty"`
 
 	// The user ids of the members of this team.
 	// +kubebuilder:validation:Optional

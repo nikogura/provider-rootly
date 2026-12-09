@@ -85,6 +85,11 @@ func (in *IncidentTypeInitParameters) DeepCopyInto(out *IncidentTypeInitParamete
 		*out = new(string)
 		**out = **in
 	}
+	if in.PublicName != nil {
+		in, out := &in.PublicName, &out.PublicName
+		*out = new(string)
+		**out = **in
+	}
 	if in.SlackAliases != nil {
 		in, out := &in.SlackAliases, &out.SlackAliases
 		*out = make([]SlackAliasesInitParameters, len(*in))
@@ -199,6 +204,11 @@ func (in *IncidentTypeObservation) DeepCopyInto(out *IncidentTypeObservation) {
 		*out = new(string)
 		**out = **in
 	}
+	if in.PublicName != nil {
+		in, out := &in.PublicName, &out.PublicName
+		*out = new(string)
+		**out = **in
+	}
 	if in.SlackAliases != nil {
 		in, out := &in.SlackAliases, &out.SlackAliases
 		*out = make([]SlackAliasesObservation, len(*in))
@@ -273,6 +283,11 @@ func (in *IncidentTypeParameters) DeepCopyInto(out *IncidentTypeParameters) {
 	}
 	if in.PublicDescription != nil {
 		in, out := &in.PublicDescription, &out.PublicDescription
+		*out = new(string)
+		**out = **in
+	}
+	if in.PublicName != nil {
+		in, out := &in.PublicName, &out.PublicName
 		*out = new(string)
 		**out = **in
 	}

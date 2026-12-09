@@ -18,7 +18,7 @@ type StatusPageComponentInitParameters struct {
 	// Description of the component (derived from the source for catalog-backed components)
 	Description *string `json:"description,omitempty" tf:"description,omitempty"`
 
-	// Name of the component (derived from the source for catalog-backed components)
+	// Name of the component. Returns the component's own name when set, otherwise the source's public name, otherwise the source's name
 	Name *string `json:"name,omitempty" tf:"name,omitempty"`
 
 	// Position of the component
@@ -73,7 +73,7 @@ type StatusPageComponentObservation struct {
 
 	ID *string `json:"id,omitempty" tf:"id,omitempty"`
 
-	// Name of the component (derived from the source for catalog-backed components)
+	// Name of the component. Returns the component's own name when set, otherwise the source's public name, otherwise the source's name
 	Name *string `json:"name,omitempty" tf:"name,omitempty"`
 
 	// Position of the component
@@ -100,7 +100,7 @@ type StatusPageComponentParameters struct {
 	// +kubebuilder:validation:Optional
 	Description *string `json:"description,omitempty" tf:"description,omitempty"`
 
-	// Name of the component (derived from the source for catalog-backed components)
+	// Name of the component. Returns the component's own name when set, otherwise the source's public name, otherwise the source's name
 	// +kubebuilder:validation:Optional
 	Name *string `json:"name,omitempty" tf:"name,omitempty"`
 
