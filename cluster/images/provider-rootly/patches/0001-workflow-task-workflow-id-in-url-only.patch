@@ -16,7 +16,7 @@ diff --git a/client/workflow_tasks.go b/client/workflow_tasks.go
  	"fmt"
 +	"io"
  
- 	"github.com/google/jsonapi"
+ 	"github.com/rootlyhq/jsonapi"
  	rootlygo "github.com/rootlyhq/terraform-provider-rootly/v5/schema"
 @@ -38,8 +39,19 @@ func (c *Client) ListWorkflowTasks(id string, params *rootlygo.ListWorkflowTasks
  	return workflow_tasks, nil
