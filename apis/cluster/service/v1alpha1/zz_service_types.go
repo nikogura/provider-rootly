@@ -73,7 +73,7 @@ type IncidentBroadcastChannelParameters struct {
 
 type ServiceInitParameters struct {
 
-	// Map must contain two fields, `id` and `name`. Slack channel to broadcast alerts to
+	// Map must contain two fields, `id` and `name`. Slack channel to broadcast alerts to. To clear, supply an empty block `alert_broadcast_channel {}`.
 	AlertBroadcastChannel []AlertBroadcastChannelInitParameters `json:"alertBroadcastChannel,omitempty" tf:"alert_broadcast_channel,omitempty"`
 
 	// Enable alerts to be broadcasted to a specific channel. Value must be one of true or false
@@ -88,13 +88,13 @@ type ServiceInitParameters struct {
 	// Enable alerts through email. Value must be one of true or false
 	AlertsEmailEnabled *bool `json:"alertsEmailEnabled,omitempty" tf:"alerts_email_enabled,omitempty"`
 
-	// The Backstage entity id associated to this service. eg: :namespace/:kind/:entity_name
+	// The Backstage entity id associated to this service. eg: :namespace/:kind/:entity_name. Omit to preserve an existing value; set to an empty string to clear it.
 	BackstageID *string `json:"backstageId,omitempty" tf:"backstage_id,omitempty"`
 
 	// The hex color of the service
 	Color *string `json:"color,omitempty" tf:"color,omitempty"`
 
-	// The Cortex group id associated to this service
+	// The Cortex group id associated to this service. Omit to preserve an existing value; set to an empty string to clear it.
 	CortexID *string `json:"cortexId,omitempty" tf:"cortex_id,omitempty"`
 
 	// The description of the service
@@ -115,7 +115,7 @@ type ServiceInitParameters struct {
 	// +kubebuilder:validation:Optional
 	EscalationPolicyIDSelector *v2.Selector `json:"escalationPolicyIdSelector,omitempty" tf:"-"`
 
-	// The external id associated to this service
+	// The external id associated to this service. Omit to preserve an existing value; set to an empty string to clear it.
 	ExternalID *string `json:"externalId,omitempty" tf:"external_id,omitempty"`
 
 	// The GitHub repository branch associated to this service. eg: main
@@ -145,7 +145,7 @@ type ServiceInitParameters struct {
 	// Emails attached to the service
 	NotifyEmails []*string `json:"notifyEmails,omitempty" tf:"notify_emails,omitempty"`
 
-	// The Opsgenie service id associated to this service
+	// The Opsgenie service id associated to this service. Omit to preserve an existing value; set to an empty string to clear it.
 	OpsgenieID *string `json:"opsgenieId,omitempty" tf:"opsgenie_id,omitempty"`
 
 	// Owner Teams associated with this service
@@ -163,7 +163,7 @@ type ServiceInitParameters struct {
 	// Owner Users associated with this service
 	OwnerUserIds []*float64 `json:"ownerUserIds,omitempty" tf:"owner_user_ids,omitempty"`
 
-	// The PagerDuty service id associated to this service
+	// The PagerDuty service id associated to this service. Omit to preserve an existing value; set to an empty string to clear it.
 	PagerdutyID *string `json:"pagerdutyId,omitempty" tf:"pagerduty_id,omitempty"`
 
 	// Position of the service
@@ -193,7 +193,7 @@ type ServiceInitParameters struct {
 
 type ServiceObservation struct {
 
-	// Map must contain two fields, `id` and `name`. Slack channel to broadcast alerts to
+	// Map must contain two fields, `id` and `name`. Slack channel to broadcast alerts to. To clear, supply an empty block `alert_broadcast_channel {}`.
 	AlertBroadcastChannel []AlertBroadcastChannelObservation `json:"alertBroadcastChannel,omitempty" tf:"alert_broadcast_channel,omitempty"`
 
 	// Enable alerts to be broadcasted to a specific channel. Value must be one of true or false
@@ -208,13 +208,13 @@ type ServiceObservation struct {
 	// Enable alerts through email. Value must be one of true or false
 	AlertsEmailEnabled *bool `json:"alertsEmailEnabled,omitempty" tf:"alerts_email_enabled,omitempty"`
 
-	// The Backstage entity id associated to this service. eg: :namespace/:kind/:entity_name
+	// The Backstage entity id associated to this service. eg: :namespace/:kind/:entity_name. Omit to preserve an existing value; set to an empty string to clear it.
 	BackstageID *string `json:"backstageId,omitempty" tf:"backstage_id,omitempty"`
 
 	// The hex color of the service
 	Color *string `json:"color,omitempty" tf:"color,omitempty"`
 
-	// The Cortex group id associated to this service
+	// The Cortex group id associated to this service. Omit to preserve an existing value; set to an empty string to clear it.
 	CortexID *string `json:"cortexId,omitempty" tf:"cortex_id,omitempty"`
 
 	// The description of the service
@@ -226,7 +226,7 @@ type ServiceObservation struct {
 	// The escalation policy id of the service
 	EscalationPolicyID *string `json:"escalationPolicyId,omitempty" tf:"escalation_policy_id,omitempty"`
 
-	// The external id associated to this service
+	// The external id associated to this service. Omit to preserve an existing value; set to an empty string to clear it.
 	ExternalID *string `json:"externalId,omitempty" tf:"external_id,omitempty"`
 
 	// The GitHub repository branch associated to this service. eg: main
@@ -261,7 +261,7 @@ type ServiceObservation struct {
 	// Emails attached to the service
 	NotifyEmails []*string `json:"notifyEmails,omitempty" tf:"notify_emails,omitempty"`
 
-	// The Opsgenie service id associated to this service
+	// The Opsgenie service id associated to this service. Omit to preserve an existing value; set to an empty string to clear it.
 	OpsgenieID *string `json:"opsgenieId,omitempty" tf:"opsgenie_id,omitempty"`
 
 	// Owner Teams associated with this service
@@ -270,7 +270,7 @@ type ServiceObservation struct {
 	// Owner Users associated with this service
 	OwnerUserIds []*float64 `json:"ownerUserIds,omitempty" tf:"owner_user_ids,omitempty"`
 
-	// The PagerDuty service id associated to this service
+	// The PagerDuty service id associated to this service. Omit to preserve an existing value; set to an empty string to clear it.
 	PagerdutyID *string `json:"pagerdutyId,omitempty" tf:"pagerduty_id,omitempty"`
 
 	// Position of the service
@@ -300,7 +300,7 @@ type ServiceObservation struct {
 
 type ServiceParameters struct {
 
-	// Map must contain two fields, `id` and `name`. Slack channel to broadcast alerts to
+	// Map must contain two fields, `id` and `name`. Slack channel to broadcast alerts to. To clear, supply an empty block `alert_broadcast_channel {}`.
 	// +kubebuilder:validation:Optional
 	AlertBroadcastChannel []AlertBroadcastChannelParameters `json:"alertBroadcastChannel,omitempty" tf:"alert_broadcast_channel,omitempty"`
 
@@ -320,7 +320,7 @@ type ServiceParameters struct {
 	// +kubebuilder:validation:Optional
 	AlertsEmailEnabled *bool `json:"alertsEmailEnabled,omitempty" tf:"alerts_email_enabled,omitempty"`
 
-	// The Backstage entity id associated to this service. eg: :namespace/:kind/:entity_name
+	// The Backstage entity id associated to this service. eg: :namespace/:kind/:entity_name. Omit to preserve an existing value; set to an empty string to clear it.
 	// +kubebuilder:validation:Optional
 	BackstageID *string `json:"backstageId,omitempty" tf:"backstage_id,omitempty"`
 
@@ -328,7 +328,7 @@ type ServiceParameters struct {
 	// +kubebuilder:validation:Optional
 	Color *string `json:"color,omitempty" tf:"color,omitempty"`
 
-	// The Cortex group id associated to this service
+	// The Cortex group id associated to this service. Omit to preserve an existing value; set to an empty string to clear it.
 	// +kubebuilder:validation:Optional
 	CortexID *string `json:"cortexId,omitempty" tf:"cortex_id,omitempty"`
 
@@ -353,7 +353,7 @@ type ServiceParameters struct {
 	// +kubebuilder:validation:Optional
 	EscalationPolicyIDSelector *v2.Selector `json:"escalationPolicyIdSelector,omitempty" tf:"-"`
 
-	// The external id associated to this service
+	// The external id associated to this service. Omit to preserve an existing value; set to an empty string to clear it.
 	// +kubebuilder:validation:Optional
 	ExternalID *string `json:"externalId,omitempty" tf:"external_id,omitempty"`
 
@@ -393,7 +393,7 @@ type ServiceParameters struct {
 	// +kubebuilder:validation:Optional
 	NotifyEmails []*string `json:"notifyEmails,omitempty" tf:"notify_emails,omitempty"`
 
-	// The Opsgenie service id associated to this service
+	// The Opsgenie service id associated to this service. Omit to preserve an existing value; set to an empty string to clear it.
 	// +kubebuilder:validation:Optional
 	OpsgenieID *string `json:"opsgenieId,omitempty" tf:"opsgenie_id,omitempty"`
 
@@ -414,7 +414,7 @@ type ServiceParameters struct {
 	// +kubebuilder:validation:Optional
 	OwnerUserIds []*float64 `json:"ownerUserIds,omitempty" tf:"owner_user_ids,omitempty"`
 
-	// The PagerDuty service id associated to this service
+	// The PagerDuty service id associated to this service. Omit to preserve an existing value; set to an empty string to clear it.
 	// +kubebuilder:validation:Optional
 	PagerdutyID *string `json:"pagerdutyId,omitempty" tf:"pagerduty_id,omitempty"`
 

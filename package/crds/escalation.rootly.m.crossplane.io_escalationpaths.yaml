@@ -254,6 +254,150 @@ spec:
                   notificationType:
                     description: Notification rule type
                     type: string
+                  notificationTypeFallback:
+                    description: Paged when no notification type rule matches. Considered
+                      only when notification_type_rules are present — the path's notification_type
+                      is aligned to it; without rules it is aligned to notification_type
+                      instead. Only available when notification type conditions are
+                      enabled for the team. Value must be one of `audible`, `quiet`.
+                    type: string
+                  notificationTypeRules:
+                    description: Rules deciding whether an alert pages audible or
+                      quiet, evaluated in order — the first matching rule's notification_type
+                      wins, otherwise notification_type_fallback applies. When present,
+                      the path's notification_type is aligned to notification_type_fallback.
+                      Only available when notification type conditions are enabled
+                      for the team. Maximum of 10 rules.
+                    items:
+                      properties:
+                        conditions:
+                          description: Conditions combined per match_mode, at least
+                            one per rule. A deferral_window condition matches when
+                            the alert falls inside its time blocks. Maximum of 5 conditions.
+                          items:
+                            properties:
+                              fieldableId:
+                                description: The ID of the alert field. Only used
+                                  with `field` rule type.
+                                type: string
+                              fieldableType:
+                                description: The type of the fieldable. Only used
+                                  with `field` rule type. Value must be one of `AlertField`.
+                                type: string
+                              jsonPath:
+                                description: JSON path to extract value from payload
+                                type: string
+                              operator:
+                                description: 'How the value should be matched. For
+                                  `json_path` rule type: `is`, `is_not`, `contains`,
+                                  `does_not_contain`. For `field` rule type: `is`,
+                                  `is_not`, `contains`, `does_not_contain`, `is_one_of`,
+                                  `is_not_one_of`, `is_empty`, `is_not_empty`, `contains_key`,
+                                  `does_not_contain_key`, `starts_with`, `does_not_start_with`,
+                                  `matches`, `does_not_match`. For `source` rule type:
+                                  `is`, `is_not`, `is_one_of`, `is_not_one_of`. For
+                                  `related_incidents` rule type: `is_set`, `is_not_set`.'
+                                type: string
+                              ruleType:
+                                description: The type of the escalation path rule.
+                                  Value must be one of `alert_urgency`, `working_hour`,
+                                  `json_path`, `field`, `service`, `deferral_window`,
+                                  `source`, `related_incidents`.
+                                type: string
+                              serviceIds:
+                                description: Service ids for which this escalation
+                                  path should be used. Only used with `service` rule
+                                  type.
+                                items:
+                                  type: string
+                                type: array
+                              timeBlocks:
+                                description: Time windows during which alerts are
+                                  deferred. Only used with `deferral_window` rule
+                                  type.
+                                items:
+                                  properties:
+                                    allDay:
+                                      description: Whether this time block covers
+                                        the entire day
+                                      type: boolean
+                                    endTime:
+                                      description: Formatted as HH:MM
+                                      type: string
+                                    friday:
+                                      description: Whether the time block applies
+                                        on Friday
+                                      type: boolean
+                                    monday:
+                                      description: Whether the time block applies
+                                        on Monday
+                                      type: boolean
+                                    position:
+                                      description: Position of the time block
+                                      type: number
+                                    saturday:
+                                      description: Whether the time block applies
+                                        on Saturday
+                                      type: boolean
+                                    startTime:
+                                      description: Formatted as HH:MM
+                                      type: string
+                                    sunday:
+                                      description: Whether the time block applies
+                                        on Sunday
+                                      type: boolean
+                                    thursday:
+                                      description: Whether the time block applies
+                                        on Thursday
+                                      type: boolean
+                                    tuesday:
+                                      description: Whether the time block applies
+                                        on Tuesday
+                                      type: boolean
+                                    wednesday:
+                                      description: Whether the time block applies
+                                        on Wednesday
+                                      type: boolean
+                                  type: object
+                                type: array
+                              timeZone:
+                                description: Time zone for the deferral window (IANA
+                                  format, e.g. `America/New_York`). Only used with
+                                  `deferral_window` rule type.
+                                type: string
+                              urgencyIds:
+                                description: Alert urgency ids for which this escalation
+                                  path should be used
+                                items:
+                                  type: string
+                                type: array
+                              value:
+                                description: Value with which JSON path value should
+                                  be matched
+                                type: string
+                              values:
+                                description: Values to match against. Used with `field`
+                                  and `source` rule types.
+                                items:
+                                  type: string
+                                type: array
+                              withinWorkingHour:
+                                description: Whether the escalation path should be
+                                  used within working hours. Value must be one of
+                                  true or false
+                                type: boolean
+                            type: object
+                          type: array
+                        matchMode:
+                          description: Whether all or any of the rule's conditions
+                            must match. Value must be one of `match-all-rules`, `match-any-rule`.
+                          type: string
+                        notificationType:
+                          description: Outcome when this rule matches. Value must
+                            be one of `audible`, `quiet`.
+                          type: string
+                      type: object
+                    type: array
                   pathType:
                     description: The type of escalation path. Cannot be changed after
                       creation.. Value must be one of `escalation`, `deferral`.
@@ -268,6 +412,11 @@ spec:
                   repeatCount:
                     description: The number of times this path will be executed until
                       someone acknowledges the alert
+                    type: number
+                  retriggerTimeoutMinutes:
+                    description: Re-trigger acknowledged alerts on this path after
+                      N minutes; null inherits the urgency/workspace default, negative
+                      = never.
                     type: number
                   rules:
                     description: Escalation path rules
@@ -675,6 +824,150 @@ spec:
                   notificationType:
                     description: Notification rule type
                     type: string
+                  notificationTypeFallback:
+                    description: Paged when no notification type rule matches. Considered
+                      only when notification_type_rules are present — the path's notification_type
+                      is aligned to it; without rules it is aligned to notification_type
+                      instead. Only available when notification type conditions are
+                      enabled for the team. Value must be one of `audible`, `quiet`.
+                    type: string
+                  notificationTypeRules:
+                    description: Rules deciding whether an alert pages audible or
+                      quiet, evaluated in order — the first matching rule's notification_type
+                      wins, otherwise notification_type_fallback applies. When present,
+                      the path's notification_type is aligned to notification_type_fallback.
+                      Only available when notification type conditions are enabled
+                      for the team. Maximum of 10 rules.
+                    items:
+                      properties:
+                        conditions:
+                          description: Conditions combined per match_mode, at least
+                            one per rule. A deferral_window condition matches when
+                            the alert falls inside its time blocks. Maximum of 5 conditions.
+                          items:
+                            properties:
+                              fieldableId:
+                                description: The ID of the alert field. Only used
+                                  with `field` rule type.
+                                type: string
+                              fieldableType:
+                                description: The type of the fieldable. Only used
+                                  with `field` rule type. Value must be one of `AlertField`.
+                                type: string
+                              jsonPath:
+                                description: JSON path to extract value from payload
+                                type: string
+                              operator:
+                                description: 'How the value should be matched. For
+                                  `json_path` rule type: `is`, `is_not`, `contains`,
+                                  `does_not_contain`. For `field` rule type: `is`,
+                                  `is_not`, `contains`, `does_not_contain`, `is_one_of`,
+                                  `is_not_one_of`, `is_empty`, `is_not_empty`, `contains_key`,
+                                  `does_not_contain_key`, `starts_with`, `does_not_start_with`,
+                                  `matches`, `does_not_match`. For `source` rule type:
+                                  `is`, `is_not`, `is_one_of`, `is_not_one_of`. For
+                                  `related_incidents` rule type: `is_set`, `is_not_set`.'
+                                type: string
+                              ruleType:
+                                description: The type of the escalation path rule.
+                                  Value must be one of `alert_urgency`, `working_hour`,
+                                  `json_path`, `field`, `service`, `deferral_window`,
+                                  `source`, `related_incidents`.
+                                type: string
+                              serviceIds:
+                                description: Service ids for which this escalation
+                                  path should be used. Only used with `service` rule
+                                  type.
+                                items:
+                                  type: string
+                                type: array
+                              timeBlocks:
+                                description: Time windows during which alerts are
+                                  deferred. Only used with `deferral_window` rule
+                                  type.
+                                items:
+                                  properties:
+                                    allDay:
+                                      description: Whether this time block covers
+                                        the entire day
+                                      type: boolean
+                                    endTime:
+                                      description: Formatted as HH:MM
+                                      type: string
+                                    friday:
+                                      description: Whether the time block applies
+                                        on Friday
+                                      type: boolean
+                                    monday:
+                                      description: Whether the time block applies
+                                        on Monday
+                                      type: boolean
+                                    position:
+                                      description: Position of the time block
+                                      type: number
+                                    saturday:
+                                      description: Whether the time block applies
+                                        on Saturday
+                                      type: boolean
+                                    startTime:
+                                      description: Formatted as HH:MM
+                                      type: string
+                                    sunday:
+                                      description: Whether the time block applies
+                                        on Sunday
+                                      type: boolean
+                                    thursday:
+                                      description: Whether the time block applies
+                                        on Thursday
+                                      type: boolean
+                                    tuesday:
+                                      description: Whether the time block applies
+                                        on Tuesday
+                                      type: boolean
+                                    wednesday:
+                                      description: Whether the time block applies
+                                        on Wednesday
+                                      type: boolean
+                                  type: object
+                                type: array
+                              timeZone:
+                                description: Time zone for the deferral window (IANA
+                                  format, e.g. `America/New_York`). Only used with
+                                  `deferral_window` rule type.
+                                type: string
+                              urgencyIds:
+                                description: Alert urgency ids for which this escalation
+                                  path should be used
+                                items:
+                                  type: string
+                                type: array
+                              value:
+                                description: Value with which JSON path value should
+                                  be matched
+                                type: string
+                              values:
+                                description: Values to match against. Used with `field`
+                                  and `source` rule types.
+                                items:
+                                  type: string
+                                type: array
+                              withinWorkingHour:
+                                description: Whether the escalation path should be
+                                  used within working hours. Value must be one of
+                                  true or false
+                                type: boolean
+                            type: object
+                          type: array
+                        matchMode:
+                          description: Whether all or any of the rule's conditions
+                            must match. Value must be one of `match-all-rules`, `match-any-rule`.
+                          type: string
+                        notificationType:
+                          description: Outcome when this rule matches. Value must
+                            be one of `audible`, `quiet`.
+                          type: string
+                      type: object
+                    type: array
                   pathType:
                     description: The type of escalation path. Cannot be changed after
                       creation.. Value must be one of `escalation`, `deferral`.
@@ -689,6 +982,11 @@ spec:
                   repeatCount:
                     description: The number of times this path will be executed until
                       someone acknowledges the alert
+                    type: number
+                  retriggerTimeoutMinutes:
+                    description: Re-trigger acknowledged alerts on this path after
+                      N minutes; null inherits the urgency/workspace default, negative
+                      = never.
                     type: number
                   rules:
                     description: Escalation path rules
@@ -989,6 +1287,150 @@ spec:
                   notificationType:
                     description: Notification rule type
                     type: string
+                  notificationTypeFallback:
+                    description: Paged when no notification type rule matches. Considered
+                      only when notification_type_rules are present — the path's notification_type
+                      is aligned to it; without rules it is aligned to notification_type
+                      instead. Only available when notification type conditions are
+                      enabled for the team. Value must be one of `audible`, `quiet`.
+                    type: string
+                  notificationTypeRules:
+                    description: Rules deciding whether an alert pages audible or
+                      quiet, evaluated in order — the first matching rule's notification_type
+                      wins, otherwise notification_type_fallback applies. When present,
+                      the path's notification_type is aligned to notification_type_fallback.
+                      Only available when notification type conditions are enabled
+                      for the team. Maximum of 10 rules.
+                    items:
+                      properties:
+                        conditions:
+                          description: Conditions combined per match_mode, at least
+                            one per rule. A deferral_window condition matches when
+                            the alert falls inside its time blocks. Maximum of 5 conditions.
+                          items:
+                            properties:
+                              fieldableId:
+                                description: The ID of the alert field. Only used
+                                  with `field` rule type.
+                                type: string
+                              fieldableType:
+                                description: The type of the fieldable. Only used
+                                  with `field` rule type. Value must be one of `AlertField`.
+                                type: string
+                              jsonPath:
+                                description: JSON path to extract value from payload
+                                type: string
+                              operator:
+                                description: 'How the value should be matched. For
+                                  `json_path` rule type: `is`, `is_not`, `contains`,
+                                  `does_not_contain`. For `field` rule type: `is`,
+                                  `is_not`, `contains`, `does_not_contain`, `is_one_of`,
+                                  `is_not_one_of`, `is_empty`, `is_not_empty`, `contains_key`,
+                                  `does_not_contain_key`, `starts_with`, `does_not_start_with`,
+                                  `matches`, `does_not_match`. For `source` rule type:
+                                  `is`, `is_not`, `is_one_of`, `is_not_one_of`. For
+                                  `related_incidents` rule type: `is_set`, `is_not_set`.'
+                                type: string
+                              ruleType:
+                                description: The type of the escalation path rule.
+                                  Value must be one of `alert_urgency`, `working_hour`,
+                                  `json_path`, `field`, `service`, `deferral_window`,
+                                  `source`, `related_incidents`.
+                                type: string
+                              serviceIds:
+                                description: Service ids for which this escalation
+                                  path should be used. Only used with `service` rule
+                                  type.
+                                items:
+                                  type: string
+                                type: array
+                              timeBlocks:
+                                description: Time windows during which alerts are
+                                  deferred. Only used with `deferral_window` rule
+                                  type.
+                                items:
+                                  properties:
+                                    allDay:
+                                      description: Whether this time block covers
+                                        the entire day
+                                      type: boolean
+                                    endTime:
+                                      description: Formatted as HH:MM
+                                      type: string
+                                    friday:
+                                      description: Whether the time block applies
+                                        on Friday
+                                      type: boolean
+                                    monday:
+                                      description: Whether the time block applies
+                                        on Monday
+                                      type: boolean
+                                    position:
+                                      description: Position of the time block
+                                      type: number
+                                    saturday:
+                                      description: Whether the time block applies
+                                        on Saturday
+                                      type: boolean
+                                    startTime:
+                                      description: Formatted as HH:MM
+                                      type: string
+                                    sunday:
+                                      description: Whether the time block applies
+                                        on Sunday
+                                      type: boolean
+                                    thursday:
+                                      description: Whether the time block applies
+                                        on Thursday
+                                      type: boolean
+                                    tuesday:
+                                      description: Whether the time block applies
+                                        on Tuesday
+                                      type: boolean
+                                    wednesday:
+                                      description: Whether the time block applies
+                                        on Wednesday
+                                      type: boolean
+                                  type: object
+                                type: array
+                              timeZone:
+                                description: Time zone for the deferral window (IANA
+                                  format, e.g. `America/New_York`). Only used with
+                                  `deferral_window` rule type.
+                                type: string
+                              urgencyIds:
+                                description: Alert urgency ids for which this escalation
+                                  path should be used
+                                items:
+                                  type: string
+                                type: array
+                              value:
+                                description: Value with which JSON path value should
+                                  be matched
+                                type: string
+                              values:
+                                description: Values to match against. Used with `field`
+                                  and `source` rule types.
+                                items:
+                                  type: string
+                                type: array
+                              withinWorkingHour:
+                                description: Whether the escalation path should be
+                                  used within working hours. Value must be one of
+                                  true or false
+                                type: boolean
+                            type: object
+                          type: array
+                        matchMode:
+                          description: Whether all or any of the rule's conditions
+                            must match. Value must be one of `match-all-rules`, `match-any-rule`.
+                          type: string
+                        notificationType:
+                          description: Outcome when this rule matches. Value must
+                            be one of `audible`, `quiet`.
+                          type: string
+                      type: object
+                    type: array
                   pathType:
                     description: The type of escalation path. Cannot be changed after
                       creation.. Value must be one of `escalation`, `deferral`.
@@ -1003,6 +1445,11 @@ spec:
                   repeatCount:
                     description: The number of times this path will be executed until
                       someone acknowledges the alert
+                    type: number
+                  retriggerTimeoutMinutes:
+                    description: Re-trigger acknowledged alerts on this path after
+                      N minutes; null inherits the urgency/workspace default, negative
+                      = never.
                     type: number
                   rules:
                     description: Escalation path rules

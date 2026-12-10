@@ -209,7 +209,22 @@ type ConditionsParameters struct {
 
 type DestinationsInitParameters struct {
 
-	// The ID of the target
+	// Dynamic destinations only. The custom catalog's ID when `catalog_type` is `CatalogEntity`.
+	CatalogID *string `json:"catalogId,omitempty" tf:"catalog_id,omitempty"`
+
+	// Dynamic destinations only. The catalog the matched entity belongs to: `CatalogEntity` for a custom catalog. Value must be one of `Service`, `Group`, `Functionality`, `CatalogEntity`.
+	CatalogType *string `json:"catalogType,omitempty" tf:"catalog_type,omitempty"`
+
+	// Dynamic destinations only. The ID of the fallback destination. Set together with `fallback_target_type`.
+	FallbackTargetID *string `json:"fallbackTargetId,omitempty" tf:"fallback_target_id,omitempty"`
+
+	// Dynamic destinations only. The type of the destination paged when no catalog entity matches, more than one matches, or the lookup fails. Set together with `fallback_target_id`. Only available when dynamic alert routing is enabled for the organization. Value must be one of `Service`, `Group`, `Functionality`, `EscalationPolicy`, `CatalogEntity`.
+	FallbackTargetType *string `json:"fallbackTargetType,omitempty" tf:"fallback_target_type,omitempty"`
+
+	// Dynamic destinations only. How an alert value is matched to a catalog entity property. A second match key narrows the match to entities that match both. A second match key is only available when dynamic alert routing is enabled for the organization.
+	MatchKeys []MatchKeysInitParameters `json:"matchKeys,omitempty" tf:"match_keys,omitempty"`
+
+	// The ID of the target. Required for every `target_type` except `dynamic`.
 	// +crossplane:generate:reference:type=github.com/nikogura/provider-rootly/apis/cluster/service/v1alpha1.Service
 	TargetID *string `json:"targetId,omitempty" tf:"target_id,omitempty"`
 
@@ -221,22 +236,57 @@ type DestinationsInitParameters struct {
 	// +kubebuilder:validation:Optional
 	TargetIDSelector *v2.Selector `json:"targetIdSelector,omitempty" tf:"-"`
 
-	// The type of the target. Value must be one of `Service`, `Group`, `Functionality`, `EscalationPolicy`.
+	// The type of the target. `CatalogEntity` pages the escalation policy of a custom catalog entity. `dynamic` pages the escalation policy of the catalog entity matched from the alert and takes `catalog_type`, `catalog_id` and `match_keys` instead of `target_id`. `CatalogEntity` and `dynamic` are only available when dynamic alert routing is enabled for the organization. Value must be one of `Service`, `Group`, `Functionality`, `EscalationPolicy`, `CatalogEntity`, `dynamic`.
 	TargetType *string `json:"targetType,omitempty" tf:"target_type,omitempty"`
 }
 
 type DestinationsObservation struct {
 
-	// The ID of the target
+	// Dynamic destinations only. The custom catalog's ID when `catalog_type` is `CatalogEntity`.
+	CatalogID *string `json:"catalogId,omitempty" tf:"catalog_id,omitempty"`
+
+	// Dynamic destinations only. The catalog the matched entity belongs to: `CatalogEntity` for a custom catalog. Value must be one of `Service`, `Group`, `Functionality`, `CatalogEntity`.
+	CatalogType *string `json:"catalogType,omitempty" tf:"catalog_type,omitempty"`
+
+	// Dynamic destinations only. The ID of the fallback destination. Set together with `fallback_target_type`.
+	FallbackTargetID *string `json:"fallbackTargetId,omitempty" tf:"fallback_target_id,omitempty"`
+
+	// Dynamic destinations only. The type of the destination paged when no catalog entity matches, more than one matches, or the lookup fails. Set together with `fallback_target_id`. Only available when dynamic alert routing is enabled for the organization. Value must be one of `Service`, `Group`, `Functionality`, `EscalationPolicy`, `CatalogEntity`.
+	FallbackTargetType *string `json:"fallbackTargetType,omitempty" tf:"fallback_target_type,omitempty"`
+
+	// Dynamic destinations only. How an alert value is matched to a catalog entity property. A second match key narrows the match to entities that match both. A second match key is only available when dynamic alert routing is enabled for the organization.
+	MatchKeys []MatchKeysObservation `json:"matchKeys,omitempty" tf:"match_keys,omitempty"`
+
+	// The ID of the target. Required for every `target_type` except `dynamic`.
 	TargetID *string `json:"targetId,omitempty" tf:"target_id,omitempty"`
 
-	// The type of the target. Value must be one of `Service`, `Group`, `Functionality`, `EscalationPolicy`.
+	// The type of the target. `CatalogEntity` pages the escalation policy of a custom catalog entity. `dynamic` pages the escalation policy of the catalog entity matched from the alert and takes `catalog_type`, `catalog_id` and `match_keys` instead of `target_id`. `CatalogEntity` and `dynamic` are only available when dynamic alert routing is enabled for the organization. Value must be one of `Service`, `Group`, `Functionality`, `EscalationPolicy`, `CatalogEntity`, `dynamic`.
 	TargetType *string `json:"targetType,omitempty" tf:"target_type,omitempty"`
 }
 
 type DestinationsParameters struct {
 
-	// The ID of the target
+	// Dynamic destinations only. The custom catalog's ID when `catalog_type` is `CatalogEntity`.
+	// +kubebuilder:validation:Optional
+	CatalogID *string `json:"catalogId,omitempty" tf:"catalog_id,omitempty"`
+
+	// Dynamic destinations only. The catalog the matched entity belongs to: `CatalogEntity` for a custom catalog. Value must be one of `Service`, `Group`, `Functionality`, `CatalogEntity`.
+	// +kubebuilder:validation:Optional
+	CatalogType *string `json:"catalogType,omitempty" tf:"catalog_type,omitempty"`
+
+	// Dynamic destinations only. The ID of the fallback destination. Set together with `fallback_target_type`.
+	// +kubebuilder:validation:Optional
+	FallbackTargetID *string `json:"fallbackTargetId,omitempty" tf:"fallback_target_id,omitempty"`
+
+	// Dynamic destinations only. The type of the destination paged when no catalog entity matches, more than one matches, or the lookup fails. Set together with `fallback_target_id`. Only available when dynamic alert routing is enabled for the organization. Value must be one of `Service`, `Group`, `Functionality`, `EscalationPolicy`, `CatalogEntity`.
+	// +kubebuilder:validation:Optional
+	FallbackTargetType *string `json:"fallbackTargetType,omitempty" tf:"fallback_target_type,omitempty"`
+
+	// Dynamic destinations only. How an alert value is matched to a catalog entity property. A second match key narrows the match to entities that match both. A second match key is only available when dynamic alert routing is enabled for the organization.
+	// +kubebuilder:validation:Optional
+	MatchKeys []MatchKeysParameters `json:"matchKeys,omitempty" tf:"match_keys,omitempty"`
+
+	// The ID of the target. Required for every `target_type` except `dynamic`.
 	// +crossplane:generate:reference:type=github.com/nikogura/provider-rootly/apis/cluster/service/v1alpha1.Service
 	// +kubebuilder:validation:Optional
 	TargetID *string `json:"targetId,omitempty" tf:"target_id,omitempty"`
@@ -249,12 +299,94 @@ type DestinationsParameters struct {
 	// +kubebuilder:validation:Optional
 	TargetIDSelector *v2.Selector `json:"targetIdSelector,omitempty" tf:"-"`
 
-	// The type of the target. Value must be one of `Service`, `Group`, `Functionality`, `EscalationPolicy`.
+	// The type of the target. `CatalogEntity` pages the escalation policy of a custom catalog entity. `dynamic` pages the escalation policy of the catalog entity matched from the alert and takes `catalog_type`, `catalog_id` and `match_keys` instead of `target_id`. `CatalogEntity` and `dynamic` are only available when dynamic alert routing is enabled for the organization. Value must be one of `Service`, `Group`, `Functionality`, `EscalationPolicy`, `CatalogEntity`, `dynamic`.
 	// +kubebuilder:validation:Optional
 	TargetType *string `json:"targetType,omitempty" tf:"target_type,omitempty"`
 }
 
+type MatchKeysInitParameters struct {
+
+	// Whether letter case is ignored when matching. Turning it off is only available when dynamic alert routing is enabled for the organization.
+	IgnoreCase *bool `json:"ignoreCase,omitempty" tf:"ignore_case,omitempty"`
+
+	// Whether whitespace is ignored when matching. Turning it off is only available when dynamic alert routing is enabled for the organization.
+	IgnoreWhitespace *bool `json:"ignoreWhitespace,omitempty" tf:"ignore_whitespace,omitempty"`
+
+	// The catalog property to match: `builtin:<name>` (for example `builtin:name` or `builtin:external_id`) or the ID of a text catalog field.
+	PropertyRef *string `json:"propertyRef,omitempty" tf:"property_ref,omitempty"`
+
+	// Where the alert value comes from. Value must be one of `payload`, `attribute`, `alert_field`.
+	SourceKind *string `json:"sourceKind,omitempty" tf:"source_kind,omitempty"`
+
+	// A JSONPath into the payload for `payload`, an alert attribute name for `attribute`, or an alert field ID for `alert_field`.
+	SourceRef *string `json:"sourceRef,omitempty" tf:"source_ref,omitempty"`
+
+	// Text removed from the start of the alert value before matching. Only available when dynamic alert routing is enabled for the organization.
+	StripPrefix *string `json:"stripPrefix,omitempty" tf:"strip_prefix,omitempty"`
+
+	// Text removed from the end of the alert value before matching. Only available when dynamic alert routing is enabled for the organization.
+	StripSuffix *string `json:"stripSuffix,omitempty" tf:"strip_suffix,omitempty"`
+}
+
+type MatchKeysObservation struct {
+
+	// Whether letter case is ignored when matching. Turning it off is only available when dynamic alert routing is enabled for the organization.
+	IgnoreCase *bool `json:"ignoreCase,omitempty" tf:"ignore_case,omitempty"`
+
+	// Whether whitespace is ignored when matching. Turning it off is only available when dynamic alert routing is enabled for the organization.
+	IgnoreWhitespace *bool `json:"ignoreWhitespace,omitempty" tf:"ignore_whitespace,omitempty"`
+
+	// The catalog property to match: `builtin:<name>` (for example `builtin:name` or `builtin:external_id`) or the ID of a text catalog field.
+	PropertyRef *string `json:"propertyRef,omitempty" tf:"property_ref,omitempty"`
+
+	// Where the alert value comes from. Value must be one of `payload`, `attribute`, `alert_field`.
+	SourceKind *string `json:"sourceKind,omitempty" tf:"source_kind,omitempty"`
+
+	// A JSONPath into the payload for `payload`, an alert attribute name for `attribute`, or an alert field ID for `alert_field`.
+	SourceRef *string `json:"sourceRef,omitempty" tf:"source_ref,omitempty"`
+
+	// Text removed from the start of the alert value before matching. Only available when dynamic alert routing is enabled for the organization.
+	StripPrefix *string `json:"stripPrefix,omitempty" tf:"strip_prefix,omitempty"`
+
+	// Text removed from the end of the alert value before matching. Only available when dynamic alert routing is enabled for the organization.
+	StripSuffix *string `json:"stripSuffix,omitempty" tf:"strip_suffix,omitempty"`
+}
+
+type MatchKeysParameters struct {
+
+	// Whether letter case is ignored when matching. Turning it off is only available when dynamic alert routing is enabled for the organization.
+	// +kubebuilder:validation:Optional
+	IgnoreCase *bool `json:"ignoreCase,omitempty" tf:"ignore_case,omitempty"`
+
+	// Whether whitespace is ignored when matching. Turning it off is only available when dynamic alert routing is enabled for the organization.
+	// +kubebuilder:validation:Optional
+	IgnoreWhitespace *bool `json:"ignoreWhitespace,omitempty" tf:"ignore_whitespace,omitempty"`
+
+	// The catalog property to match: `builtin:<name>` (for example `builtin:name` or `builtin:external_id`) or the ID of a text catalog field.
+	// +kubebuilder:validation:Optional
+	PropertyRef *string `json:"propertyRef" tf:"property_ref,omitempty"`
+
+	// Where the alert value comes from. Value must be one of `payload`, `attribute`, `alert_field`.
+	// +kubebuilder:validation:Optional
+	SourceKind *string `json:"sourceKind" tf:"source_kind,omitempty"`
+
+	// A JSONPath into the payload for `payload`, an alert attribute name for `attribute`, or an alert field ID for `alert_field`.
+	// +kubebuilder:validation:Optional
+	SourceRef *string `json:"sourceRef" tf:"source_ref,omitempty"`
+
+	// Text removed from the start of the alert value before matching. Only available when dynamic alert routing is enabled for the organization.
+	// +kubebuilder:validation:Optional
+	StripPrefix *string `json:"stripPrefix,omitempty" tf:"strip_prefix,omitempty"`
+
+	// Text removed from the end of the alert value before matching. Only available when dynamic alert routing is enabled for the organization.
+	// +kubebuilder:validation:Optional
+	StripSuffix *string `json:"stripSuffix,omitempty" tf:"strip_suffix,omitempty"`
+}
+
 type RulesInitParameters struct {
+
+	// The alert sources this rule applies to. Each must be one of the route's `alerts_source_ids`. Leave empty to apply the rule to every source on the route. Can't be set on the fallback rule. Only available when dynamic alert routing is enabled for the organization.
+	AlertsSourceIds []*string `json:"alertsSourceIds,omitempty" tf:"alerts_source_ids,omitempty"`
 
 	// Must be specified if `fallback_rule` is `false`.
 	ConditionGroups []ConditionGroupsInitParameters `json:"conditionGroups,omitempty" tf:"condition_groups,omitempty"`
@@ -267,11 +399,17 @@ type RulesInitParameters struct {
 	// The name of the alert routing rule
 	Name *string `json:"name,omitempty" tf:"name,omitempty"`
 
+	// Whether alerts matching this rule are left unpaged. A non-paging rule takes no destinations. Only available when dynamic alert routing is enabled for the organization.
+	NonPaging *bool `json:"nonPaging,omitempty" tf:"non_paging,omitempty"`
+
 	// The position of the alert routing rule for ordering evaluation
 	Position *float64 `json:"position,omitempty" tf:"position,omitempty"`
 }
 
 type RulesObservation struct {
+
+	// The alert sources this rule applies to. Each must be one of the route's `alerts_source_ids`. Leave empty to apply the rule to every source on the route. Can't be set on the fallback rule. Only available when dynamic alert routing is enabled for the organization.
+	AlertsSourceIds []*string `json:"alertsSourceIds,omitempty" tf:"alerts_source_ids,omitempty"`
 
 	// Must be specified if `fallback_rule` is `false`.
 	ConditionGroups []ConditionGroupsObservation `json:"conditionGroups,omitempty" tf:"condition_groups,omitempty"`
@@ -284,11 +422,18 @@ type RulesObservation struct {
 	// The name of the alert routing rule
 	Name *string `json:"name,omitempty" tf:"name,omitempty"`
 
+	// Whether alerts matching this rule are left unpaged. A non-paging rule takes no destinations. Only available when dynamic alert routing is enabled for the organization.
+	NonPaging *bool `json:"nonPaging,omitempty" tf:"non_paging,omitempty"`
+
 	// The position of the alert routing rule for ordering evaluation
 	Position *float64 `json:"position,omitempty" tf:"position,omitempty"`
 }
 
 type RulesParameters struct {
+
+	// The alert sources this rule applies to. Each must be one of the route's `alerts_source_ids`. Leave empty to apply the rule to every source on the route. Can't be set on the fallback rule. Only available when dynamic alert routing is enabled for the organization.
+	// +kubebuilder:validation:Optional
+	AlertsSourceIds []*string `json:"alertsSourceIds,omitempty" tf:"alerts_source_ids,omitempty"`
 
 	// Must be specified if `fallback_rule` is `false`.
 	// +kubebuilder:validation:Optional
@@ -304,6 +449,10 @@ type RulesParameters struct {
 	// The name of the alert routing rule
 	// +kubebuilder:validation:Optional
 	Name *string `json:"name,omitempty" tf:"name,omitempty"`
+
+	// Whether alerts matching this rule are left unpaged. A non-paging rule takes no destinations. Only available when dynamic alert routing is enabled for the organization.
+	// +kubebuilder:validation:Optional
+	NonPaging *bool `json:"nonPaging,omitempty" tf:"non_paging,omitempty"`
 
 	// The position of the alert routing rule for ordering evaluation
 	// +kubebuilder:validation:Optional

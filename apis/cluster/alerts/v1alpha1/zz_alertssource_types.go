@@ -35,7 +35,7 @@ type AlertSourceFieldsAttributesParameters struct {
 
 	// The ID of the alert field
 	// +kubebuilder:validation:Optional
-	AlertFieldID *string `json:"alertFieldId,omitempty" tf:"alert_field_id,omitempty"`
+	AlertFieldID *string `json:"alertFieldId" tf:"alert_field_id,omitempty"`
 
 	// Liquid expression to extract a specific value from the alert's payload for evaluation
 	// +kubebuilder:validation:Optional
@@ -165,7 +165,7 @@ type AlertsSourceInitParameters struct {
 	// List of alert fields to be added to the alert source. Note: This attribute requires the alert field feature to be enabled on your account. Contact Rootly customer support if you need assistance with this feature.
 	AlertSourceFieldsAttributes []AlertSourceFieldsAttributesInitParameters `json:"alertSourceFieldsAttributes,omitempty" tf:"alert_source_fields_attributes,omitempty"`
 
-	// List of rules that define the conditions under which the alert urgency will be set automatically based on the alert payload
+	// List of rules that define the conditions under which the alert urgency will be set automatically based on the alert payload. For `kibana` sources, leaving this unset keeps the urgency rules Rootly creates with the source
 	AlertSourceUrgencyRulesAttributes []AlertSourceUrgencyRulesAttributesInitParameters `json:"alertSourceUrgencyRulesAttributes,omitempty" tf:"alert_source_urgency_rules_attributes,omitempty"`
 
 	// Note that when alert fields are enabled at the team level, alert template attributes cannot be provided. Use `alert_source_fields_attributes` instead.
@@ -173,6 +173,9 @@ type AlertsSourceInitParameters struct {
 
 	// ID for the default alert urgency assigned to this alert source
 	AlertUrgencyID *string `json:"alertUrgencyId,omitempty" tf:"alert_urgency_id,omitempty"`
+
+	// Whether to attach the alert source's owning teams to its alerts. Attached teams are not paged.
+	AttachOwnerGroupsToAlerts *bool `json:"attachOwnerGroupsToAlerts,omitempty" tf:"attach_owner_groups_to_alerts,omitempty"`
 
 	// Toggle alert deduplication using deduplication key. If enabled, deduplication_key_kind and deduplication_key_path are required.. Value must be one of true or false
 	DeduplicateAlertsByKey *bool `json:"deduplicateAlertsByKey,omitempty" tf:"deduplicate_alerts_by_key,omitempty"`
@@ -189,6 +192,9 @@ type AlertsSourceInitParameters struct {
 	// The email generated for email alert sources
 	Email *string `json:"email,omitempty" tf:"email,omitempty"`
 
+	// Whether the alert source is enabled. Disabled sources do not create alerts from incoming events.
+	Enabled *bool `json:"enabled,omitempty" tf:"enabled,omitempty"`
+
 	// The name of the alert source
 	Name *string `json:"name,omitempty" tf:"name,omitempty"`
 
@@ -198,10 +204,7 @@ type AlertsSourceInitParameters struct {
 	// Provide additional attributes for email alerts source
 	ResolutionRuleAttributes []ResolutionRuleAttributesInitParameters `json:"resolutionRuleAttributes,omitempty" tf:"resolution_rule_attributes,omitempty"`
 
-	// The secret used to authenticate non-email alert sources
-	SecretSecretRef *v2.SecretKeySelector `json:"secretSecretRef,omitempty" tf:"-"`
-
-	// The alert source type. Value must be one of `email`, `app_dynamics`, `catchpoint`, `datadog`, `dynatrace`, `alertmanager`, `google_cloud`, `grafana`, `sentry`, `generic_webhook`, `cloud_watch`, `aws_sns`, `checkly`, `azure`, `new_relic`, `splunk`, `chronosphere`, `app_optics`, `bug_snag`, `honeycomb`, `monte_carlo`, `nagios`, `prtg`.
+	// The alert source type. Value must be one of `email`, `app_dynamics`, `catchpoint`, `cloudflare`, `kibana`, `datadog`, `dynatrace`, `alertmanager`, `google_cloud`, `grafana`, `sentry`, `generic_webhook`, `cloud_watch`, `aws_sns`, `checkly`, `azure`, `new_relic`, `splunk`, `chronosphere`, `app_optics`, `bug_snag`, `honeycomb`, `monte_carlo`, `nagios`, `prtg`.
 	SourceType *string `json:"sourceType,omitempty" tf:"source_type,omitempty"`
 
 	// Provide additional attributes for generic_webhook alerts source
@@ -219,7 +222,7 @@ type AlertsSourceObservation struct {
 	// List of alert fields to be added to the alert source. Note: This attribute requires the alert field feature to be enabled on your account. Contact Rootly customer support if you need assistance with this feature.
 	AlertSourceFieldsAttributes []AlertSourceFieldsAttributesObservation `json:"alertSourceFieldsAttributes,omitempty" tf:"alert_source_fields_attributes,omitempty"`
 
-	// List of rules that define the conditions under which the alert urgency will be set automatically based on the alert payload
+	// List of rules that define the conditions under which the alert urgency will be set automatically based on the alert payload. For `kibana` sources, leaving this unset keeps the urgency rules Rootly creates with the source
 	AlertSourceUrgencyRulesAttributes []AlertSourceUrgencyRulesAttributesObservation `json:"alertSourceUrgencyRulesAttributes,omitempty" tf:"alert_source_urgency_rules_attributes,omitempty"`
 
 	// Note that when alert fields are enabled at the team level, alert template attributes cannot be provided. Use `alert_source_fields_attributes` instead.
@@ -227,6 +230,9 @@ type AlertsSourceObservation struct {
 
 	// ID for the default alert urgency assigned to this alert source
 	AlertUrgencyID *string `json:"alertUrgencyId,omitempty" tf:"alert_urgency_id,omitempty"`
+
+	// Whether to attach the alert source's owning teams to its alerts. Attached teams are not paged.
+	AttachOwnerGroupsToAlerts *bool `json:"attachOwnerGroupsToAlerts,omitempty" tf:"attach_owner_groups_to_alerts,omitempty"`
 
 	// Toggle alert deduplication using deduplication key. If enabled, deduplication_key_kind and deduplication_key_path are required.. Value must be one of true or false
 	DeduplicateAlertsByKey *bool `json:"deduplicateAlertsByKey,omitempty" tf:"deduplicate_alerts_by_key,omitempty"`
@@ -243,6 +249,9 @@ type AlertsSourceObservation struct {
 	// The email generated for email alert sources
 	Email *string `json:"email,omitempty" tf:"email,omitempty"`
 
+	// Whether the alert source is enabled. Disabled sources do not create alerts from incoming events.
+	Enabled *bool `json:"enabled,omitempty" tf:"enabled,omitempty"`
+
 	ID *string `json:"id,omitempty" tf:"id,omitempty"`
 
 	// The name of the alert source
@@ -254,7 +263,7 @@ type AlertsSourceObservation struct {
 	// Provide additional attributes for email alerts source
 	ResolutionRuleAttributes []ResolutionRuleAttributesObservation `json:"resolutionRuleAttributes,omitempty" tf:"resolution_rule_attributes,omitempty"`
 
-	// The alert source type. Value must be one of `email`, `app_dynamics`, `catchpoint`, `datadog`, `dynatrace`, `alertmanager`, `google_cloud`, `grafana`, `sentry`, `generic_webhook`, `cloud_watch`, `aws_sns`, `checkly`, `azure`, `new_relic`, `splunk`, `chronosphere`, `app_optics`, `bug_snag`, `honeycomb`, `monte_carlo`, `nagios`, `prtg`.
+	// The alert source type. Value must be one of `email`, `app_dynamics`, `catchpoint`, `cloudflare`, `kibana`, `datadog`, `dynatrace`, `alertmanager`, `google_cloud`, `grafana`, `sentry`, `generic_webhook`, `cloud_watch`, `aws_sns`, `checkly`, `azure`, `new_relic`, `splunk`, `chronosphere`, `app_optics`, `bug_snag`, `honeycomb`, `monte_carlo`, `nagios`, `prtg`.
 	SourceType *string `json:"sourceType,omitempty" tf:"source_type,omitempty"`
 
 	// Provide additional attributes for generic_webhook alerts source
@@ -273,7 +282,7 @@ type AlertsSourceParameters struct {
 	// +kubebuilder:validation:Optional
 	AlertSourceFieldsAttributes []AlertSourceFieldsAttributesParameters `json:"alertSourceFieldsAttributes,omitempty" tf:"alert_source_fields_attributes,omitempty"`
 
-	// List of rules that define the conditions under which the alert urgency will be set automatically based on the alert payload
+	// List of rules that define the conditions under which the alert urgency will be set automatically based on the alert payload. For `kibana` sources, leaving this unset keeps the urgency rules Rootly creates with the source
 	// +kubebuilder:validation:Optional
 	AlertSourceUrgencyRulesAttributes []AlertSourceUrgencyRulesAttributesParameters `json:"alertSourceUrgencyRulesAttributes,omitempty" tf:"alert_source_urgency_rules_attributes,omitempty"`
 
@@ -284,6 +293,10 @@ type AlertsSourceParameters struct {
 	// ID for the default alert urgency assigned to this alert source
 	// +kubebuilder:validation:Optional
 	AlertUrgencyID *string `json:"alertUrgencyId,omitempty" tf:"alert_urgency_id,omitempty"`
+
+	// Whether to attach the alert source's owning teams to its alerts. Attached teams are not paged.
+	// +kubebuilder:validation:Optional
+	AttachOwnerGroupsToAlerts *bool `json:"attachOwnerGroupsToAlerts,omitempty" tf:"attach_owner_groups_to_alerts,omitempty"`
 
 	// Toggle alert deduplication using deduplication key. If enabled, deduplication_key_kind and deduplication_key_path are required.. Value must be one of true or false
 	// +kubebuilder:validation:Optional
@@ -305,6 +318,10 @@ type AlertsSourceParameters struct {
 	// +kubebuilder:validation:Optional
 	Email *string `json:"email,omitempty" tf:"email,omitempty"`
 
+	// Whether the alert source is enabled. Disabled sources do not create alerts from incoming events.
+	// +kubebuilder:validation:Optional
+	Enabled *bool `json:"enabled,omitempty" tf:"enabled,omitempty"`
+
 	// The name of the alert source
 	// +kubebuilder:validation:Optional
 	Name *string `json:"name,omitempty" tf:"name,omitempty"`
@@ -317,11 +334,7 @@ type AlertsSourceParameters struct {
 	// +kubebuilder:validation:Optional
 	ResolutionRuleAttributes []ResolutionRuleAttributesParameters `json:"resolutionRuleAttributes,omitempty" tf:"resolution_rule_attributes,omitempty"`
 
-	// The secret used to authenticate non-email alert sources
-	// +kubebuilder:validation:Optional
-	SecretSecretRef *v2.SecretKeySelector `json:"secretSecretRef,omitempty" tf:"-"`
-
-	// The alert source type. Value must be one of `email`, `app_dynamics`, `catchpoint`, `datadog`, `dynatrace`, `alertmanager`, `google_cloud`, `grafana`, `sentry`, `generic_webhook`, `cloud_watch`, `aws_sns`, `checkly`, `azure`, `new_relic`, `splunk`, `chronosphere`, `app_optics`, `bug_snag`, `honeycomb`, `monte_carlo`, `nagios`, `prtg`.
+	// The alert source type. Value must be one of `email`, `app_dynamics`, `catchpoint`, `cloudflare`, `kibana`, `datadog`, `dynatrace`, `alertmanager`, `google_cloud`, `grafana`, `sentry`, `generic_webhook`, `cloud_watch`, `aws_sns`, `checkly`, `azure`, `new_relic`, `splunk`, `chronosphere`, `app_optics`, `bug_snag`, `honeycomb`, `monte_carlo`, `nagios`, `prtg`.
 	// +kubebuilder:validation:Optional
 	SourceType *string `json:"sourceType,omitempty" tf:"source_type,omitempty"`
 

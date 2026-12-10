@@ -13,6 +13,35 @@ import (
 	v2 "github.com/crossplane/crossplane/apis/v2/core/v2"
 )
 
+type WorkflowIncidentFailureNotificationChannelsInitParameters struct {
+
+	// Slack channel ID. Liquid is allowed, for example `{{ incident.slack_channel_id }}` for the incident channel.
+	ID *string `json:"id,omitempty" tf:"id,omitempty"`
+
+	// Slack channel name
+	Name *string `json:"name,omitempty" tf:"name,omitempty"`
+}
+
+type WorkflowIncidentFailureNotificationChannelsObservation struct {
+
+	// Slack channel ID. Liquid is allowed, for example `{{ incident.slack_channel_id }}` for the incident channel.
+	ID *string `json:"id,omitempty" tf:"id,omitempty"`
+
+	// Slack channel name
+	Name *string `json:"name,omitempty" tf:"name,omitempty"`
+}
+
+type WorkflowIncidentFailureNotificationChannelsParameters struct {
+
+	// Slack channel ID. Liquid is allowed, for example `{{ incident.slack_channel_id }}` for the incident channel.
+	// +kubebuilder:validation:Optional
+	ID *string `json:"id" tf:"id,omitempty"`
+
+	// Slack channel name
+	// +kubebuilder:validation:Optional
+	Name *string `json:"name" tf:"name,omitempty"`
+}
+
 type WorkflowIncidentInitParameters struct {
 	CauseIds []*string `json:"causeIds,omitempty" tf:"cause_ids,omitempty"`
 
@@ -22,7 +51,7 @@ type WorkflowIncidentInitParameters struct {
 	// This will notify you back when the workflow is starting. Value must be one of true or false
 	CommandFeedbackEnabled *bool `json:"commandFeedbackEnabled,omitempty" tf:"command_feedback_enabled,omitempty"`
 
-	// When continuously repeat is true, repeat workflows aren't automatically stopped when conditions aren't met. This setting won't override your conditions set by repeat_condition_duration_since_first_run and repeat_condition_number_of_repeats parameters.. Value must be one of true or false
+	// When continuously repeat is true, repeat workflows aren't automatically stopped when conditions aren't met. This setting won't override your conditions set by repeat_condition_duration_since_first_run and repeat_condition_number_of_repeats parameters. Value must be one of true or false
 	ContinuouslyRepeat *bool `json:"continuouslyRepeat,omitempty" tf:"continuously_repeat,omitempty"`
 
 	// The description of the workflow
@@ -31,6 +60,12 @@ type WorkflowIncidentInitParameters struct {
 	Enabled *bool `json:"enabled,omitempty" tf:"enabled,omitempty"`
 
 	EnvironmentIds []*string `json:"environmentIds,omitempty" tf:"environment_ids,omitempty"`
+
+	// Slack channels notified when a run of this workflow fails. Used when `failure_notification_mode` is `custom`.
+	FailureNotificationChannels []WorkflowIncidentFailureNotificationChannelsInitParameters `json:"failureNotificationChannels,omitempty" tf:"failure_notification_channels,omitempty"`
+
+	// Where failure notifications for this workflow are sent. `inherit` uses the account default channel, `custom` uses `failure_notification_channels`, `off` suppresses them. Value must be one of `inherit`, `custom`, `off`.
+	FailureNotificationMode *string `json:"failureNotificationMode,omitempty" tf:"failure_notification_mode,omitempty"`
 
 	// +crossplane:generate:reference:type=github.com/nikogura/provider-rootly/apis/cluster/service/v1alpha1.Functionality
 	FunctionalityIds []*string `json:"functionalityIds,omitempty" tf:"functionality_ids,omitempty"`
@@ -42,6 +77,9 @@ type WorkflowIncidentInitParameters struct {
 	// Selector for a list of Functionality in service to populate functionalityIds.
 	// +kubebuilder:validation:Optional
 	FunctionalityIdsSelector *v2.Selector `json:"functionalityIdsSelector,omitempty" tf:"-"`
+
+	// Owning team IDs. Requires team-scoped workflows.
+	GroupAssignmentIds []*string `json:"groupAssignmentIds,omitempty" tf:"group_assignment_ids,omitempty"`
 
 	// +crossplane:generate:reference:type=github.com/nikogura/provider-rootly/apis/cluster/team/v1alpha1.Team
 	GroupIds []*string `json:"groupIds,omitempty" tf:"group_ids,omitempty"`
@@ -67,7 +105,7 @@ type WorkflowIncidentInitParameters struct {
 	// +kubebuilder:validation:Optional
 	IncidentTypeIdsSelector *v2.Selector `json:"incidentTypeIdsSelector,omitempty" tf:"-"`
 
-	// Restricts workflow edits to admins when turned on. Only admins can set this field.. Value must be one of true or false
+	// Restricts workflow edits to admins when turned on. Only admins can set this field. Value must be one of true or false
 	Locked *bool `json:"locked,omitempty" tf:"locked,omitempty"`
 
 	// The title of the workflow
@@ -87,6 +125,9 @@ type WorkflowIncidentInitParameters struct {
 
 	// Repeat on weekdays. Value must be one of `S`, `M`, `T`, `W`, `R`, `F`, `U`.
 	RepeatOn []*string `json:"repeatOn,omitempty" tf:"repeat_on,omitempty"`
+
+	// When true, the workflow runs at most once per incident. Later triggers on the same incident create a canceled run instead. Manual runs and repeats are not affected. Only applies to incident workflows. Value must be one of true or false
+	RunOncePerResource *bool `json:"runOncePerResource,omitempty" tf:"run_once_per_resource,omitempty"`
 
 	// +crossplane:generate:reference:type=github.com/nikogura/provider-rootly/apis/cluster/service/v1alpha1.Service
 	ServiceIds []*string `json:"serviceIds,omitempty" tf:"service_ids,omitempty"`
@@ -133,7 +174,7 @@ type WorkflowIncidentObservation struct {
 	// This will notify you back when the workflow is starting. Value must be one of true or false
 	CommandFeedbackEnabled *bool `json:"commandFeedbackEnabled,omitempty" tf:"command_feedback_enabled,omitempty"`
 
-	// When continuously repeat is true, repeat workflows aren't automatically stopped when conditions aren't met. This setting won't override your conditions set by repeat_condition_duration_since_first_run and repeat_condition_number_of_repeats parameters.. Value must be one of true or false
+	// When continuously repeat is true, repeat workflows aren't automatically stopped when conditions aren't met. This setting won't override your conditions set by repeat_condition_duration_since_first_run and repeat_condition_number_of_repeats parameters. Value must be one of true or false
 	ContinuouslyRepeat *bool `json:"continuouslyRepeat,omitempty" tf:"continuously_repeat,omitempty"`
 
 	// The description of the workflow
@@ -143,7 +184,16 @@ type WorkflowIncidentObservation struct {
 
 	EnvironmentIds []*string `json:"environmentIds,omitempty" tf:"environment_ids,omitempty"`
 
+	// Slack channels notified when a run of this workflow fails. Used when `failure_notification_mode` is `custom`.
+	FailureNotificationChannels []WorkflowIncidentFailureNotificationChannelsObservation `json:"failureNotificationChannels,omitempty" tf:"failure_notification_channels,omitempty"`
+
+	// Where failure notifications for this workflow are sent. `inherit` uses the account default channel, `custom` uses `failure_notification_channels`, `off` suppresses them. Value must be one of `inherit`, `custom`, `off`.
+	FailureNotificationMode *string `json:"failureNotificationMode,omitempty" tf:"failure_notification_mode,omitempty"`
+
 	FunctionalityIds []*string `json:"functionalityIds,omitempty" tf:"functionality_ids,omitempty"`
+
+	// Owning team IDs. Requires team-scoped workflows.
+	GroupAssignmentIds []*string `json:"groupAssignmentIds,omitempty" tf:"group_assignment_ids,omitempty"`
 
 	GroupIds []*string `json:"groupIds,omitempty" tf:"group_ids,omitempty"`
 
@@ -153,7 +203,7 @@ type WorkflowIncidentObservation struct {
 
 	IncidentTypeIds []*string `json:"incidentTypeIds,omitempty" tf:"incident_type_ids,omitempty"`
 
-	// Restricts workflow edits to admins when turned on. Only admins can set this field.. Value must be one of true or false
+	// Restricts workflow edits to admins when turned on. Only admins can set this field. Value must be one of true or false
 	Locked *bool `json:"locked,omitempty" tf:"locked,omitempty"`
 
 	// The title of the workflow
@@ -173,6 +223,9 @@ type WorkflowIncidentObservation struct {
 
 	// Repeat on weekdays. Value must be one of `S`, `M`, `T`, `W`, `R`, `F`, `U`.
 	RepeatOn []*string `json:"repeatOn,omitempty" tf:"repeat_on,omitempty"`
+
+	// When true, the workflow runs at most once per incident. Later triggers on the same incident create a canceled run instead. Manual runs and repeats are not affected. Only applies to incident workflows. Value must be one of true or false
+	RunOncePerResource *bool `json:"runOncePerResource,omitempty" tf:"run_once_per_resource,omitempty"`
 
 	ServiceIds []*string `json:"serviceIds,omitempty" tf:"service_ids,omitempty"`
 
@@ -205,7 +258,7 @@ type WorkflowIncidentParameters struct {
 	// +kubebuilder:validation:Optional
 	CommandFeedbackEnabled *bool `json:"commandFeedbackEnabled,omitempty" tf:"command_feedback_enabled,omitempty"`
 
-	// When continuously repeat is true, repeat workflows aren't automatically stopped when conditions aren't met. This setting won't override your conditions set by repeat_condition_duration_since_first_run and repeat_condition_number_of_repeats parameters.. Value must be one of true or false
+	// When continuously repeat is true, repeat workflows aren't automatically stopped when conditions aren't met. This setting won't override your conditions set by repeat_condition_duration_since_first_run and repeat_condition_number_of_repeats parameters. Value must be one of true or false
 	// +kubebuilder:validation:Optional
 	ContinuouslyRepeat *bool `json:"continuouslyRepeat,omitempty" tf:"continuously_repeat,omitempty"`
 
@@ -219,6 +272,14 @@ type WorkflowIncidentParameters struct {
 	// +kubebuilder:validation:Optional
 	EnvironmentIds []*string `json:"environmentIds,omitempty" tf:"environment_ids,omitempty"`
 
+	// Slack channels notified when a run of this workflow fails. Used when `failure_notification_mode` is `custom`.
+	// +kubebuilder:validation:Optional
+	FailureNotificationChannels []WorkflowIncidentFailureNotificationChannelsParameters `json:"failureNotificationChannels,omitempty" tf:"failure_notification_channels,omitempty"`
+
+	// Where failure notifications for this workflow are sent. `inherit` uses the account default channel, `custom` uses `failure_notification_channels`, `off` suppresses them. Value must be one of `inherit`, `custom`, `off`.
+	// +kubebuilder:validation:Optional
+	FailureNotificationMode *string `json:"failureNotificationMode,omitempty" tf:"failure_notification_mode,omitempty"`
+
 	// +crossplane:generate:reference:type=github.com/nikogura/provider-rootly/apis/cluster/service/v1alpha1.Functionality
 	// +kubebuilder:validation:Optional
 	FunctionalityIds []*string `json:"functionalityIds,omitempty" tf:"functionality_ids,omitempty"`
@@ -230,6 +291,10 @@ type WorkflowIncidentParameters struct {
 	// Selector for a list of Functionality in service to populate functionalityIds.
 	// +kubebuilder:validation:Optional
 	FunctionalityIdsSelector *v2.Selector `json:"functionalityIdsSelector,omitempty" tf:"-"`
+
+	// Owning team IDs. Requires team-scoped workflows.
+	// +kubebuilder:validation:Optional
+	GroupAssignmentIds []*string `json:"groupAssignmentIds,omitempty" tf:"group_assignment_ids,omitempty"`
 
 	// +crossplane:generate:reference:type=github.com/nikogura/provider-rootly/apis/cluster/team/v1alpha1.Team
 	// +kubebuilder:validation:Optional
@@ -258,7 +323,7 @@ type WorkflowIncidentParameters struct {
 	// +kubebuilder:validation:Optional
 	IncidentTypeIdsSelector *v2.Selector `json:"incidentTypeIdsSelector,omitempty" tf:"-"`
 
-	// Restricts workflow edits to admins when turned on. Only admins can set this field.. Value must be one of true or false
+	// Restricts workflow edits to admins when turned on. Only admins can set this field. Value must be one of true or false
 	// +kubebuilder:validation:Optional
 	Locked *bool `json:"locked,omitempty" tf:"locked,omitempty"`
 
@@ -285,6 +350,10 @@ type WorkflowIncidentParameters struct {
 	// Repeat on weekdays. Value must be one of `S`, `M`, `T`, `W`, `R`, `F`, `U`.
 	// +kubebuilder:validation:Optional
 	RepeatOn []*string `json:"repeatOn,omitempty" tf:"repeat_on,omitempty"`
+
+	// When true, the workflow runs at most once per incident. Later triggers on the same incident create a canceled run instead. Manual runs and repeats are not affected. Only applies to incident workflows. Value must be one of true or false
+	// +kubebuilder:validation:Optional
+	RunOncePerResource *bool `json:"runOncePerResource,omitempty" tf:"run_once_per_resource,omitempty"`
 
 	// +crossplane:generate:reference:type=github.com/nikogura/provider-rootly/apis/cluster/service/v1alpha1.Service
 	// +kubebuilder:validation:Optional
@@ -373,6 +442,12 @@ type WorkflowIncidentTriggerParamsInitParameters struct {
 	// Value must be one of `SET`, `UNSET`.
 	IncidentConditionResolvedAt *string `json:"incidentConditionResolvedAt,omitempty" tf:"incident_condition_resolved_at,omitempty"`
 
+	// Value must be one of `SET`, `UNSET`.
+	IncidentConditionScheduledFor *string `json:"incidentConditionScheduledFor,omitempty" tf:"incident_condition_scheduled_for,omitempty"`
+
+	// Value must be one of `SET`, `UNSET`.
+	IncidentConditionScheduledUntil *string `json:"incidentConditionScheduledUntil,omitempty" tf:"incident_condition_scheduled_until,omitempty"`
+
 	// Value must be one of `IS`, `IS NOT`, `ANY`, `CONTAINS`, `CONTAINS_ALL`, `CONTAINS_NONE`, `NONE`, `SET`, `UNSET`.
 	IncidentConditionService *string `json:"incidentConditionService,omitempty" tf:"incident_condition_service,omitempty"`
 
@@ -405,18 +480,18 @@ type WorkflowIncidentTriggerParamsInitParameters struct {
 
 	IncidentLabels []*string `json:"incidentLabels,omitempty" tf:"incident_labels,omitempty"`
 
-	// [DEPRECATED] Use incident_condition_cause instead. Value must be one of `IS`, `IS NOT`, `ANY`, `CONTAINS`, `CONTAINS_ALL`, `CONTAINS_NONE`, `NONE`, `SET`, `UNSET`.
+	// Use incident_condition_cause instead. Value must be one of `IS`, `IS NOT`, `ANY`, `CONTAINS`, `CONTAINS_ALL`, `CONTAINS_NONE`, `NONE`, `SET`, `UNSET`.
 	IncidentPostMortemConditionCause *string `json:"incidentPostMortemConditionCause,omitempty" tf:"incident_post_mortem_condition_cause,omitempty"`
 
 	// Value must be one of `in_triage`, `started`, `detected`, `acknowledged`, `mitigated`, `resolved`, `closed`, `cancelled`, `scheduled`, `in_progress`, `completed`.
 	IncidentStatuses []*string `json:"incidentStatuses,omitempty" tf:"incident_statuses,omitempty"`
 
-	IncidentVisibilities []*string `json:"incidentVisibilities,omitempty" tf:"incident_visibilities,omitempty"`
+	IncidentVisibilities []*bool `json:"incidentVisibilities,omitempty" tf:"incident_visibilities,omitempty"`
 
 	// Value must be one of `incident`.
 	TriggerType *string `json:"triggerType,omitempty" tf:"trigger_type,omitempty"`
 
-	// Actions that trigger the workflow. One of custom_fields.<slug>.updated, incident_in_triage, incident_created, incident_started, incident_updated, title_updated, summary_updated, status_updated, severity_updated, environments_added, environments_removed, environments_updated, incident_types_added, incident_types_removed, incident_types_updated, services_added, services_removed, services_updated, visibility_updated, functionalities_added, functionalities_removed, functionalities_updated, teams_added, teams_removed, teams_updated, causes_added, causes_removed, causes_updated, timeline_updated, status_page_timeline_updated, role_assignments_updated, role_assignments_added, role_assignments_removed, slack_command, slack_channel_created, slack_channel_converted, microsoft_teams_channel_created, microsoft_teams_chat_created, google_chat_space_created, subscribers_updated, subscribers_added, subscribers_removed, user_joined_slack_channel, user_left_slack_channel, meeting_summary_created
+	// Actions that trigger the workflow. One of custom_fields.<slug>.updated, incident_in_triage, incident_created, incident_started, incident_updated, title_updated, summary_updated, status_updated, severity_updated, notify_emails_updated, scheduled_for_updated, scheduled_until_updated, environments_added, environments_removed, environments_updated, incident_types_added, incident_types_removed, incident_types_updated, services_added, services_removed, services_updated, visibility_updated, functionalities_added, functionalities_removed, functionalities_updated, teams_added, teams_removed, teams_updated, causes_added, causes_removed, causes_updated, timeline_updated, status_page_timeline_updated, role_assignments_updated, role_assignments_added, role_assignments_removed, slack_command, slack_channel_created, slack_channel_converted, microsoft_teams_channel_created, microsoft_teams_chat_created, google_chat_space_created, subscribers_updated, subscribers_added, subscribers_removed, user_joined_slack_channel, user_left_slack_channel, meeting_summary_created
 	Triggers []*string `json:"triggers,omitempty" tf:"triggers,omitempty"`
 }
 
@@ -464,6 +539,12 @@ type WorkflowIncidentTriggerParamsObservation struct {
 	// Value must be one of `SET`, `UNSET`.
 	IncidentConditionResolvedAt *string `json:"incidentConditionResolvedAt,omitempty" tf:"incident_condition_resolved_at,omitempty"`
 
+	// Value must be one of `SET`, `UNSET`.
+	IncidentConditionScheduledFor *string `json:"incidentConditionScheduledFor,omitempty" tf:"incident_condition_scheduled_for,omitempty"`
+
+	// Value must be one of `SET`, `UNSET`.
+	IncidentConditionScheduledUntil *string `json:"incidentConditionScheduledUntil,omitempty" tf:"incident_condition_scheduled_until,omitempty"`
+
 	// Value must be one of `IS`, `IS NOT`, `ANY`, `CONTAINS`, `CONTAINS_ALL`, `CONTAINS_NONE`, `NONE`, `SET`, `UNSET`.
 	IncidentConditionService *string `json:"incidentConditionService,omitempty" tf:"incident_condition_service,omitempty"`
 
@@ -496,18 +577,18 @@ type WorkflowIncidentTriggerParamsObservation struct {
 
 	IncidentLabels []*string `json:"incidentLabels,omitempty" tf:"incident_labels,omitempty"`
 
-	// [DEPRECATED] Use incident_condition_cause instead. Value must be one of `IS`, `IS NOT`, `ANY`, `CONTAINS`, `CONTAINS_ALL`, `CONTAINS_NONE`, `NONE`, `SET`, `UNSET`.
+	// Use incident_condition_cause instead. Value must be one of `IS`, `IS NOT`, `ANY`, `CONTAINS`, `CONTAINS_ALL`, `CONTAINS_NONE`, `NONE`, `SET`, `UNSET`.
 	IncidentPostMortemConditionCause *string `json:"incidentPostMortemConditionCause,omitempty" tf:"incident_post_mortem_condition_cause,omitempty"`
 
 	// Value must be one of `in_triage`, `started`, `detected`, `acknowledged`, `mitigated`, `resolved`, `closed`, `cancelled`, `scheduled`, `in_progress`, `completed`.
 	IncidentStatuses []*string `json:"incidentStatuses,omitempty" tf:"incident_statuses,omitempty"`
 
-	IncidentVisibilities []*string `json:"incidentVisibilities,omitempty" tf:"incident_visibilities,omitempty"`
+	IncidentVisibilities []*bool `json:"incidentVisibilities,omitempty" tf:"incident_visibilities,omitempty"`
 
 	// Value must be one of `incident`.
 	TriggerType *string `json:"triggerType,omitempty" tf:"trigger_type,omitempty"`
 
-	// Actions that trigger the workflow. One of custom_fields.<slug>.updated, incident_in_triage, incident_created, incident_started, incident_updated, title_updated, summary_updated, status_updated, severity_updated, environments_added, environments_removed, environments_updated, incident_types_added, incident_types_removed, incident_types_updated, services_added, services_removed, services_updated, visibility_updated, functionalities_added, functionalities_removed, functionalities_updated, teams_added, teams_removed, teams_updated, causes_added, causes_removed, causes_updated, timeline_updated, status_page_timeline_updated, role_assignments_updated, role_assignments_added, role_assignments_removed, slack_command, slack_channel_created, slack_channel_converted, microsoft_teams_channel_created, microsoft_teams_chat_created, google_chat_space_created, subscribers_updated, subscribers_added, subscribers_removed, user_joined_slack_channel, user_left_slack_channel, meeting_summary_created
+	// Actions that trigger the workflow. One of custom_fields.<slug>.updated, incident_in_triage, incident_created, incident_started, incident_updated, title_updated, summary_updated, status_updated, severity_updated, notify_emails_updated, scheduled_for_updated, scheduled_until_updated, environments_added, environments_removed, environments_updated, incident_types_added, incident_types_removed, incident_types_updated, services_added, services_removed, services_updated, visibility_updated, functionalities_added, functionalities_removed, functionalities_updated, teams_added, teams_removed, teams_updated, causes_added, causes_removed, causes_updated, timeline_updated, status_page_timeline_updated, role_assignments_updated, role_assignments_added, role_assignments_removed, slack_command, slack_channel_created, slack_channel_converted, microsoft_teams_channel_created, microsoft_teams_chat_created, google_chat_space_created, subscribers_updated, subscribers_added, subscribers_removed, user_joined_slack_channel, user_left_slack_channel, meeting_summary_created
 	Triggers []*string `json:"triggers,omitempty" tf:"triggers,omitempty"`
 }
 
@@ -569,6 +650,14 @@ type WorkflowIncidentTriggerParamsParameters struct {
 	// +kubebuilder:validation:Optional
 	IncidentConditionResolvedAt *string `json:"incidentConditionResolvedAt,omitempty" tf:"incident_condition_resolved_at,omitempty"`
 
+	// Value must be one of `SET`, `UNSET`.
+	// +kubebuilder:validation:Optional
+	IncidentConditionScheduledFor *string `json:"incidentConditionScheduledFor,omitempty" tf:"incident_condition_scheduled_for,omitempty"`
+
+	// Value must be one of `SET`, `UNSET`.
+	// +kubebuilder:validation:Optional
+	IncidentConditionScheduledUntil *string `json:"incidentConditionScheduledUntil,omitempty" tf:"incident_condition_scheduled_until,omitempty"`
+
 	// Value must be one of `IS`, `IS NOT`, `ANY`, `CONTAINS`, `CONTAINS_ALL`, `CONTAINS_NONE`, `NONE`, `SET`, `UNSET`.
 	// +kubebuilder:validation:Optional
 	IncidentConditionService *string `json:"incidentConditionService,omitempty" tf:"incident_condition_service,omitempty"`
@@ -612,7 +701,7 @@ type WorkflowIncidentTriggerParamsParameters struct {
 	// +kubebuilder:validation:Optional
 	IncidentLabels []*string `json:"incidentLabels,omitempty" tf:"incident_labels,omitempty"`
 
-	// [DEPRECATED] Use incident_condition_cause instead. Value must be one of `IS`, `IS NOT`, `ANY`, `CONTAINS`, `CONTAINS_ALL`, `CONTAINS_NONE`, `NONE`, `SET`, `UNSET`.
+	// Use incident_condition_cause instead. Value must be one of `IS`, `IS NOT`, `ANY`, `CONTAINS`, `CONTAINS_ALL`, `CONTAINS_NONE`, `NONE`, `SET`, `UNSET`.
 	// +kubebuilder:validation:Optional
 	IncidentPostMortemConditionCause *string `json:"incidentPostMortemConditionCause,omitempty" tf:"incident_post_mortem_condition_cause,omitempty"`
 
@@ -621,13 +710,13 @@ type WorkflowIncidentTriggerParamsParameters struct {
 	IncidentStatuses []*string `json:"incidentStatuses,omitempty" tf:"incident_statuses,omitempty"`
 
 	// +kubebuilder:validation:Optional
-	IncidentVisibilities []*string `json:"incidentVisibilities,omitempty" tf:"incident_visibilities,omitempty"`
+	IncidentVisibilities []*bool `json:"incidentVisibilities,omitempty" tf:"incident_visibilities,omitempty"`
 
 	// Value must be one of `incident`.
 	// +kubebuilder:validation:Optional
 	TriggerType *string `json:"triggerType,omitempty" tf:"trigger_type,omitempty"`
 
-	// Actions that trigger the workflow. One of custom_fields.<slug>.updated, incident_in_triage, incident_created, incident_started, incident_updated, title_updated, summary_updated, status_updated, severity_updated, environments_added, environments_removed, environments_updated, incident_types_added, incident_types_removed, incident_types_updated, services_added, services_removed, services_updated, visibility_updated, functionalities_added, functionalities_removed, functionalities_updated, teams_added, teams_removed, teams_updated, causes_added, causes_removed, causes_updated, timeline_updated, status_page_timeline_updated, role_assignments_updated, role_assignments_added, role_assignments_removed, slack_command, slack_channel_created, slack_channel_converted, microsoft_teams_channel_created, microsoft_teams_chat_created, google_chat_space_created, subscribers_updated, subscribers_added, subscribers_removed, user_joined_slack_channel, user_left_slack_channel, meeting_summary_created
+	// Actions that trigger the workflow. One of custom_fields.<slug>.updated, incident_in_triage, incident_created, incident_started, incident_updated, title_updated, summary_updated, status_updated, severity_updated, notify_emails_updated, scheduled_for_updated, scheduled_until_updated, environments_added, environments_removed, environments_updated, incident_types_added, incident_types_removed, incident_types_updated, services_added, services_removed, services_updated, visibility_updated, functionalities_added, functionalities_removed, functionalities_updated, teams_added, teams_removed, teams_updated, causes_added, causes_removed, causes_updated, timeline_updated, status_page_timeline_updated, role_assignments_updated, role_assignments_added, role_assignments_removed, slack_command, slack_channel_created, slack_channel_converted, microsoft_teams_channel_created, microsoft_teams_chat_created, google_chat_space_created, subscribers_updated, subscribers_added, subscribers_removed, user_joined_slack_channel, user_left_slack_channel, meeting_summary_created
 	// +kubebuilder:validation:Optional
 	Triggers []*string `json:"triggers,omitempty" tf:"triggers,omitempty"`
 }

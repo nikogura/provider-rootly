@@ -535,6 +535,11 @@ func (in *TeamInitParameters) DeepCopyInto(out *TeamInitParameters) {
 			(*in)[i].DeepCopyInto(&(*out)[i])
 		}
 	}
+	if in.ScheduleOverridePolicy != nil {
+		in, out := &in.ScheduleOverridePolicy, &out.ScheduleOverridePolicy
+		*out = new(string)
+		**out = **in
+	}
 	if in.ServiceNowCiSysID != nil {
 		in, out := &in.ServiceNowCiSysID, &out.ServiceNowCiSysID
 		*out = new(string)
@@ -557,6 +562,11 @@ func (in *TeamInitParameters) DeepCopyInto(out *TeamInitParameters) {
 	if in.Slug != nil {
 		in, out := &in.Slug, &out.Slug
 		*out = new(string)
+		**out = **in
+	}
+	if in.SyncMembersWithSlackAliases != nil {
+		in, out := &in.SyncMembersWithSlackAliases, &out.SyncMembersWithSlackAliases
+		*out = new(bool)
 		**out = **in
 	}
 	if in.UserIds != nil {
@@ -745,6 +755,11 @@ func (in *TeamObservation) DeepCopyInto(out *TeamObservation) {
 			(*in)[i].DeepCopyInto(&(*out)[i])
 		}
 	}
+	if in.ScheduleOverridePolicy != nil {
+		in, out := &in.ScheduleOverridePolicy, &out.ScheduleOverridePolicy
+		*out = new(string)
+		**out = **in
+	}
 	if in.ServiceNowCiSysID != nil {
 		in, out := &in.ServiceNowCiSysID, &out.ServiceNowCiSysID
 		*out = new(string)
@@ -767,6 +782,11 @@ func (in *TeamObservation) DeepCopyInto(out *TeamObservation) {
 	if in.Slug != nil {
 		in, out := &in.Slug, &out.Slug
 		*out = new(string)
+		**out = **in
+	}
+	if in.SyncMembersWithSlackAliases != nil {
+		in, out := &in.SyncMembersWithSlackAliases, &out.SyncMembersWithSlackAliases
+		*out = new(bool)
 		**out = **in
 	}
 	if in.UserIds != nil {
@@ -918,6 +938,11 @@ func (in *TeamParameters) DeepCopyInto(out *TeamParameters) {
 			(*in)[i].DeepCopyInto(&(*out)[i])
 		}
 	}
+	if in.ScheduleOverridePolicy != nil {
+		in, out := &in.ScheduleOverridePolicy, &out.ScheduleOverridePolicy
+		*out = new(string)
+		**out = **in
+	}
 	if in.ServiceNowCiSysID != nil {
 		in, out := &in.ServiceNowCiSysID, &out.ServiceNowCiSysID
 		*out = new(string)
@@ -940,6 +965,11 @@ func (in *TeamParameters) DeepCopyInto(out *TeamParameters) {
 	if in.Slug != nil {
 		in, out := &in.Slug, &out.Slug
 		*out = new(string)
+		**out = **in
+	}
+	if in.SyncMembersWithSlackAliases != nil {
+		in, out := &in.SyncMembersWithSlackAliases, &out.SyncMembersWithSlackAliases
+		*out = new(bool)
 		**out = **in
 	}
 	if in.UserIds != nil {

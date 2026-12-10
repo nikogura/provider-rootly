@@ -101,6 +101,26 @@ spec:
                     items:
                       type: string
                     type: array
+                  failureNotificationChannels:
+                    description: Slack channels notified when a run of this workflow
+                      fails. Used when `failure_notification_mode` is `custom`.
+                    items:
+                      properties:
+                        id:
+                          description: Slack channel ID. Liquid is allowed, for example
+                            `{{ incident.slack_channel_id }}` for the incident channel.
+                          type: string
+                        name:
+                          description: Slack channel name
+                          type: string
+                      type: object
+                    type: array
+                  failureNotificationMode:
+                    description: Where failure notifications for this workflow are
+                      sent. `inherit` uses the account default channel, `custom` uses
+                      `failure_notification_channels`, `off` suppresses them. Value
+                      must be one of `inherit`, `custom`, `off`.
+                    type: string
                   functionalityIds:
                     items:
                       type: string
@@ -184,6 +204,11 @@ spec:
                             type: string
                         type: object
                     type: object
+                  groupAssignmentIds:
+                    description: Owning team IDs. Requires team-scoped workflows.
+                    items:
+                      type: string
+                    type: array
                   groupIds:
                     items:
                       type: string
@@ -381,6 +406,12 @@ spec:
                     items:
                       type: string
                     type: array
+                  runOncePerResource:
+                    description: When true, the workflow runs at most once per incident.
+                      Later triggers on the same incident create a canceled run instead.
+                      Manual runs and repeats are not affected. Only applies to incident
+                      workflows. Value must be one of true or false
+                    type: boolean
                   serviceIds:
                     items:
                       type: string
@@ -579,6 +610,11 @@ spec:
                             `CONTAINS`, `CONTAINS_ALL`, `CONTAINS_NONE`, `NONE`, `SET`,
                             `UNSET`.
                           type: string
+                        alertConditionSourceId:
+                          description: Value must be one of `IS`, `IS NOT`, `ANY`,
+                            `CONTAINS`, `CONTAINS_ALL`, `CONTAINS_NONE`, `NONE`, `SET`,
+                            `UNSET`.
+                          type: string
                         alertConditionSourceUseRegexp:
                           description: Value must be one of true or false
                           type: boolean
@@ -598,10 +634,18 @@ spec:
                         alertFieldConditions:
                           items:
                             properties:
-                              id:
+                              alertFieldId:
+                                description: The ID of the alert field.
                                 type: string
-                              name:
+                              conditionType:
+                                description: Value must be one of `IS`, `IS NOT`,
+                                  `ANY`, `CONTAINS`, `CONTAINS_ALL`, `CONTAINS_NONE`,
+                                  `NONE`, `SET`, `UNSET`.
                                 type: string
+                              values:
+                                items:
+                                  type: string
+                                type: array
                             type: object
                           type: array
                         alertLabels:
@@ -643,6 +687,12 @@ spec:
                         alertQueryPayload:
                           description: 'You can use jsonpath syntax. eg: $.incident.teams[*]'
                           type: string
+                        alertSourceIds:
+                          description: IDs of the alert sources the alert must come
+                            from. Use alert_sources to match on source type instead.
+                          items:
+                            type: string
+                          type: array
                         alertSources:
                           items:
                             type: string
@@ -713,6 +763,26 @@ spec:
                     items:
                       type: string
                     type: array
+                  failureNotificationChannels:
+                    description: Slack channels notified when a run of this workflow
+                      fails. Used when `failure_notification_mode` is `custom`.
+                    items:
+                      properties:
+                        id:
+                          description: Slack channel ID. Liquid is allowed, for example
+                            `{{ incident.slack_channel_id }}` for the incident channel.
+                          type: string
+                        name:
+                          description: Slack channel name
+                          type: string
+                      type: object
+                    type: array
+                  failureNotificationMode:
+                    description: Where failure notifications for this workflow are
+                      sent. `inherit` uses the account default channel, `custom` uses
+                      `failure_notification_channels`, `off` suppresses them. Value
+                      must be one of `inherit`, `custom`, `off`.
+                    type: string
                   functionalityIds:
                     items:
                       type: string
@@ -796,6 +866,11 @@ spec:
                             type: string
                         type: object
                     type: object
+                  groupAssignmentIds:
+                    description: Owning team IDs. Requires team-scoped workflows.
+                    items:
+                      type: string
+                    type: array
                   groupIds:
                     items:
                       type: string
@@ -993,6 +1068,12 @@ spec:
                     items:
                       type: string
                     type: array
+                  runOncePerResource:
+                    description: When true, the workflow runs at most once per incident.
+                      Later triggers on the same incident create a canceled run instead.
+                      Manual runs and repeats are not affected. Only applies to incident
+                      workflows. Value must be one of true or false
+                    type: boolean
                   serviceIds:
                     items:
                       type: string
@@ -1191,6 +1272,11 @@ spec:
                             `CONTAINS`, `CONTAINS_ALL`, `CONTAINS_NONE`, `NONE`, `SET`,
                             `UNSET`.
                           type: string
+                        alertConditionSourceId:
+                          description: Value must be one of `IS`, `IS NOT`, `ANY`,
+                            `CONTAINS`, `CONTAINS_ALL`, `CONTAINS_NONE`, `NONE`, `SET`,
+                            `UNSET`.
+                          type: string
                         alertConditionSourceUseRegexp:
                           description: Value must be one of true or false
                           type: boolean
@@ -1210,10 +1296,18 @@ spec:
                         alertFieldConditions:
                           items:
                             properties:
-                              id:
+                              alertFieldId:
+                                description: The ID of the alert field.
                                 type: string
-                              name:
+                              conditionType:
+                                description: Value must be one of `IS`, `IS NOT`,
+                                  `ANY`, `CONTAINS`, `CONTAINS_ALL`, `CONTAINS_NONE`,
+                                  `NONE`, `SET`, `UNSET`.
                                 type: string
+                              values:
+                                items:
+                                  type: string
+                                type: array
                             type: object
                           type: array
                         alertLabels:
@@ -1255,6 +1349,12 @@ spec:
                         alertQueryPayload:
                           description: 'You can use jsonpath syntax. eg: $.incident.teams[*]'
                           type: string
+                        alertSourceIds:
+                          description: IDs of the alert sources the alert must come
+                            from. Use alert_sources to match on source type instead.
+                          items:
+                            type: string
+                          type: array
                         alertSources:
                           items:
                             type: string
@@ -1408,7 +1508,32 @@ spec:
                     items:
                       type: string
                     type: array
+                  failureNotificationChannels:
+                    description: Slack channels notified when a run of this workflow
+                      fails. Used when `failure_notification_mode` is `custom`.
+                    items:
+                      properties:
+                        id:
+                          description: Slack channel ID. Liquid is allowed, for example
+                            `{{ incident.slack_channel_id }}` for the incident channel.
+                          type: string
+                        name:
+                          description: Slack channel name
+                          type: string
+                      type: object
+                    type: array
+                  failureNotificationMode:
+                    description: Where failure notifications for this workflow are
+                      sent. `inherit` uses the account default channel, `custom` uses
+                      `failure_notification_channels`, `off` suppresses them. Value
+                      must be one of `inherit`, `custom`, `off`.
+                    type: string
                   functionalityIds:
+                    items:
+                      type: string
+                    type: array
+                  groupAssignmentIds:
+                    description: Owning team IDs. Requires team-scoped workflows.
                     items:
                       type: string
                     type: array
@@ -1455,6 +1580,12 @@ spec:
                     items:
                       type: string
                     type: array
+                  runOncePerResource:
+                    description: When true, the workflow runs at most once per incident.
+                      Later triggers on the same incident create a canceled run instead.
+                      Manual runs and repeats are not affected. Only applies to incident
+                      workflows. Value must be one of true or false
+                    type: boolean
                   serviceIds:
                     items:
                       type: string
@@ -1497,6 +1628,11 @@ spec:
                             `CONTAINS`, `CONTAINS_ALL`, `CONTAINS_NONE`, `NONE`, `SET`,
                             `UNSET`.
                           type: string
+                        alertConditionSourceId:
+                          description: Value must be one of `IS`, `IS NOT`, `ANY`,
+                            `CONTAINS`, `CONTAINS_ALL`, `CONTAINS_NONE`, `NONE`, `SET`,
+                            `UNSET`.
+                          type: string
                         alertConditionSourceUseRegexp:
                           description: Value must be one of true or false
                           type: boolean
@@ -1516,10 +1652,18 @@ spec:
                         alertFieldConditions:
                           items:
                             properties:
-                              id:
+                              alertFieldId:
+                                description: The ID of the alert field.
                                 type: string
-                              name:
+                              conditionType:
+                                description: Value must be one of `IS`, `IS NOT`,
+                                  `ANY`, `CONTAINS`, `CONTAINS_ALL`, `CONTAINS_NONE`,
+                                  `NONE`, `SET`, `UNSET`.
                                 type: string
+                              values:
+                                items:
+                                  type: string
+                                type: array
                             type: object
                           type: array
                         alertLabels:
@@ -1561,6 +1705,12 @@ spec:
                         alertQueryPayload:
                           description: 'You can use jsonpath syntax. eg: $.incident.teams[*]'
                           type: string
+                        alertSourceIds:
+                          description: IDs of the alert sources the alert must come
+                            from. Use alert_sources to match on source type instead.
+                          items:
+                            type: string
+                          type: array
                         alertSources:
                           items:
                             type: string

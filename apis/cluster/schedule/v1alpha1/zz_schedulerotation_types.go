@@ -54,7 +54,7 @@ type ScheduleRotationInitParameters struct {
 	// Schedule rotation's active times.
 	ActiveTimeAttributes []ActiveTimeAttributesInitParameters `json:"activeTimeAttributes,omitempty" tf:"active_time_attributes,omitempty"`
 
-	// Value must be one of `all_day`, `same_time`, or `custom`. The value chosen will override `active_time_attributes` in any `rootly_schedule_rotation_active_day` resources linked to this `rootly_schedule_rotation`.
+	// Value must be one of `all_day`, `same_time`, or `custom`. The value chosen will override `active_time_attributes` in any `rootly_schedule_rotation_active_day` resources linked to this `rootly_schedule_rotation`. Defaults to `all_day`.
 	ActiveTimeType *string `json:"activeTimeType,omitempty" tf:"active_time_type,omitempty"`
 
 	// ISO8601 date and time when rotation ends. Shifts will only be created before this time.
@@ -81,7 +81,15 @@ type ScheduleRotationInitParameters struct {
 	// Schedule rotation members. You can only add schedule rotation members if your account has schedule nesting feature enabled.
 	ScheduleRotationMembers []ScheduleRotationMembersInitParameters `json:"scheduleRotationMembers,omitempty" tf:"schedule_rotation_members,omitempty"`
 
-	ScheduleRotationableAttributes *ScheduleRotationableAttributesInitParameters `json:"scheduleRotationableAttributes,omitempty" tf:"schedule_rotationable_attributes,omitempty"`
+	// Schedule rotation type specific attributes. `handoff_time` and/or `handoff_day` may be required, depending on `schedule_rotationable_type`. The following keys are supported:
+	// - `handoff_time` - (Required) Hand off time, e.g. `09:00`. Applicable for daily, weekly/biweekly, monthly, and custom rotations.
+	// - `handoff_day` - (Optional) Hand off day. Applicable for weekly/biweekly and monthly rotations.
+	// - `shift_length` - (Optional) Shift length, as an integer (e.g. `7` or `"7"`). Applicable for custom rotations.
+	// - `shift_length_unit` - (Optional) Shift length unit. Applicable for custom rotations. Value must be one of `hours`, `days`, `weeks`.
+	//
+	// Please see API docs for options based on `schedule_rotationable_type`: https://docs.rootly.com/api-reference/schedulerotations/creates-a-schedule-rotation#response-data-attributes-schedule-rotationable-attributes
+	// +mapType=granular
+	ScheduleRotationableAttributes map[string]*string `json:"scheduleRotationableAttributes,omitempty" tf:"schedule_rotationable_attributes,omitempty"`
 
 	// Schedule rotation type. Value must be one of `ScheduleDailyRotation`, `ScheduleWeeklyRotation`, `ScheduleBiweeklyRotation`, `ScheduleMonthlyRotation`, `ScheduleCustomRotation`.
 	ScheduleRotationableType *string `json:"scheduleRotationableType,omitempty" tf:"schedule_rotationable_type,omitempty"`
@@ -144,7 +152,7 @@ type ScheduleRotationObservation struct {
 	// Schedule rotation's active times.
 	ActiveTimeAttributes []ActiveTimeAttributesObservation `json:"activeTimeAttributes,omitempty" tf:"active_time_attributes,omitempty"`
 
-	// Value must be one of `all_day`, `same_time`, or `custom`. The value chosen will override `active_time_attributes` in any `rootly_schedule_rotation_active_day` resources linked to this `rootly_schedule_rotation`.
+	// Value must be one of `all_day`, `same_time`, or `custom`. The value chosen will override `active_time_attributes` in any `rootly_schedule_rotation_active_day` resources linked to this `rootly_schedule_rotation`. Defaults to `all_day`.
 	ActiveTimeType *string `json:"activeTimeType,omitempty" tf:"active_time_type,omitempty"`
 
 	// ISO8601 date and time when rotation ends. Shifts will only be created before this time.
@@ -164,7 +172,15 @@ type ScheduleRotationObservation struct {
 	// Schedule rotation members. You can only add schedule rotation members if your account has schedule nesting feature enabled.
 	ScheduleRotationMembers []ScheduleRotationMembersObservation `json:"scheduleRotationMembers,omitempty" tf:"schedule_rotation_members,omitempty"`
 
-	ScheduleRotationableAttributes *ScheduleRotationableAttributesObservation `json:"scheduleRotationableAttributes,omitempty" tf:"schedule_rotationable_attributes,omitempty"`
+	// Schedule rotation type specific attributes. `handoff_time` and/or `handoff_day` may be required, depending on `schedule_rotationable_type`. The following keys are supported:
+	// - `handoff_time` - (Required) Hand off time, e.g. `09:00`. Applicable for daily, weekly/biweekly, monthly, and custom rotations.
+	// - `handoff_day` - (Optional) Hand off day. Applicable for weekly/biweekly and monthly rotations.
+	// - `shift_length` - (Optional) Shift length, as an integer (e.g. `7` or `"7"`). Applicable for custom rotations.
+	// - `shift_length_unit` - (Optional) Shift length unit. Applicable for custom rotations. Value must be one of `hours`, `days`, `weeks`.
+	//
+	// Please see API docs for options based on `schedule_rotationable_type`: https://docs.rootly.com/api-reference/schedulerotations/creates-a-schedule-rotation#response-data-attributes-schedule-rotationable-attributes
+	// +mapType=granular
+	ScheduleRotationableAttributes map[string]*string `json:"scheduleRotationableAttributes,omitempty" tf:"schedule_rotationable_attributes,omitempty"`
 
 	// Schedule rotation type. Value must be one of `ScheduleDailyRotation`, `ScheduleWeeklyRotation`, `ScheduleBiweeklyRotation`, `ScheduleMonthlyRotation`, `ScheduleCustomRotation`.
 	ScheduleRotationableType *string `json:"scheduleRotationableType,omitempty" tf:"schedule_rotationable_type,omitempty"`
@@ -191,7 +207,7 @@ type ScheduleRotationParameters struct {
 	// +kubebuilder:validation:Optional
 	ActiveTimeAttributes []ActiveTimeAttributesParameters `json:"activeTimeAttributes,omitempty" tf:"active_time_attributes,omitempty"`
 
-	// Value must be one of `all_day`, `same_time`, or `custom`. The value chosen will override `active_time_attributes` in any `rootly_schedule_rotation_active_day` resources linked to this `rootly_schedule_rotation`.
+	// Value must be one of `all_day`, `same_time`, or `custom`. The value chosen will override `active_time_attributes` in any `rootly_schedule_rotation_active_day` resources linked to this `rootly_schedule_rotation`. Defaults to `all_day`.
 	// +kubebuilder:validation:Optional
 	ActiveTimeType *string `json:"activeTimeType,omitempty" tf:"active_time_type,omitempty"`
 
@@ -224,8 +240,16 @@ type ScheduleRotationParameters struct {
 	// +kubebuilder:validation:Optional
 	ScheduleRotationMembers []ScheduleRotationMembersParameters `json:"scheduleRotationMembers,omitempty" tf:"schedule_rotation_members,omitempty"`
 
+	// Schedule rotation type specific attributes. `handoff_time` and/or `handoff_day` may be required, depending on `schedule_rotationable_type`. The following keys are supported:
+	// - `handoff_time` - (Required) Hand off time, e.g. `09:00`. Applicable for daily, weekly/biweekly, monthly, and custom rotations.
+	// - `handoff_day` - (Optional) Hand off day. Applicable for weekly/biweekly and monthly rotations.
+	// - `shift_length` - (Optional) Shift length, as an integer (e.g. `7` or `"7"`). Applicable for custom rotations.
+	// - `shift_length_unit` - (Optional) Shift length unit. Applicable for custom rotations. Value must be one of `hours`, `days`, `weeks`.
+	//
+	// Please see API docs for options based on `schedule_rotationable_type`: https://docs.rootly.com/api-reference/schedulerotations/creates-a-schedule-rotation#response-data-attributes-schedule-rotationable-attributes
 	// +kubebuilder:validation:Optional
-	ScheduleRotationableAttributes *ScheduleRotationableAttributesParameters `json:"scheduleRotationableAttributes,omitempty" tf:"schedule_rotationable_attributes,omitempty"`
+	// +mapType=granular
+	ScheduleRotationableAttributes map[string]*string `json:"scheduleRotationableAttributes,omitempty" tf:"schedule_rotationable_attributes,omitempty"`
 
 	// Schedule rotation type. Value must be one of `ScheduleDailyRotation`, `ScheduleWeeklyRotation`, `ScheduleBiweeklyRotation`, `ScheduleMonthlyRotation`, `ScheduleCustomRotation`.
 	// +kubebuilder:validation:Optional
@@ -238,55 +262,6 @@ type ScheduleRotationParameters struct {
 	// A valid IANA time zone name.
 	// +kubebuilder:validation:Optional
 	TimeZone *string `json:"timeZone,omitempty" tf:"time_zone,omitempty"`
-}
-
-type ScheduleRotationableAttributesInitParameters struct {
-
-	// Hand off day. Only applicable for weekly/biweekly, and monthly.
-	HandoffDay *string `json:"handoffDay,omitempty" tf:"handoff_day,omitempty"`
-
-	// Hand off time. Only applicable for daily, weekly/biweekly, monthly, and custom rotations.
-	HandoffTime *string `json:"handoffTime,omitempty" tf:"handoff_time,omitempty"`
-
-	// Shift length for custom rotation.
-	ShiftLength *float64 `json:"shiftLength,omitempty" tf:"shift_length,omitempty"`
-
-	// Shift length unit for custom rotation. Value must be one of `hours`, `days`, `weeks`.
-	ShiftLengthUnit *string `json:"shiftLengthUnit,omitempty" tf:"shift_length_unit,omitempty"`
-}
-
-type ScheduleRotationableAttributesObservation struct {
-
-	// Hand off day. Only applicable for weekly/biweekly, and monthly.
-	HandoffDay *string `json:"handoffDay,omitempty" tf:"handoff_day,omitempty"`
-
-	// Hand off time. Only applicable for daily, weekly/biweekly, monthly, and custom rotations.
-	HandoffTime *string `json:"handoffTime,omitempty" tf:"handoff_time,omitempty"`
-
-	// Shift length for custom rotation.
-	ShiftLength *float64 `json:"shiftLength,omitempty" tf:"shift_length,omitempty"`
-
-	// Shift length unit for custom rotation. Value must be one of `hours`, `days`, `weeks`.
-	ShiftLengthUnit *string `json:"shiftLengthUnit,omitempty" tf:"shift_length_unit,omitempty"`
-}
-
-type ScheduleRotationableAttributesParameters struct {
-
-	// Hand off day. Only applicable for weekly/biweekly, and monthly.
-	// +kubebuilder:validation:Optional
-	HandoffDay *string `json:"handoffDay,omitempty" tf:"handoff_day,omitempty"`
-
-	// Hand off time. Only applicable for daily, weekly/biweekly, monthly, and custom rotations.
-	// +kubebuilder:validation:Optional
-	HandoffTime *string `json:"handoffTime" tf:"handoff_time,omitempty"`
-
-	// Shift length for custom rotation.
-	// +kubebuilder:validation:Optional
-	ShiftLength *float64 `json:"shiftLength,omitempty" tf:"shift_length,omitempty"`
-
-	// Shift length unit for custom rotation. Value must be one of `hours`, `days`, `weeks`.
-	// +kubebuilder:validation:Optional
-	ShiftLengthUnit *string `json:"shiftLengthUnit,omitempty" tf:"shift_length_unit,omitempty"`
 }
 
 // ScheduleRotationSpec defines the desired state of ScheduleRotation

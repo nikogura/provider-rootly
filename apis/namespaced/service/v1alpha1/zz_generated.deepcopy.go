@@ -251,6 +251,11 @@ func (in *FunctionalityInitParameters) DeepCopyInto(out *FunctionalityInitParame
 		*out = new(string)
 		**out = **in
 	}
+	if in.PublicName != nil {
+		in, out := &in.PublicName, &out.PublicName
+		*out = new(string)
+		**out = **in
+	}
 	if in.ServiceIds != nil {
 		in, out := &in.ServiceIds, &out.ServiceIds
 		*out = make([]*string, len(*in))
@@ -466,6 +471,11 @@ func (in *FunctionalityObservation) DeepCopyInto(out *FunctionalityObservation) 
 		*out = new(string)
 		**out = **in
 	}
+	if in.PublicName != nil {
+		in, out := &in.PublicName, &out.PublicName
+		*out = new(string)
+		**out = **in
+	}
 	if in.ServiceIds != nil {
 		in, out := &in.ServiceIds, &out.ServiceIds
 		*out = make([]*string, len(*in))
@@ -646,6 +656,11 @@ func (in *FunctionalityParameters) DeepCopyInto(out *FunctionalityParameters) {
 	}
 	if in.PublicDescription != nil {
 		in, out := &in.PublicDescription, &out.PublicDescription
+		*out = new(string)
+		**out = **in
+	}
+	if in.PublicName != nil {
+		in, out := &in.PublicName, &out.PublicName
 		*out = new(string)
 		**out = **in
 	}

@@ -14,24 +14,39 @@ import (
 )
 
 type AlertFieldConditionsInitParameters struct {
-	ID *string `json:"id,omitempty" tf:"id,omitempty"`
 
-	Name *string `json:"name,omitempty" tf:"name,omitempty"`
+	// The ID of the alert field.
+	AlertFieldID *string `json:"alertFieldId,omitempty" tf:"alert_field_id,omitempty"`
+
+	// Value must be one of `IS`, `IS NOT`, `ANY`, `CONTAINS`, `CONTAINS_ALL`, `CONTAINS_NONE`, `NONE`, `SET`, `UNSET`.
+	ConditionType *string `json:"conditionType,omitempty" tf:"condition_type,omitempty"`
+
+	Values []*string `json:"values,omitempty" tf:"values,omitempty"`
 }
 
 type AlertFieldConditionsObservation struct {
-	ID *string `json:"id,omitempty" tf:"id,omitempty"`
 
-	Name *string `json:"name,omitempty" tf:"name,omitempty"`
+	// The ID of the alert field.
+	AlertFieldID *string `json:"alertFieldId,omitempty" tf:"alert_field_id,omitempty"`
+
+	// Value must be one of `IS`, `IS NOT`, `ANY`, `CONTAINS`, `CONTAINS_ALL`, `CONTAINS_NONE`, `NONE`, `SET`, `UNSET`.
+	ConditionType *string `json:"conditionType,omitempty" tf:"condition_type,omitempty"`
+
+	Values []*string `json:"values,omitempty" tf:"values,omitempty"`
 }
 
 type AlertFieldConditionsParameters struct {
 
+	// The ID of the alert field.
 	// +kubebuilder:validation:Optional
-	ID *string `json:"id" tf:"id,omitempty"`
+	AlertFieldID *string `json:"alertFieldId" tf:"alert_field_id,omitempty"`
+
+	// Value must be one of `IS`, `IS NOT`, `ANY`, `CONTAINS`, `CONTAINS_ALL`, `CONTAINS_NONE`, `NONE`, `SET`, `UNSET`.
+	// +kubebuilder:validation:Optional
+	ConditionType *string `json:"conditionType" tf:"condition_type,omitempty"`
 
 	// +kubebuilder:validation:Optional
-	Name *string `json:"name" tf:"name,omitempty"`
+	Values []*string `json:"values,omitempty" tf:"values,omitempty"`
 }
 
 type AlertPayloadConditionsInitParameters struct {
@@ -101,6 +116,35 @@ type ConditionsParameters struct {
 	Values []*string `json:"values" tf:"values,omitempty"`
 }
 
+type FailureNotificationChannelsInitParameters struct {
+
+	// Slack channel ID. Liquid is allowed, for example `{{ incident.slack_channel_id }}` for the incident channel.
+	ID *string `json:"id,omitempty" tf:"id,omitempty"`
+
+	// Slack channel name
+	Name *string `json:"name,omitempty" tf:"name,omitempty"`
+}
+
+type FailureNotificationChannelsObservation struct {
+
+	// Slack channel ID. Liquid is allowed, for example `{{ incident.slack_channel_id }}` for the incident channel.
+	ID *string `json:"id,omitempty" tf:"id,omitempty"`
+
+	// Slack channel name
+	Name *string `json:"name,omitempty" tf:"name,omitempty"`
+}
+
+type FailureNotificationChannelsParameters struct {
+
+	// Slack channel ID. Liquid is allowed, for example `{{ incident.slack_channel_id }}` for the incident channel.
+	// +kubebuilder:validation:Optional
+	ID *string `json:"id" tf:"id,omitempty"`
+
+	// Slack channel name
+	// +kubebuilder:validation:Optional
+	Name *string `json:"name" tf:"name,omitempty"`
+}
+
 type TriggerParamsInitParameters struct {
 
 	// Value must be one of `ALL`, `ANY`, `NONE`.
@@ -120,6 +164,9 @@ type TriggerParamsInitParameters struct {
 
 	// Value must be one of `IS`, `IS NOT`, `ANY`, `CONTAINS`, `CONTAINS_ALL`, `CONTAINS_NONE`, `NONE`, `SET`, `UNSET`.
 	AlertConditionSource *string `json:"alertConditionSource,omitempty" tf:"alert_condition_source,omitempty"`
+
+	// Value must be one of `IS`, `IS NOT`, `ANY`, `CONTAINS`, `CONTAINS_ALL`, `CONTAINS_NONE`, `NONE`, `SET`, `UNSET`.
+	AlertConditionSourceID *string `json:"alertConditionSourceId,omitempty" tf:"alert_condition_source_id,omitempty"`
 
 	// Value must be one of true or false
 	AlertConditionSourceUseRegexp *bool `json:"alertConditionSourceUseRegexp,omitempty" tf:"alert_condition_source_use_regexp,omitempty"`
@@ -143,6 +190,9 @@ type TriggerParamsInitParameters struct {
 
 	// You can use jsonpath syntax. eg: $.incident.teams[*]
 	AlertQueryPayload *string `json:"alertQueryPayload,omitempty" tf:"alert_query_payload,omitempty"`
+
+	// IDs of the alert sources the alert must come from. Use alert_sources to match on source type instead.
+	AlertSourceIds []*string `json:"alertSourceIds,omitempty" tf:"alert_source_ids,omitempty"`
 
 	AlertSources []*string `json:"alertSources,omitempty" tf:"alert_sources,omitempty"`
 
@@ -177,6 +227,9 @@ type TriggerParamsObservation struct {
 	// Value must be one of `IS`, `IS NOT`, `ANY`, `CONTAINS`, `CONTAINS_ALL`, `CONTAINS_NONE`, `NONE`, `SET`, `UNSET`.
 	AlertConditionSource *string `json:"alertConditionSource,omitempty" tf:"alert_condition_source,omitempty"`
 
+	// Value must be one of `IS`, `IS NOT`, `ANY`, `CONTAINS`, `CONTAINS_ALL`, `CONTAINS_NONE`, `NONE`, `SET`, `UNSET`.
+	AlertConditionSourceID *string `json:"alertConditionSourceId,omitempty" tf:"alert_condition_source_id,omitempty"`
+
 	// Value must be one of true or false
 	AlertConditionSourceUseRegexp *bool `json:"alertConditionSourceUseRegexp,omitempty" tf:"alert_condition_source_use_regexp,omitempty"`
 
@@ -199,6 +252,9 @@ type TriggerParamsObservation struct {
 
 	// You can use jsonpath syntax. eg: $.incident.teams[*]
 	AlertQueryPayload *string `json:"alertQueryPayload,omitempty" tf:"alert_query_payload,omitempty"`
+
+	// IDs of the alert sources the alert must come from. Use alert_sources to match on source type instead.
+	AlertSourceIds []*string `json:"alertSourceIds,omitempty" tf:"alert_source_ids,omitempty"`
 
 	AlertSources []*string `json:"alertSources,omitempty" tf:"alert_sources,omitempty"`
 
@@ -239,6 +295,10 @@ type TriggerParamsParameters struct {
 	// +kubebuilder:validation:Optional
 	AlertConditionSource *string `json:"alertConditionSource,omitempty" tf:"alert_condition_source,omitempty"`
 
+	// Value must be one of `IS`, `IS NOT`, `ANY`, `CONTAINS`, `CONTAINS_ALL`, `CONTAINS_NONE`, `NONE`, `SET`, `UNSET`.
+	// +kubebuilder:validation:Optional
+	AlertConditionSourceID *string `json:"alertConditionSourceId,omitempty" tf:"alert_condition_source_id,omitempty"`
+
 	// Value must be one of true or false
 	// +kubebuilder:validation:Optional
 	AlertConditionSourceUseRegexp *bool `json:"alertConditionSourceUseRegexp,omitempty" tf:"alert_condition_source_use_regexp,omitempty"`
@@ -270,6 +330,10 @@ type TriggerParamsParameters struct {
 	// You can use jsonpath syntax. eg: $.incident.teams[*]
 	// +kubebuilder:validation:Optional
 	AlertQueryPayload *string `json:"alertQueryPayload,omitempty" tf:"alert_query_payload,omitempty"`
+
+	// IDs of the alert sources the alert must come from. Use alert_sources to match on source type instead.
+	// +kubebuilder:validation:Optional
+	AlertSourceIds []*string `json:"alertSourceIds,omitempty" tf:"alert_source_ids,omitempty"`
 
 	// +kubebuilder:validation:Optional
 	AlertSources []*string `json:"alertSources,omitempty" tf:"alert_sources,omitempty"`
@@ -308,6 +372,12 @@ type WorkflowAlertInitParameters struct {
 
 	EnvironmentIds []*string `json:"environmentIds,omitempty" tf:"environment_ids,omitempty"`
 
+	// Slack channels notified when a run of this workflow fails. Used when `failure_notification_mode` is `custom`.
+	FailureNotificationChannels []FailureNotificationChannelsInitParameters `json:"failureNotificationChannels,omitempty" tf:"failure_notification_channels,omitempty"`
+
+	// Where failure notifications for this workflow are sent. `inherit` uses the account default channel, `custom` uses `failure_notification_channels`, `off` suppresses them. Value must be one of `inherit`, `custom`, `off`.
+	FailureNotificationMode *string `json:"failureNotificationMode,omitempty" tf:"failure_notification_mode,omitempty"`
+
 	// +crossplane:generate:reference:type=github.com/nikogura/provider-rootly/apis/namespaced/service/v1alpha1.Functionality
 	FunctionalityIds []*string `json:"functionalityIds,omitempty" tf:"functionality_ids,omitempty"`
 
@@ -318,6 +388,9 @@ type WorkflowAlertInitParameters struct {
 	// Selector for a list of Functionality in service to populate functionalityIds.
 	// +kubebuilder:validation:Optional
 	FunctionalityIdsSelector *v2.NamespacedSelector `json:"functionalityIdsSelector,omitempty" tf:"-"`
+
+	// Owning team IDs. Requires team-scoped workflows.
+	GroupAssignmentIds []*string `json:"groupAssignmentIds,omitempty" tf:"group_assignment_ids,omitempty"`
 
 	// +crossplane:generate:reference:type=github.com/nikogura/provider-rootly/apis/namespaced/team/v1alpha1.Team
 	GroupIds []*string `json:"groupIds,omitempty" tf:"group_ids,omitempty"`
@@ -363,6 +436,9 @@ type WorkflowAlertInitParameters struct {
 
 	// Repeat on weekdays. Value must be one of `S`, `M`, `T`, `W`, `R`, `F`, `U`.
 	RepeatOn []*string `json:"repeatOn,omitempty" tf:"repeat_on,omitempty"`
+
+	// When true, the workflow runs at most once per incident. Later triggers on the same incident create a canceled run instead. Manual runs and repeats are not affected. Only applies to incident workflows. Value must be one of true or false
+	RunOncePerResource *bool `json:"runOncePerResource,omitempty" tf:"run_once_per_resource,omitempty"`
 
 	// +crossplane:generate:reference:type=github.com/nikogura/provider-rootly/apis/namespaced/service/v1alpha1.Service
 	ServiceIds []*string `json:"serviceIds,omitempty" tf:"service_ids,omitempty"`
@@ -419,7 +495,16 @@ type WorkflowAlertObservation struct {
 
 	EnvironmentIds []*string `json:"environmentIds,omitempty" tf:"environment_ids,omitempty"`
 
+	// Slack channels notified when a run of this workflow fails. Used when `failure_notification_mode` is `custom`.
+	FailureNotificationChannels []FailureNotificationChannelsObservation `json:"failureNotificationChannels,omitempty" tf:"failure_notification_channels,omitempty"`
+
+	// Where failure notifications for this workflow are sent. `inherit` uses the account default channel, `custom` uses `failure_notification_channels`, `off` suppresses them. Value must be one of `inherit`, `custom`, `off`.
+	FailureNotificationMode *string `json:"failureNotificationMode,omitempty" tf:"failure_notification_mode,omitempty"`
+
 	FunctionalityIds []*string `json:"functionalityIds,omitempty" tf:"functionality_ids,omitempty"`
+
+	// Owning team IDs. Requires team-scoped workflows.
+	GroupAssignmentIds []*string `json:"groupAssignmentIds,omitempty" tf:"group_assignment_ids,omitempty"`
 
 	GroupIds []*string `json:"groupIds,omitempty" tf:"group_ids,omitempty"`
 
@@ -449,6 +534,9 @@ type WorkflowAlertObservation struct {
 
 	// Repeat on weekdays. Value must be one of `S`, `M`, `T`, `W`, `R`, `F`, `U`.
 	RepeatOn []*string `json:"repeatOn,omitempty" tf:"repeat_on,omitempty"`
+
+	// When true, the workflow runs at most once per incident. Later triggers on the same incident create a canceled run instead. Manual runs and repeats are not affected. Only applies to incident workflows. Value must be one of true or false
+	RunOncePerResource *bool `json:"runOncePerResource,omitempty" tf:"run_once_per_resource,omitempty"`
 
 	ServiceIds []*string `json:"serviceIds,omitempty" tf:"service_ids,omitempty"`
 
@@ -495,6 +583,14 @@ type WorkflowAlertParameters struct {
 	// +kubebuilder:validation:Optional
 	EnvironmentIds []*string `json:"environmentIds,omitempty" tf:"environment_ids,omitempty"`
 
+	// Slack channels notified when a run of this workflow fails. Used when `failure_notification_mode` is `custom`.
+	// +kubebuilder:validation:Optional
+	FailureNotificationChannels []FailureNotificationChannelsParameters `json:"failureNotificationChannels,omitempty" tf:"failure_notification_channels,omitempty"`
+
+	// Where failure notifications for this workflow are sent. `inherit` uses the account default channel, `custom` uses `failure_notification_channels`, `off` suppresses them. Value must be one of `inherit`, `custom`, `off`.
+	// +kubebuilder:validation:Optional
+	FailureNotificationMode *string `json:"failureNotificationMode,omitempty" tf:"failure_notification_mode,omitempty"`
+
 	// +crossplane:generate:reference:type=github.com/nikogura/provider-rootly/apis/namespaced/service/v1alpha1.Functionality
 	// +kubebuilder:validation:Optional
 	FunctionalityIds []*string `json:"functionalityIds,omitempty" tf:"functionality_ids,omitempty"`
@@ -506,6 +602,10 @@ type WorkflowAlertParameters struct {
 	// Selector for a list of Functionality in service to populate functionalityIds.
 	// +kubebuilder:validation:Optional
 	FunctionalityIdsSelector *v2.NamespacedSelector `json:"functionalityIdsSelector,omitempty" tf:"-"`
+
+	// Owning team IDs. Requires team-scoped workflows.
+	// +kubebuilder:validation:Optional
+	GroupAssignmentIds []*string `json:"groupAssignmentIds,omitempty" tf:"group_assignment_ids,omitempty"`
 
 	// +crossplane:generate:reference:type=github.com/nikogura/provider-rootly/apis/namespaced/team/v1alpha1.Team
 	// +kubebuilder:validation:Optional
@@ -561,6 +661,10 @@ type WorkflowAlertParameters struct {
 	// Repeat on weekdays. Value must be one of `S`, `M`, `T`, `W`, `R`, `F`, `U`.
 	// +kubebuilder:validation:Optional
 	RepeatOn []*string `json:"repeatOn,omitempty" tf:"repeat_on,omitempty"`
+
+	// When true, the workflow runs at most once per incident. Later triggers on the same incident create a canceled run instead. Manual runs and repeats are not affected. Only applies to incident workflows. Value must be one of true or false
+	// +kubebuilder:validation:Optional
+	RunOncePerResource *bool `json:"runOncePerResource,omitempty" tf:"run_once_per_resource,omitempty"`
 
 	// +crossplane:generate:reference:type=github.com/nikogura/provider-rootly/apis/namespaced/service/v1alpha1.Service
 	// +kubebuilder:validation:Optional

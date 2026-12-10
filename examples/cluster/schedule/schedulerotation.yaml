@@ -10,9 +10,10 @@ spec:
     scheduleIdRef:
       name: platform-oncall
     scheduleRotationableType: ScheduleWeeklyRotation
+    # A map with Terraform's snake_case keys (terraform-provider-rootly 5.23.5+).
     scheduleRotationableAttributes:
-      handoffDay: M
-      handoffTime: "10:00"
+      handoff_day: M
+      handoff_time: "10:00"
     # A 24/7 rotation: active every day, all day.
     activeAllWeek: true
     activeTimeType: all_day

@@ -13,6 +13,135 @@ import (
 	v2 "github.com/crossplane/crossplane/apis/v2/core/v2"
 )
 
+type ConditionsInitParameters struct {
+
+	// The ID of the alert field. Only used with `field` rule type.
+	FieldableID *string `json:"fieldableId,omitempty" tf:"fieldable_id,omitempty"`
+
+	// The type of the fieldable. Only used with `field` rule type. Value must be one of `AlertField`.
+	FieldableType *string `json:"fieldableType,omitempty" tf:"fieldable_type,omitempty"`
+
+	// JSON path to extract value from payload
+	JSONPath *string `json:"jsonPath,omitempty" tf:"json_path,omitempty"`
+
+	// How the value should be matched. For `json_path` rule type: `is`, `is_not`, `contains`, `does_not_contain`. For `field` rule type: `is`, `is_not`, `contains`, `does_not_contain`, `is_one_of`, `is_not_one_of`, `is_empty`, `is_not_empty`, `contains_key`, `does_not_contain_key`, `starts_with`, `does_not_start_with`, `matches`, `does_not_match`. For `source` rule type: `is`, `is_not`, `is_one_of`, `is_not_one_of`. For `related_incidents` rule type: `is_set`, `is_not_set`.
+	Operator *string `json:"operator,omitempty" tf:"operator,omitempty"`
+
+	// The type of the escalation path rule. Value must be one of `alert_urgency`, `working_hour`, `json_path`, `field`, `service`, `deferral_window`, `source`, `related_incidents`.
+	RuleType *string `json:"ruleType,omitempty" tf:"rule_type,omitempty"`
+
+	// Service ids for which this escalation path should be used. Only used with `service` rule type.
+	ServiceIds []*string `json:"serviceIds,omitempty" tf:"service_ids,omitempty"`
+
+	// Time windows during which alerts are deferred. Only used with `deferral_window` rule type.
+	TimeBlocks []TimeBlocksInitParameters `json:"timeBlocks,omitempty" tf:"time_blocks,omitempty"`
+
+	// Time zone for the deferral window (IANA format, e.g. `America/New_York`). Only used with `deferral_window` rule type.
+	TimeZone *string `json:"timeZone,omitempty" tf:"time_zone,omitempty"`
+
+	// Alert urgency ids for which this escalation path should be used
+	UrgencyIds []*string `json:"urgencyIds,omitempty" tf:"urgency_ids,omitempty"`
+
+	// Value with which JSON path value should be matched
+	Value *string `json:"value,omitempty" tf:"value,omitempty"`
+
+	// Values to match against. Used with `field` and `source` rule types.
+	Values []*string `json:"values,omitempty" tf:"values,omitempty"`
+
+	// Whether the escalation path should be used within working hours. Value must be one of true or false
+	WithinWorkingHour *bool `json:"withinWorkingHour,omitempty" tf:"within_working_hour,omitempty"`
+}
+
+type ConditionsObservation struct {
+
+	// The ID of the alert field. Only used with `field` rule type.
+	FieldableID *string `json:"fieldableId,omitempty" tf:"fieldable_id,omitempty"`
+
+	// The type of the fieldable. Only used with `field` rule type. Value must be one of `AlertField`.
+	FieldableType *string `json:"fieldableType,omitempty" tf:"fieldable_type,omitempty"`
+
+	// JSON path to extract value from payload
+	JSONPath *string `json:"jsonPath,omitempty" tf:"json_path,omitempty"`
+
+	// How the value should be matched. For `json_path` rule type: `is`, `is_not`, `contains`, `does_not_contain`. For `field` rule type: `is`, `is_not`, `contains`, `does_not_contain`, `is_one_of`, `is_not_one_of`, `is_empty`, `is_not_empty`, `contains_key`, `does_not_contain_key`, `starts_with`, `does_not_start_with`, `matches`, `does_not_match`. For `source` rule type: `is`, `is_not`, `is_one_of`, `is_not_one_of`. For `related_incidents` rule type: `is_set`, `is_not_set`.
+	Operator *string `json:"operator,omitempty" tf:"operator,omitempty"`
+
+	// The type of the escalation path rule. Value must be one of `alert_urgency`, `working_hour`, `json_path`, `field`, `service`, `deferral_window`, `source`, `related_incidents`.
+	RuleType *string `json:"ruleType,omitempty" tf:"rule_type,omitempty"`
+
+	// Service ids for which this escalation path should be used. Only used with `service` rule type.
+	ServiceIds []*string `json:"serviceIds,omitempty" tf:"service_ids,omitempty"`
+
+	// Time windows during which alerts are deferred. Only used with `deferral_window` rule type.
+	TimeBlocks []TimeBlocksObservation `json:"timeBlocks,omitempty" tf:"time_blocks,omitempty"`
+
+	// Time zone for the deferral window (IANA format, e.g. `America/New_York`). Only used with `deferral_window` rule type.
+	TimeZone *string `json:"timeZone,omitempty" tf:"time_zone,omitempty"`
+
+	// Alert urgency ids for which this escalation path should be used
+	UrgencyIds []*string `json:"urgencyIds,omitempty" tf:"urgency_ids,omitempty"`
+
+	// Value with which JSON path value should be matched
+	Value *string `json:"value,omitempty" tf:"value,omitempty"`
+
+	// Values to match against. Used with `field` and `source` rule types.
+	Values []*string `json:"values,omitempty" tf:"values,omitempty"`
+
+	// Whether the escalation path should be used within working hours. Value must be one of true or false
+	WithinWorkingHour *bool `json:"withinWorkingHour,omitempty" tf:"within_working_hour,omitempty"`
+}
+
+type ConditionsParameters struct {
+
+	// The ID of the alert field. Only used with `field` rule type.
+	// +kubebuilder:validation:Optional
+	FieldableID *string `json:"fieldableId,omitempty" tf:"fieldable_id,omitempty"`
+
+	// The type of the fieldable. Only used with `field` rule type. Value must be one of `AlertField`.
+	// +kubebuilder:validation:Optional
+	FieldableType *string `json:"fieldableType,omitempty" tf:"fieldable_type,omitempty"`
+
+	// JSON path to extract value from payload
+	// +kubebuilder:validation:Optional
+	JSONPath *string `json:"jsonPath,omitempty" tf:"json_path,omitempty"`
+
+	// How the value should be matched. For `json_path` rule type: `is`, `is_not`, `contains`, `does_not_contain`. For `field` rule type: `is`, `is_not`, `contains`, `does_not_contain`, `is_one_of`, `is_not_one_of`, `is_empty`, `is_not_empty`, `contains_key`, `does_not_contain_key`, `starts_with`, `does_not_start_with`, `matches`, `does_not_match`. For `source` rule type: `is`, `is_not`, `is_one_of`, `is_not_one_of`. For `related_incidents` rule type: `is_set`, `is_not_set`.
+	// +kubebuilder:validation:Optional
+	Operator *string `json:"operator,omitempty" tf:"operator,omitempty"`
+
+	// The type of the escalation path rule. Value must be one of `alert_urgency`, `working_hour`, `json_path`, `field`, `service`, `deferral_window`, `source`, `related_incidents`.
+	// +kubebuilder:validation:Optional
+	RuleType *string `json:"ruleType,omitempty" tf:"rule_type,omitempty"`
+
+	// Service ids for which this escalation path should be used. Only used with `service` rule type.
+	// +kubebuilder:validation:Optional
+	ServiceIds []*string `json:"serviceIds,omitempty" tf:"service_ids,omitempty"`
+
+	// Time windows during which alerts are deferred. Only used with `deferral_window` rule type.
+	// +kubebuilder:validation:Optional
+	TimeBlocks []TimeBlocksParameters `json:"timeBlocks,omitempty" tf:"time_blocks,omitempty"`
+
+	// Time zone for the deferral window (IANA format, e.g. `America/New_York`). Only used with `deferral_window` rule type.
+	// +kubebuilder:validation:Optional
+	TimeZone *string `json:"timeZone,omitempty" tf:"time_zone,omitempty"`
+
+	// Alert urgency ids for which this escalation path should be used
+	// +kubebuilder:validation:Optional
+	UrgencyIds []*string `json:"urgencyIds,omitempty" tf:"urgency_ids,omitempty"`
+
+	// Value with which JSON path value should be matched
+	// +kubebuilder:validation:Optional
+	Value *string `json:"value,omitempty" tf:"value,omitempty"`
+
+	// Values to match against. Used with `field` and `source` rule types.
+	// +kubebuilder:validation:Optional
+	Values []*string `json:"values,omitempty" tf:"values,omitempty"`
+
+	// Whether the escalation path should be used within working hours. Value must be one of true or false
+	// +kubebuilder:validation:Optional
+	WithinWorkingHour *bool `json:"withinWorkingHour,omitempty" tf:"within_working_hour,omitempty"`
+}
+
 type EscalationPathInitParameters struct {
 
 	// What happens after a deferral path finishes. Required for deferral paths.. Value must be one of `re_evaluate`, `execute_path`.
@@ -57,6 +186,12 @@ type EscalationPathInitParameters struct {
 	// Notification rule type
 	NotificationType *string `json:"notificationType,omitempty" tf:"notification_type,omitempty"`
 
+	// Paged when no notification type rule matches. Considered only when notification_type_rules are present — the path's notification_type is aligned to it; without rules it is aligned to notification_type instead. Only available when notification type conditions are enabled for the team. Value must be one of `audible`, `quiet`.
+	NotificationTypeFallback *string `json:"notificationTypeFallback,omitempty" tf:"notification_type_fallback,omitempty"`
+
+	// Rules deciding whether an alert pages audible or quiet, evaluated in order — the first matching rule's notification_type wins, otherwise notification_type_fallback applies. When present, the path's notification_type is aligned to notification_type_fallback. Only available when notification type conditions are enabled for the team. Maximum of 10 rules.
+	NotificationTypeRules []NotificationTypeRulesInitParameters `json:"notificationTypeRules,omitempty" tf:"notification_type_rules,omitempty"`
+
 	// The type of escalation path. Cannot be changed after creation.. Value must be one of `escalation`, `deferral`.
 	PathType *string `json:"pathType,omitempty" tf:"path_type,omitempty"`
 
@@ -68,6 +203,9 @@ type EscalationPathInitParameters struct {
 
 	// The number of times this path will be executed until someone acknowledges the alert
 	RepeatCount *float64 `json:"repeatCount,omitempty" tf:"repeat_count,omitempty"`
+
+	// Re-trigger acknowledged alerts on this path after N minutes; null inherits the urgency/workspace default, negative = never.
+	RetriggerTimeoutMinutes *float64 `json:"retriggerTimeoutMinutes,omitempty" tf:"retrigger_timeout_minutes,omitempty"`
 
 	// Escalation path rules
 	Rules []RulesInitParameters `json:"rules,omitempty" tf:"rules,omitempty"`
@@ -107,6 +245,12 @@ type EscalationPathObservation struct {
 	// Notification rule type
 	NotificationType *string `json:"notificationType,omitempty" tf:"notification_type,omitempty"`
 
+	// Paged when no notification type rule matches. Considered only when notification_type_rules are present — the path's notification_type is aligned to it; without rules it is aligned to notification_type instead. Only available when notification type conditions are enabled for the team. Value must be one of `audible`, `quiet`.
+	NotificationTypeFallback *string `json:"notificationTypeFallback,omitempty" tf:"notification_type_fallback,omitempty"`
+
+	// Rules deciding whether an alert pages audible or quiet, evaluated in order — the first matching rule's notification_type wins, otherwise notification_type_fallback applies. When present, the path's notification_type is aligned to notification_type_fallback. Only available when notification type conditions are enabled for the team. Maximum of 10 rules.
+	NotificationTypeRules []NotificationTypeRulesObservation `json:"notificationTypeRules,omitempty" tf:"notification_type_rules,omitempty"`
+
 	// The type of escalation path. Cannot be changed after creation.. Value must be one of `escalation`, `deferral`.
 	PathType *string `json:"pathType,omitempty" tf:"path_type,omitempty"`
 
@@ -118,6 +262,9 @@ type EscalationPathObservation struct {
 
 	// The number of times this path will be executed until someone acknowledges the alert
 	RepeatCount *float64 `json:"repeatCount,omitempty" tf:"repeat_count,omitempty"`
+
+	// Re-trigger acknowledged alerts on this path after N minutes; null inherits the urgency/workspace default, negative = never.
+	RetriggerTimeoutMinutes *float64 `json:"retriggerTimeoutMinutes,omitempty" tf:"retrigger_timeout_minutes,omitempty"`
 
 	// Escalation path rules
 	Rules []RulesObservation `json:"rules,omitempty" tf:"rules,omitempty"`
@@ -181,6 +328,14 @@ type EscalationPathParameters struct {
 	// +kubebuilder:validation:Optional
 	NotificationType *string `json:"notificationType,omitempty" tf:"notification_type,omitempty"`
 
+	// Paged when no notification type rule matches. Considered only when notification_type_rules are present — the path's notification_type is aligned to it; without rules it is aligned to notification_type instead. Only available when notification type conditions are enabled for the team. Value must be one of `audible`, `quiet`.
+	// +kubebuilder:validation:Optional
+	NotificationTypeFallback *string `json:"notificationTypeFallback,omitempty" tf:"notification_type_fallback,omitempty"`
+
+	// Rules deciding whether an alert pages audible or quiet, evaluated in order — the first matching rule's notification_type wins, otherwise notification_type_fallback applies. When present, the path's notification_type is aligned to notification_type_fallback. Only available when notification type conditions are enabled for the team. Maximum of 10 rules.
+	// +kubebuilder:validation:Optional
+	NotificationTypeRules []NotificationTypeRulesParameters `json:"notificationTypeRules,omitempty" tf:"notification_type_rules,omitempty"`
+
 	// The type of escalation path. Cannot be changed after creation.. Value must be one of `escalation`, `deferral`.
 	// +kubebuilder:validation:Optional
 	PathType *string `json:"pathType,omitempty" tf:"path_type,omitempty"`
@@ -197,6 +352,10 @@ type EscalationPathParameters struct {
 	// +kubebuilder:validation:Optional
 	RepeatCount *float64 `json:"repeatCount,omitempty" tf:"repeat_count,omitempty"`
 
+	// Re-trigger acknowledged alerts on this path after N minutes; null inherits the urgency/workspace default, negative = never.
+	// +kubebuilder:validation:Optional
+	RetriggerTimeoutMinutes *float64 `json:"retriggerTimeoutMinutes,omitempty" tf:"retrigger_timeout_minutes,omitempty"`
+
 	// Escalation path rules
 	// +kubebuilder:validation:Optional
 	Rules []RulesParameters `json:"rules,omitempty" tf:"rules,omitempty"`
@@ -208,6 +367,45 @@ type EscalationPathParameters struct {
 	// If time restrictions are set, alerts will follow this path when they arrive within the specified time ranges and meet the rules.
 	// +kubebuilder:validation:Optional
 	TimeRestrictions []TimeRestrictionsParameters `json:"timeRestrictions,omitempty" tf:"time_restrictions,omitempty"`
+}
+
+type NotificationTypeRulesInitParameters struct {
+
+	// Conditions combined per match_mode, at least one per rule. A deferral_window condition matches when the alert falls inside its time blocks. Maximum of 5 conditions.
+	Conditions []ConditionsInitParameters `json:"conditions,omitempty" tf:"conditions,omitempty"`
+
+	// Whether all or any of the rule's conditions must match. Value must be one of `match-all-rules`, `match-any-rule`.
+	MatchMode *string `json:"matchMode,omitempty" tf:"match_mode,omitempty"`
+
+	// Outcome when this rule matches. Value must be one of `audible`, `quiet`.
+	NotificationType *string `json:"notificationType,omitempty" tf:"notification_type,omitempty"`
+}
+
+type NotificationTypeRulesObservation struct {
+
+	// Conditions combined per match_mode, at least one per rule. A deferral_window condition matches when the alert falls inside its time blocks. Maximum of 5 conditions.
+	Conditions []ConditionsObservation `json:"conditions,omitempty" tf:"conditions,omitempty"`
+
+	// Whether all or any of the rule's conditions must match. Value must be one of `match-all-rules`, `match-any-rule`.
+	MatchMode *string `json:"matchMode,omitempty" tf:"match_mode,omitempty"`
+
+	// Outcome when this rule matches. Value must be one of `audible`, `quiet`.
+	NotificationType *string `json:"notificationType,omitempty" tf:"notification_type,omitempty"`
+}
+
+type NotificationTypeRulesParameters struct {
+
+	// Conditions combined per match_mode, at least one per rule. A deferral_window condition matches when the alert falls inside its time blocks. Maximum of 5 conditions.
+	// +kubebuilder:validation:Optional
+	Conditions []ConditionsParameters `json:"conditions" tf:"conditions,omitempty"`
+
+	// Whether all or any of the rule's conditions must match. Value must be one of `match-all-rules`, `match-any-rule`.
+	// +kubebuilder:validation:Optional
+	MatchMode *string `json:"matchMode,omitempty" tf:"match_mode,omitempty"`
+
+	// Outcome when this rule matches. Value must be one of `audible`, `quiet`.
+	// +kubebuilder:validation:Optional
+	NotificationType *string `json:"notificationType,omitempty" tf:"notification_type,omitempty"`
 }
 
 type RulesInitParameters struct {
@@ -231,7 +429,7 @@ type RulesInitParameters struct {
 	ServiceIds []*string `json:"serviceIds,omitempty" tf:"service_ids,omitempty"`
 
 	// Time windows during which alerts are deferred. Only used with `deferral_window` rule type.
-	TimeBlocks []TimeBlocksInitParameters `json:"timeBlocks,omitempty" tf:"time_blocks,omitempty"`
+	TimeBlocks []RulesTimeBlocksInitParameters `json:"timeBlocks,omitempty" tf:"time_blocks,omitempty"`
 
 	// Time zone for the deferral window (IANA format, e.g. `America/New_York`). Only used with `deferral_window` rule type.
 	TimeZone *string `json:"timeZone,omitempty" tf:"time_zone,omitempty"`
@@ -270,7 +468,7 @@ type RulesObservation struct {
 	ServiceIds []*string `json:"serviceIds,omitempty" tf:"service_ids,omitempty"`
 
 	// Time windows during which alerts are deferred. Only used with `deferral_window` rule type.
-	TimeBlocks []TimeBlocksObservation `json:"timeBlocks,omitempty" tf:"time_blocks,omitempty"`
+	TimeBlocks []RulesTimeBlocksObservation `json:"timeBlocks,omitempty" tf:"time_blocks,omitempty"`
 
 	// Time zone for the deferral window (IANA format, e.g. `America/New_York`). Only used with `deferral_window` rule type.
 	TimeZone *string `json:"timeZone,omitempty" tf:"time_zone,omitempty"`
@@ -316,7 +514,7 @@ type RulesParameters struct {
 
 	// Time windows during which alerts are deferred. Only used with `deferral_window` rule type.
 	// +kubebuilder:validation:Optional
-	TimeBlocks []TimeBlocksParameters `json:"timeBlocks,omitempty" tf:"time_blocks,omitempty"`
+	TimeBlocks []RulesTimeBlocksParameters `json:"timeBlocks,omitempty" tf:"time_blocks,omitempty"`
 
 	// Time zone for the deferral window (IANA format, e.g. `America/New_York`). Only used with `deferral_window` rule type.
 	// +kubebuilder:validation:Optional
@@ -337,6 +535,125 @@ type RulesParameters struct {
 	// Whether the escalation path should be used within working hours. Value must be one of true or false
 	// +kubebuilder:validation:Optional
 	WithinWorkingHour *bool `json:"withinWorkingHour,omitempty" tf:"within_working_hour,omitempty"`
+}
+
+type RulesTimeBlocksInitParameters struct {
+
+	// Whether this time block covers the entire day
+	AllDay *bool `json:"allDay,omitempty" tf:"all_day,omitempty"`
+
+	// Formatted as HH:MM
+	EndTime *string `json:"endTime,omitempty" tf:"end_time,omitempty"`
+
+	// Whether the time block applies on Friday
+	Friday *bool `json:"friday,omitempty" tf:"friday,omitempty"`
+
+	// Whether the time block applies on Monday
+	Monday *bool `json:"monday,omitempty" tf:"monday,omitempty"`
+
+	// Position of the time block
+	Position *float64 `json:"position,omitempty" tf:"position,omitempty"`
+
+	// Whether the time block applies on Saturday
+	Saturday *bool `json:"saturday,omitempty" tf:"saturday,omitempty"`
+
+	// Formatted as HH:MM
+	StartTime *string `json:"startTime,omitempty" tf:"start_time,omitempty"`
+
+	// Whether the time block applies on Sunday
+	Sunday *bool `json:"sunday,omitempty" tf:"sunday,omitempty"`
+
+	// Whether the time block applies on Thursday
+	Thursday *bool `json:"thursday,omitempty" tf:"thursday,omitempty"`
+
+	// Whether the time block applies on Tuesday
+	Tuesday *bool `json:"tuesday,omitempty" tf:"tuesday,omitempty"`
+
+	// Whether the time block applies on Wednesday
+	Wednesday *bool `json:"wednesday,omitempty" tf:"wednesday,omitempty"`
+}
+
+type RulesTimeBlocksObservation struct {
+
+	// Whether this time block covers the entire day
+	AllDay *bool `json:"allDay,omitempty" tf:"all_day,omitempty"`
+
+	// Formatted as HH:MM
+	EndTime *string `json:"endTime,omitempty" tf:"end_time,omitempty"`
+
+	// Whether the time block applies on Friday
+	Friday *bool `json:"friday,omitempty" tf:"friday,omitempty"`
+
+	// Whether the time block applies on Monday
+	Monday *bool `json:"monday,omitempty" tf:"monday,omitempty"`
+
+	// Position of the time block
+	Position *float64 `json:"position,omitempty" tf:"position,omitempty"`
+
+	// Whether the time block applies on Saturday
+	Saturday *bool `json:"saturday,omitempty" tf:"saturday,omitempty"`
+
+	// Formatted as HH:MM
+	StartTime *string `json:"startTime,omitempty" tf:"start_time,omitempty"`
+
+	// Whether the time block applies on Sunday
+	Sunday *bool `json:"sunday,omitempty" tf:"sunday,omitempty"`
+
+	// Whether the time block applies on Thursday
+	Thursday *bool `json:"thursday,omitempty" tf:"thursday,omitempty"`
+
+	// Whether the time block applies on Tuesday
+	Tuesday *bool `json:"tuesday,omitempty" tf:"tuesday,omitempty"`
+
+	// Whether the time block applies on Wednesday
+	Wednesday *bool `json:"wednesday,omitempty" tf:"wednesday,omitempty"`
+}
+
+type RulesTimeBlocksParameters struct {
+
+	// Whether this time block covers the entire day
+	// +kubebuilder:validation:Optional
+	AllDay *bool `json:"allDay,omitempty" tf:"all_day,omitempty"`
+
+	// Formatted as HH:MM
+	// +kubebuilder:validation:Optional
+	EndTime *string `json:"endTime,omitempty" tf:"end_time,omitempty"`
+
+	// Whether the time block applies on Friday
+	// +kubebuilder:validation:Optional
+	Friday *bool `json:"friday,omitempty" tf:"friday,omitempty"`
+
+	// Whether the time block applies on Monday
+	// +kubebuilder:validation:Optional
+	Monday *bool `json:"monday,omitempty" tf:"monday,omitempty"`
+
+	// Position of the time block
+	// +kubebuilder:validation:Optional
+	Position *float64 `json:"position,omitempty" tf:"position,omitempty"`
+
+	// Whether the time block applies on Saturday
+	// +kubebuilder:validation:Optional
+	Saturday *bool `json:"saturday,omitempty" tf:"saturday,omitempty"`
+
+	// Formatted as HH:MM
+	// +kubebuilder:validation:Optional
+	StartTime *string `json:"startTime,omitempty" tf:"start_time,omitempty"`
+
+	// Whether the time block applies on Sunday
+	// +kubebuilder:validation:Optional
+	Sunday *bool `json:"sunday,omitempty" tf:"sunday,omitempty"`
+
+	// Whether the time block applies on Thursday
+	// +kubebuilder:validation:Optional
+	Thursday *bool `json:"thursday,omitempty" tf:"thursday,omitempty"`
+
+	// Whether the time block applies on Tuesday
+	// +kubebuilder:validation:Optional
+	Tuesday *bool `json:"tuesday,omitempty" tf:"tuesday,omitempty"`
+
+	// Whether the time block applies on Wednesday
+	// +kubebuilder:validation:Optional
+	Wednesday *bool `json:"wednesday,omitempty" tf:"wednesday,omitempty"`
 }
 
 type TimeBlocksInitParameters struct {

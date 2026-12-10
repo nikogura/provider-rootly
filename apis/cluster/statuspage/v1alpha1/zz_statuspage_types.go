@@ -15,6 +15,15 @@ import (
 
 type StatusPageInitParameters struct {
 
+	// Allow users to receive notifications via email. Value must be one of true or false
+	AllowEmailSubscribers *bool `json:"allowEmailSubscribers,omitempty" tf:"allow_email_subscribers,omitempty"`
+
+	// Allow users to access incident feeds via RSS/Atom. The API ignores this on private status pages. Value must be one of true or false
+	AllowRssAtomFeeds *bool `json:"allowRssAtomFeeds,omitempty" tf:"allow_rss_atom_feeds,omitempty"`
+
+	// Allow users to receive notifications via SMS. Value must be one of true or false
+	AllowSMSSubscribers *bool `json:"allowSmsSubscribers,omitempty" tf:"allow_sms_subscribers,omitempty"`
+
 	// Allow search engines to include your public status page in search results. Value must be one of true or false
 	AllowSearchEngineIndex *bool `json:"allowSearchEngineIndex,omitempty" tf:"allow_search_engine_index,omitempty"`
 
@@ -128,6 +137,15 @@ type StatusPageInitParameters struct {
 
 type StatusPageObservation struct {
 
+	// Allow users to receive notifications via email. Value must be one of true or false
+	AllowEmailSubscribers *bool `json:"allowEmailSubscribers,omitempty" tf:"allow_email_subscribers,omitempty"`
+
+	// Allow users to access incident feeds via RSS/Atom. The API ignores this on private status pages. Value must be one of true or false
+	AllowRssAtomFeeds *bool `json:"allowRssAtomFeeds,omitempty" tf:"allow_rss_atom_feeds,omitempty"`
+
+	// Allow users to receive notifications via SMS. Value must be one of true or false
+	AllowSMSSubscribers *bool `json:"allowSmsSubscribers,omitempty" tf:"allow_sms_subscribers,omitempty"`
+
 	// Allow search engines to include your public status page in search results. Value must be one of true or false
 	AllowSearchEngineIndex *bool `json:"allowSearchEngineIndex,omitempty" tf:"allow_search_engine_index,omitempty"`
 
@@ -225,6 +243,18 @@ type StatusPageObservation struct {
 }
 
 type StatusPageParameters struct {
+
+	// Allow users to receive notifications via email. Value must be one of true or false
+	// +kubebuilder:validation:Optional
+	AllowEmailSubscribers *bool `json:"allowEmailSubscribers,omitempty" tf:"allow_email_subscribers,omitempty"`
+
+	// Allow users to access incident feeds via RSS/Atom. The API ignores this on private status pages. Value must be one of true or false
+	// +kubebuilder:validation:Optional
+	AllowRssAtomFeeds *bool `json:"allowRssAtomFeeds,omitempty" tf:"allow_rss_atom_feeds,omitempty"`
+
+	// Allow users to receive notifications via SMS. Value must be one of true or false
+	// +kubebuilder:validation:Optional
+	AllowSMSSubscribers *bool `json:"allowSmsSubscribers,omitempty" tf:"allow_sms_subscribers,omitempty"`
 
 	// Allow search engines to include your public status page in search results. Value must be one of true or false
 	// +kubebuilder:validation:Optional

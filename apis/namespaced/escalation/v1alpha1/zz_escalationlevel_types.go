@@ -178,7 +178,7 @@ type NotificationTargetParamsInitParameters struct {
 	// For targets with type=team, controls whether to notify admins, all team members, or escalate to team EP.. Value must be one of `all`, `admins`, `escalate`.
 	TeamMembers *string `json:"teamMembers,omitempty" tf:"team_members,omitempty"`
 
-	// The type of the notification target. Value must be one of `team`, `user`, `schedule`, `slack_channel`, `microsoft_teams_channel`, `service`.
+	// The type of the notification target. Value must be one of `team`, `user`, `schedule`, `slack_channel`, `microsoft_teams_channel`, `service`, `ai_sre`. For `ai_sre`, set `id` to the AI SRE provider (e.g. `rootly`) to start an AI SRE investigation when this level is reached; the level must also have at least one other target. AI SRE is only available to organizations that have the feature enabled; contact your Customer Success Manager if you are interested.
 	Type *string `json:"type,omitempty" tf:"type,omitempty"`
 }
 
@@ -190,7 +190,7 @@ type NotificationTargetParamsObservation struct {
 	// For targets with type=team, controls whether to notify admins, all team members, or escalate to team EP.. Value must be one of `all`, `admins`, `escalate`.
 	TeamMembers *string `json:"teamMembers,omitempty" tf:"team_members,omitempty"`
 
-	// The type of the notification target. Value must be one of `team`, `user`, `schedule`, `slack_channel`, `microsoft_teams_channel`, `service`.
+	// The type of the notification target. Value must be one of `team`, `user`, `schedule`, `slack_channel`, `microsoft_teams_channel`, `service`, `ai_sre`. For `ai_sre`, set `id` to the AI SRE provider (e.g. `rootly`) to start an AI SRE investigation when this level is reached; the level must also have at least one other target. AI SRE is only available to organizations that have the feature enabled; contact your Customer Success Manager if you are interested.
 	Type *string `json:"type,omitempty" tf:"type,omitempty"`
 }
 
@@ -204,7 +204,7 @@ type NotificationTargetParamsParameters struct {
 	// +kubebuilder:validation:Optional
 	TeamMembers *string `json:"teamMembers,omitempty" tf:"team_members,omitempty"`
 
-	// The type of the notification target. Value must be one of `team`, `user`, `schedule`, `slack_channel`, `microsoft_teams_channel`, `service`.
+	// The type of the notification target. Value must be one of `team`, `user`, `schedule`, `slack_channel`, `microsoft_teams_channel`, `service`, `ai_sre`. For `ai_sre`, set `id` to the AI SRE provider (e.g. `rootly`) to start an AI SRE investigation when this level is reached; the level must also have at least one other target. AI SRE is only available to organizations that have the feature enabled; contact your Customer Success Manager if you are interested.
 	// +kubebuilder:validation:Optional
 	Type *string `json:"type,omitempty" tf:"type,omitempty"`
 }
@@ -246,7 +246,6 @@ type EscalationLevel struct {
 	metav1.TypeMeta   `json:",inline"`
 	metav1.ObjectMeta `json:"metadata,omitempty"`
 	// +kubebuilder:validation:XValidation:rule="!('*' in self.managementPolicies || 'Create' in self.managementPolicies || 'Update' in self.managementPolicies) || has(self.forProvider.notificationTargetParams) || (has(self.initProvider) && has(self.initProvider.notificationTargetParams))",message="spec.forProvider.notificationTargetParams is a required parameter"
-	// +kubebuilder:validation:XValidation:rule="!('*' in self.managementPolicies || 'Create' in self.managementPolicies || 'Update' in self.managementPolicies) || has(self.forProvider.position) || (has(self.initProvider) && has(self.initProvider.position))",message="spec.forProvider.position is a required parameter"
 	Spec   EscalationLevelSpec   `json:"spec"`
 	Status EscalationLevelStatus `json:"status,omitempty"`
 }

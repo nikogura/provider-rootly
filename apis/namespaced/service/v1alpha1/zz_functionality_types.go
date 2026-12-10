@@ -15,13 +15,13 @@ import (
 
 type FunctionalityInitParameters struct {
 
-	// The Backstage entity id associated to this functionality. eg: :namespace/:kind/:entity_name
+	// The Backstage entity id associated to this functionality. eg: :namespace/:kind/:entity_name. Omit to preserve an existing value; set to an empty string to clear it.
 	BackstageID *string `json:"backstageId,omitempty" tf:"backstage_id,omitempty"`
 
 	// The hex color of the functionality
 	Color *string `json:"color,omitempty" tf:"color,omitempty"`
 
-	// The Cortex group id associated to this functionality
+	// The Cortex group id associated to this functionality. Omit to preserve an existing value; set to an empty string to clear it.
 	CortexID *string `json:"cortexId,omitempty" tf:"cortex_id,omitempty"`
 
 	// The description of the functionality
@@ -42,7 +42,7 @@ type FunctionalityInitParameters struct {
 	// +kubebuilder:validation:Optional
 	EscalationPolicyIDSelector *v2.NamespacedSelector `json:"escalationPolicyIdSelector,omitempty" tf:"-"`
 
-	// The external id associated to this functionality
+	// The external id associated to this functionality. Omit to preserve an existing value; set to an empty string to clear it.
 	ExternalID *string `json:"externalId,omitempty" tf:"external_id,omitempty"`
 
 	// The name of the functionality
@@ -51,10 +51,10 @@ type FunctionalityInitParameters struct {
 	// Emails attached to the functionality
 	NotifyEmails []*string `json:"notifyEmails,omitempty" tf:"notify_emails,omitempty"`
 
-	// The Opsgenie service id associated to this functionality
+	// The Opsgenie service id associated to this functionality. Omit to preserve an existing value; set to an empty string to clear it.
 	OpsgenieID *string `json:"opsgenieId,omitempty" tf:"opsgenie_id,omitempty"`
 
-	// The Opsgenie team id associated to this functionality
+	// The Opsgenie team id associated to this functionality. Omit to preserve an existing value; set to an empty string to clear it.
 	OpsgenieTeamID *string `json:"opsgenieTeamId,omitempty" tf:"opsgenie_team_id,omitempty"`
 
 	// Owner Teams associated with this functionality
@@ -72,7 +72,7 @@ type FunctionalityInitParameters struct {
 	// Owner Users associated with this functionality
 	OwnerUserIds []*float64 `json:"ownerUserIds,omitempty" tf:"owner_user_ids,omitempty"`
 
-	// The PagerDuty service id associated to this functionality
+	// The PagerDuty service id associated to this functionality. Omit to preserve an existing value; set to an empty string to clear it.
 	PagerdutyID *string `json:"pagerdutyId,omitempty" tf:"pagerduty_id,omitempty"`
 
 	// Position of the functionality
@@ -83,6 +83,9 @@ type FunctionalityInitParameters struct {
 
 	// The status page description of the functionality
 	PublicDescription *string `json:"publicDescription,omitempty" tf:"public_description,omitempty"`
+
+	// The public name of the functionality shown on status pages instead of its name
+	PublicName *string `json:"publicName,omitempty" tf:"public_name,omitempty"`
 
 	// Services associated with this functionality
 	// +crossplane:generate:reference:type=github.com/nikogura/provider-rootly/apis/namespaced/service/v1alpha1.Service
@@ -111,13 +114,13 @@ type FunctionalityInitParameters struct {
 
 type FunctionalityObservation struct {
 
-	// The Backstage entity id associated to this functionality. eg: :namespace/:kind/:entity_name
+	// The Backstage entity id associated to this functionality. eg: :namespace/:kind/:entity_name. Omit to preserve an existing value; set to an empty string to clear it.
 	BackstageID *string `json:"backstageId,omitempty" tf:"backstage_id,omitempty"`
 
 	// The hex color of the functionality
 	Color *string `json:"color,omitempty" tf:"color,omitempty"`
 
-	// The Cortex group id associated to this functionality
+	// The Cortex group id associated to this functionality. Omit to preserve an existing value; set to an empty string to clear it.
 	CortexID *string `json:"cortexId,omitempty" tf:"cortex_id,omitempty"`
 
 	// The description of the functionality
@@ -129,7 +132,7 @@ type FunctionalityObservation struct {
 	// The escalation policy id of the functionality
 	EscalationPolicyID *string `json:"escalationPolicyId,omitempty" tf:"escalation_policy_id,omitempty"`
 
-	// The external id associated to this functionality
+	// The external id associated to this functionality. Omit to preserve an existing value; set to an empty string to clear it.
 	ExternalID *string `json:"externalId,omitempty" tf:"external_id,omitempty"`
 
 	ID *string `json:"id,omitempty" tf:"id,omitempty"`
@@ -143,10 +146,10 @@ type FunctionalityObservation struct {
 	// Emails attached to the functionality
 	NotifyEmails []*string `json:"notifyEmails,omitempty" tf:"notify_emails,omitempty"`
 
-	// The Opsgenie service id associated to this functionality
+	// The Opsgenie service id associated to this functionality. Omit to preserve an existing value; set to an empty string to clear it.
 	OpsgenieID *string `json:"opsgenieId,omitempty" tf:"opsgenie_id,omitempty"`
 
-	// The Opsgenie team id associated to this functionality
+	// The Opsgenie team id associated to this functionality. Omit to preserve an existing value; set to an empty string to clear it.
 	OpsgenieTeamID *string `json:"opsgenieTeamId,omitempty" tf:"opsgenie_team_id,omitempty"`
 
 	// Owner Teams associated with this functionality
@@ -155,7 +158,7 @@ type FunctionalityObservation struct {
 	// Owner Users associated with this functionality
 	OwnerUserIds []*float64 `json:"ownerUserIds,omitempty" tf:"owner_user_ids,omitempty"`
 
-	// The PagerDuty service id associated to this functionality
+	// The PagerDuty service id associated to this functionality. Omit to preserve an existing value; set to an empty string to clear it.
 	PagerdutyID *string `json:"pagerdutyId,omitempty" tf:"pagerduty_id,omitempty"`
 
 	// Position of the functionality
@@ -166,6 +169,9 @@ type FunctionalityObservation struct {
 
 	// The status page description of the functionality
 	PublicDescription *string `json:"publicDescription,omitempty" tf:"public_description,omitempty"`
+
+	// The public name of the functionality shown on status pages instead of its name
+	PublicName *string `json:"publicName,omitempty" tf:"public_name,omitempty"`
 
 	// Services associated with this functionality
 	ServiceIds []*string `json:"serviceIds,omitempty" tf:"service_ids,omitempty"`
@@ -185,7 +191,7 @@ type FunctionalityObservation struct {
 
 type FunctionalityParameters struct {
 
-	// The Backstage entity id associated to this functionality. eg: :namespace/:kind/:entity_name
+	// The Backstage entity id associated to this functionality. eg: :namespace/:kind/:entity_name. Omit to preserve an existing value; set to an empty string to clear it.
 	// +kubebuilder:validation:Optional
 	BackstageID *string `json:"backstageId,omitempty" tf:"backstage_id,omitempty"`
 
@@ -193,7 +199,7 @@ type FunctionalityParameters struct {
 	// +kubebuilder:validation:Optional
 	Color *string `json:"color,omitempty" tf:"color,omitempty"`
 
-	// The Cortex group id associated to this functionality
+	// The Cortex group id associated to this functionality. Omit to preserve an existing value; set to an empty string to clear it.
 	// +kubebuilder:validation:Optional
 	CortexID *string `json:"cortexId,omitempty" tf:"cortex_id,omitempty"`
 
@@ -218,7 +224,7 @@ type FunctionalityParameters struct {
 	// +kubebuilder:validation:Optional
 	EscalationPolicyIDSelector *v2.NamespacedSelector `json:"escalationPolicyIdSelector,omitempty" tf:"-"`
 
-	// The external id associated to this functionality
+	// The external id associated to this functionality. Omit to preserve an existing value; set to an empty string to clear it.
 	// +kubebuilder:validation:Optional
 	ExternalID *string `json:"externalId,omitempty" tf:"external_id,omitempty"`
 
@@ -230,11 +236,11 @@ type FunctionalityParameters struct {
 	// +kubebuilder:validation:Optional
 	NotifyEmails []*string `json:"notifyEmails,omitempty" tf:"notify_emails,omitempty"`
 
-	// The Opsgenie service id associated to this functionality
+	// The Opsgenie service id associated to this functionality. Omit to preserve an existing value; set to an empty string to clear it.
 	// +kubebuilder:validation:Optional
 	OpsgenieID *string `json:"opsgenieId,omitempty" tf:"opsgenie_id,omitempty"`
 
-	// The Opsgenie team id associated to this functionality
+	// The Opsgenie team id associated to this functionality. Omit to preserve an existing value; set to an empty string to clear it.
 	// +kubebuilder:validation:Optional
 	OpsgenieTeamID *string `json:"opsgenieTeamId,omitempty" tf:"opsgenie_team_id,omitempty"`
 
@@ -255,7 +261,7 @@ type FunctionalityParameters struct {
 	// +kubebuilder:validation:Optional
 	OwnerUserIds []*float64 `json:"ownerUserIds,omitempty" tf:"owner_user_ids,omitempty"`
 
-	// The PagerDuty service id associated to this functionality
+	// The PagerDuty service id associated to this functionality. Omit to preserve an existing value; set to an empty string to clear it.
 	// +kubebuilder:validation:Optional
 	PagerdutyID *string `json:"pagerdutyId,omitempty" tf:"pagerduty_id,omitempty"`
 
@@ -270,6 +276,10 @@ type FunctionalityParameters struct {
 	// The status page description of the functionality
 	// +kubebuilder:validation:Optional
 	PublicDescription *string `json:"publicDescription,omitempty" tf:"public_description,omitempty"`
+
+	// The public name of the functionality shown on status pages instead of its name
+	// +kubebuilder:validation:Optional
+	PublicName *string `json:"publicName,omitempty" tf:"public_name,omitempty"`
 
 	// Services associated with this functionality
 	// +crossplane:generate:reference:type=github.com/nikogura/provider-rootly/apis/namespaced/service/v1alpha1.Service

@@ -105,6 +105,9 @@ type WorkflowTaskUpdateIncidentParameters struct {
 type WorkflowTaskUpdateIncidentTaskParamsInitParameters struct {
 	AcknowledgedAt *string `json:"acknowledgedAt,omitempty" tf:"acknowledged_at,omitempty"`
 
+	// When true, the configured services, functionalities, environments, groups and incident types are added to the incident's existing ones instead of replacing them. Value must be one of true or false
+	AppendAssociations *bool `json:"appendAssociations,omitempty" tf:"append_associations,omitempty"`
+
 	// Value must be one of `id`, `slug`, `sequential_id`, `pagerduty_incident_id`, `opsgenie_incident_id`, `victor_ops_incident_id`, `jira_issue_id`, `asana_task_id`, `shortcut_task_id`, `linear_issue_id`, `zendesk_ticket_id`, `motion_task_id`, `trello_card_id`, `airtable_record_id`, `shortcut_story_id`, `github_issue_id`, `gitlab_issue_id`, `freshservice_ticket_id`, `freshservice_task_id`, `clickup_task_id`.
 	AttributeToQueryBy *string `json:"attributeToQueryBy,omitempty" tf:"attribute_to_query_by,omitempty"`
 
@@ -199,6 +202,9 @@ type WorkflowTaskUpdateIncidentTaskParamsInitParameters struct {
 type WorkflowTaskUpdateIncidentTaskParamsObservation struct {
 	AcknowledgedAt *string `json:"acknowledgedAt,omitempty" tf:"acknowledged_at,omitempty"`
 
+	// When true, the configured services, functionalities, environments, groups and incident types are added to the incident's existing ones instead of replacing them. Value must be one of true or false
+	AppendAssociations *bool `json:"appendAssociations,omitempty" tf:"append_associations,omitempty"`
+
 	// Value must be one of `id`, `slug`, `sequential_id`, `pagerduty_incident_id`, `opsgenie_incident_id`, `victor_ops_incident_id`, `jira_issue_id`, `asana_task_id`, `shortcut_task_id`, `linear_issue_id`, `zendesk_ticket_id`, `motion_task_id`, `trello_card_id`, `airtable_record_id`, `shortcut_story_id`, `github_issue_id`, `gitlab_issue_id`, `freshservice_ticket_id`, `freshservice_task_id`, `clickup_task_id`.
 	AttributeToQueryBy *string `json:"attributeToQueryBy,omitempty" tf:"attribute_to_query_by,omitempty"`
 
@@ -249,6 +255,10 @@ type WorkflowTaskUpdateIncidentTaskParamsParameters struct {
 
 	// +kubebuilder:validation:Optional
 	AcknowledgedAt *string `json:"acknowledgedAt,omitempty" tf:"acknowledged_at,omitempty"`
+
+	// When true, the configured services, functionalities, environments, groups and incident types are added to the incident's existing ones instead of replacing them. Value must be one of true or false
+	// +kubebuilder:validation:Optional
+	AppendAssociations *bool `json:"appendAssociations,omitempty" tf:"append_associations,omitempty"`
 
 	// Value must be one of `id`, `slug`, `sequential_id`, `pagerduty_incident_id`, `opsgenie_incident_id`, `victor_ops_incident_id`, `jira_issue_id`, `asana_task_id`, `shortcut_task_id`, `linear_issue_id`, `zendesk_ticket_id`, `motion_task_id`, `trello_card_id`, `airtable_record_id`, `shortcut_story_id`, `github_issue_id`, `gitlab_issue_id`, `freshservice_ticket_id`, `freshservice_task_id`, `clickup_task_id`.
 	// +kubebuilder:validation:Optional

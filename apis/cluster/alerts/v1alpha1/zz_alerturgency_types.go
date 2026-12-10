@@ -30,6 +30,9 @@ type AlertUrgencyInitParameters struct {
 	// Position of the alert urgency
 	Position *float64 `json:"position,omitempty" tf:"position,omitempty"`
 
+	// Re-trigger acknowledged alerts of this urgency after N minutes; null inherits the workspace default, -1 = never.. Value must be one of `-1`, `10`, `20`, `30`, `40`, `50`, `60`, `90`, `120`, `180`, `240`, `300`, `360`, `720`, `1440`.
+	RetriggerTimeoutMinutes *float64 `json:"retriggerTimeoutMinutes,omitempty" tf:"retrigger_timeout_minutes,omitempty"`
+
 	// The ID of the team this urgency belongs to
 	TeamID *float64 `json:"teamId,omitempty" tf:"team_id,omitempty"`
 
@@ -55,6 +58,9 @@ type AlertUrgencyObservation struct {
 
 	// Position of the alert urgency
 	Position *float64 `json:"position,omitempty" tf:"position,omitempty"`
+
+	// Re-trigger acknowledged alerts of this urgency after N minutes; null inherits the workspace default, -1 = never.. Value must be one of `-1`, `10`, `20`, `30`, `40`, `50`, `60`, `90`, `120`, `180`, `240`, `300`, `360`, `720`, `1440`.
+	RetriggerTimeoutMinutes *float64 `json:"retriggerTimeoutMinutes,omitempty" tf:"retrigger_timeout_minutes,omitempty"`
 
 	// The ID of the team this urgency belongs to
 	TeamID *float64 `json:"teamId,omitempty" tf:"team_id,omitempty"`
@@ -84,6 +90,10 @@ type AlertUrgencyParameters struct {
 	// Position of the alert urgency
 	// +kubebuilder:validation:Optional
 	Position *float64 `json:"position,omitempty" tf:"position,omitempty"`
+
+	// Re-trigger acknowledged alerts of this urgency after N minutes; null inherits the workspace default, -1 = never.. Value must be one of `-1`, `10`, `20`, `30`, `40`, `50`, `60`, `90`, `120`, `180`, `240`, `300`, `360`, `720`, `1440`.
+	// +kubebuilder:validation:Optional
+	RetriggerTimeoutMinutes *float64 `json:"retriggerTimeoutMinutes,omitempty" tf:"retrigger_timeout_minutes,omitempty"`
 
 	// The ID of the team this urgency belongs to
 	// +kubebuilder:validation:Optional

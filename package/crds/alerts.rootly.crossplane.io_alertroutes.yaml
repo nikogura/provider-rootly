@@ -246,6 +246,15 @@ spec:
                   rules:
                     items:
                       properties:
+                        alertsSourceIds:
+                          description: The alert sources this rule applies to. Each
+                            must be one of the route's `alerts_source_ids`. Leave
+                            empty to apply the rule to every source on the route.
+                            Can't be set on the fallback rule. Only available when
+                            dynamic alert routing is enabled for the organization.
+                          items:
+                            type: string
+                          type: array
                         conditionGroups:
                           description: Must be specified if `fallback_rule` is `false`.
                           items:
@@ -296,8 +305,82 @@ spec:
                         destinations:
                           items:
                             properties:
+                              catalogId:
+                                description: Dynamic destinations only. The custom
+                                  catalog's ID when `catalog_type` is `CatalogEntity`.
+                                type: string
+                              catalogType:
+                                description: 'Dynamic destinations only. The catalog
+                                  the matched entity belongs to: `CatalogEntity` for
+                                  a custom catalog. Value must be one of `Service`,
+                                  `Group`, `Functionality`, `CatalogEntity`.'
+                                type: string
+                              fallbackTargetId:
+                                description: Dynamic destinations only. The ID of
+                                  the fallback destination. Set together with `fallback_target_type`.
+                                type: string
+                              fallbackTargetType:
+                                description: Dynamic destinations only. The type of
+                                  the destination paged when no catalog entity matches,
+                                  more than one matches, or the lookup fails. Set
+                                  together with `fallback_target_id`. Only available
+                                  when dynamic alert routing is enabled for the organization.
+                                  Value must be one of `Service`, `Group`, `Functionality`,
+                                  `EscalationPolicy`, `CatalogEntity`.
+                                type: string
+                              matchKeys:
+                                description: Dynamic destinations only. How an alert
+                                  value is matched to a catalog entity property. A
+                                  second match key narrows the match to entities that
+                                  match both. A second match key is only available
+                                  when dynamic alert routing is enabled for the organization.
+                                items:
+                                  properties:
+                                    ignoreCase:
+                                      description: Whether letter case is ignored
+                                        when matching. Turning it off is only available
+                                        when dynamic alert routing is enabled for
+                                        the organization.
+                                      type: boolean
+                                    ignoreWhitespace:
+                                      description: Whether whitespace is ignored when
+                                        matching. Turning it off is only available
+                                        when dynamic alert routing is enabled for
+                                        the organization.
+                                      type: boolean
+                                    propertyRef:
+                                      description: 'The catalog property to match:
+                                        `builtin:<name>` (for example `builtin:name`
+                                        or `builtin:external_id`) or the ID of a text
+                                        catalog field.'
+                                      type: string
+                                    sourceKind:
+                                      description: Where the alert value comes from.
+                                        Value must be one of `payload`, `attribute`,
+                                        `alert_field`.
+                                      type: string
+                                    sourceRef:
+                                      description: A JSONPath into the payload for
+                                        `payload`, an alert attribute name for `attribute`,
+                                        or an alert field ID for `alert_field`.
+                                      type: string
+                                    stripPrefix:
+                                      description: Text removed from the start of
+                                        the alert value before matching. Only available
+                                        when dynamic alert routing is enabled for
+                                        the organization.
+                                      type: string
+                                    stripSuffix:
+                                      description: Text removed from the end of the
+                                        alert value before matching. Only available
+                                        when dynamic alert routing is enabled for
+                                        the organization.
+                                      type: string
+                                  type: object
+                                type: array
                               targetId:
-                                description: The ID of the target
+                                description: The ID of the target. Required for every
+                                  `target_type` except `dynamic`.
                                 type: string
                               targetIdRef:
                                 description: Reference to a Service in service to
@@ -376,8 +459,16 @@ spec:
                                     type: object
                                 type: object
                               targetType:
-                                description: The type of the target. Value must be
-                                  one of `Service`, `Group`, `Functionality`, `EscalationPolicy`.
+                                description: The type of the target. `CatalogEntity`
+                                  pages the escalation policy of a custom catalog
+                                  entity. `dynamic` pages the escalation policy of
+                                  the catalog entity matched from the alert and takes
+                                  `catalog_type`, `catalog_id` and `match_keys` instead
+                                  of `target_id`. `CatalogEntity` and `dynamic` are
+                                  only available when dynamic alert routing is enabled
+                                  for the organization. Value must be one of `Service`,
+                                  `Group`, `Functionality`, `EscalationPolicy`, `CatalogEntity`,
+                                  `dynamic`.
                                 type: string
                             type: object
                           type: array
@@ -388,6 +479,12 @@ spec:
                         name:
                           description: The name of the alert routing rule
                           type: string
+                        nonPaging:
+                          description: Whether alerts matching this rule are left
+                            unpaged. A non-paging rule takes no destinations. Only
+                            available when dynamic alert routing is enabled for the
+                            organization.
+                          type: boolean
                         position:
                           description: The position of the alert routing rule for
                             ordering evaluation
@@ -580,6 +677,15 @@ spec:
                   rules:
                     items:
                       properties:
+                        alertsSourceIds:
+                          description: The alert sources this rule applies to. Each
+                            must be one of the route's `alerts_source_ids`. Leave
+                            empty to apply the rule to every source on the route.
+                            Can't be set on the fallback rule. Only available when
+                            dynamic alert routing is enabled for the organization.
+                          items:
+                            type: string
+                          type: array
                         conditionGroups:
                           description: Must be specified if `fallback_rule` is `false`.
                           items:
@@ -630,8 +736,82 @@ spec:
                         destinations:
                           items:
                             properties:
+                              catalogId:
+                                description: Dynamic destinations only. The custom
+                                  catalog's ID when `catalog_type` is `CatalogEntity`.
+                                type: string
+                              catalogType:
+                                description: 'Dynamic destinations only. The catalog
+                                  the matched entity belongs to: `CatalogEntity` for
+                                  a custom catalog. Value must be one of `Service`,
+                                  `Group`, `Functionality`, `CatalogEntity`.'
+                                type: string
+                              fallbackTargetId:
+                                description: Dynamic destinations only. The ID of
+                                  the fallback destination. Set together with `fallback_target_type`.
+                                type: string
+                              fallbackTargetType:
+                                description: Dynamic destinations only. The type of
+                                  the destination paged when no catalog entity matches,
+                                  more than one matches, or the lookup fails. Set
+                                  together with `fallback_target_id`. Only available
+                                  when dynamic alert routing is enabled for the organization.
+                                  Value must be one of `Service`, `Group`, `Functionality`,
+                                  `EscalationPolicy`, `CatalogEntity`.
+                                type: string
+                              matchKeys:
+                                description: Dynamic destinations only. How an alert
+                                  value is matched to a catalog entity property. A
+                                  second match key narrows the match to entities that
+                                  match both. A second match key is only available
+                                  when dynamic alert routing is enabled for the organization.
+                                items:
+                                  properties:
+                                    ignoreCase:
+                                      description: Whether letter case is ignored
+                                        when matching. Turning it off is only available
+                                        when dynamic alert routing is enabled for
+                                        the organization.
+                                      type: boolean
+                                    ignoreWhitespace:
+                                      description: Whether whitespace is ignored when
+                                        matching. Turning it off is only available
+                                        when dynamic alert routing is enabled for
+                                        the organization.
+                                      type: boolean
+                                    propertyRef:
+                                      description: 'The catalog property to match:
+                                        `builtin:<name>` (for example `builtin:name`
+                                        or `builtin:external_id`) or the ID of a text
+                                        catalog field.'
+                                      type: string
+                                    sourceKind:
+                                      description: Where the alert value comes from.
+                                        Value must be one of `payload`, `attribute`,
+                                        `alert_field`.
+                                      type: string
+                                    sourceRef:
+                                      description: A JSONPath into the payload for
+                                        `payload`, an alert attribute name for `attribute`,
+                                        or an alert field ID for `alert_field`.
+                                      type: string
+                                    stripPrefix:
+                                      description: Text removed from the start of
+                                        the alert value before matching. Only available
+                                        when dynamic alert routing is enabled for
+                                        the organization.
+                                      type: string
+                                    stripSuffix:
+                                      description: Text removed from the end of the
+                                        alert value before matching. Only available
+                                        when dynamic alert routing is enabled for
+                                        the organization.
+                                      type: string
+                                  type: object
+                                type: array
                               targetId:
-                                description: The ID of the target
+                                description: The ID of the target. Required for every
+                                  `target_type` except `dynamic`.
                                 type: string
                               targetIdRef:
                                 description: Reference to a Service in service to
@@ -710,8 +890,16 @@ spec:
                                     type: object
                                 type: object
                               targetType:
-                                description: The type of the target. Value must be
-                                  one of `Service`, `Group`, `Functionality`, `EscalationPolicy`.
+                                description: The type of the target. `CatalogEntity`
+                                  pages the escalation policy of a custom catalog
+                                  entity. `dynamic` pages the escalation policy of
+                                  the catalog entity matched from the alert and takes
+                                  `catalog_type`, `catalog_id` and `match_keys` instead
+                                  of `target_id`. `CatalogEntity` and `dynamic` are
+                                  only available when dynamic alert routing is enabled
+                                  for the organization. Value must be one of `Service`,
+                                  `Group`, `Functionality`, `EscalationPolicy`, `CatalogEntity`,
+                                  `dynamic`.
                                 type: string
                             type: object
                           type: array
@@ -722,6 +910,12 @@ spec:
                         name:
                           description: The name of the alert routing rule
                           type: string
+                        nonPaging:
+                          description: Whether alerts matching this rule are left
+                            unpaged. A non-paging rule takes no destinations. Only
+                            available when dynamic alert routing is enabled for the
+                            organization.
+                          type: boolean
                         position:
                           description: The position of the alert routing rule for
                             ordering evaluation
@@ -843,6 +1037,15 @@ spec:
                   rules:
                     items:
                       properties:
+                        alertsSourceIds:
+                          description: The alert sources this rule applies to. Each
+                            must be one of the route's `alerts_source_ids`. Leave
+                            empty to apply the rule to every source on the route.
+                            Can't be set on the fallback rule. Only available when
+                            dynamic alert routing is enabled for the organization.
+                          items:
+                            type: string
+                          type: array
                         conditionGroups:
                           description: Must be specified if `fallback_rule` is `false`.
                           items:
@@ -893,12 +1096,94 @@ spec:
                         destinations:
                           items:
                             properties:
+                              catalogId:
+                                description: Dynamic destinations only. The custom
+                                  catalog's ID when `catalog_type` is `CatalogEntity`.
+                                type: string
+                              catalogType:
+                                description: 'Dynamic destinations only. The catalog
+                                  the matched entity belongs to: `CatalogEntity` for
+                                  a custom catalog. Value must be one of `Service`,
+                                  `Group`, `Functionality`, `CatalogEntity`.'
+                                type: string
+                              fallbackTargetId:
+                                description: Dynamic destinations only. The ID of
+                                  the fallback destination. Set together with `fallback_target_type`.
+                                type: string
+                              fallbackTargetType:
+                                description: Dynamic destinations only. The type of
+                                  the destination paged when no catalog entity matches,
+                                  more than one matches, or the lookup fails. Set
+                                  together with `fallback_target_id`. Only available
+                                  when dynamic alert routing is enabled for the organization.
+                                  Value must be one of `Service`, `Group`, `Functionality`,
+                                  `EscalationPolicy`, `CatalogEntity`.
+                                type: string
+                              matchKeys:
+                                description: Dynamic destinations only. How an alert
+                                  value is matched to a catalog entity property. A
+                                  second match key narrows the match to entities that
+                                  match both. A second match key is only available
+                                  when dynamic alert routing is enabled for the organization.
+                                items:
+                                  properties:
+                                    ignoreCase:
+                                      description: Whether letter case is ignored
+                                        when matching. Turning it off is only available
+                                        when dynamic alert routing is enabled for
+                                        the organization.
+                                      type: boolean
+                                    ignoreWhitespace:
+                                      description: Whether whitespace is ignored when
+                                        matching. Turning it off is only available
+                                        when dynamic alert routing is enabled for
+                                        the organization.
+                                      type: boolean
+                                    propertyRef:
+                                      description: 'The catalog property to match:
+                                        `builtin:<name>` (for example `builtin:name`
+                                        or `builtin:external_id`) or the ID of a text
+                                        catalog field.'
+                                      type: string
+                                    sourceKind:
+                                      description: Where the alert value comes from.
+                                        Value must be one of `payload`, `attribute`,
+                                        `alert_field`.
+                                      type: string
+                                    sourceRef:
+                                      description: A JSONPath into the payload for
+                                        `payload`, an alert attribute name for `attribute`,
+                                        or an alert field ID for `alert_field`.
+                                      type: string
+                                    stripPrefix:
+                                      description: Text removed from the start of
+                                        the alert value before matching. Only available
+                                        when dynamic alert routing is enabled for
+                                        the organization.
+                                      type: string
+                                    stripSuffix:
+                                      description: Text removed from the end of the
+                                        alert value before matching. Only available
+                                        when dynamic alert routing is enabled for
+                                        the organization.
+                                      type: string
+                                  type: object
+                                type: array
                               targetId:
-                                description: The ID of the target
+                                description: The ID of the target. Required for every
+                                  `target_type` except `dynamic`.
                                 type: string
                               targetType:
-                                description: The type of the target. Value must be
-                                  one of `Service`, `Group`, `Functionality`, `EscalationPolicy`.
+                                description: The type of the target. `CatalogEntity`
+                                  pages the escalation policy of a custom catalog
+                                  entity. `dynamic` pages the escalation policy of
+                                  the catalog entity matched from the alert and takes
+                                  `catalog_type`, `catalog_id` and `match_keys` instead
+                                  of `target_id`. `CatalogEntity` and `dynamic` are
+                                  only available when dynamic alert routing is enabled
+                                  for the organization. Value must be one of `Service`,
+                                  `Group`, `Functionality`, `EscalationPolicy`, `CatalogEntity`,
+                                  `dynamic`.
                                 type: string
                             type: object
                           type: array
@@ -909,6 +1194,12 @@ spec:
                         name:
                           description: The name of the alert routing rule
                           type: string
+                        nonPaging:
+                          description: Whether alerts matching this rule are left
+                            unpaged. A non-paging rule takes no destinations. Only
+                            available when dynamic alert routing is enabled for the
+                            organization.
+                          type: boolean
                         position:
                           description: The position of the alert routing rule for
                             ordering evaluation

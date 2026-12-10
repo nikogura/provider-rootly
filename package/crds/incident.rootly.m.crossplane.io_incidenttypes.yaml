@@ -91,6 +91,11 @@ spec:
                   publicDescription:
                     description: The status page description of the incident type
                     type: string
+                  publicName:
+                    description: The public name of the incident type shown on status
+                      pages instead of its name. Only used and returned when `status-page-v3-phase-1`
+                      is enabled
+                    type: string
                   slackAliases:
                     description: Slack Aliases associated with this incident type
                     items:
@@ -163,6 +168,11 @@ spec:
                     type: array
                   publicDescription:
                     description: The status page description of the incident type
+                    type: string
+                  publicName:
+                    description: The public name of the incident type shown on status
+                      pages instead of its name. Only used and returned when `status-page-v3-phase-1`
+                      is enabled
                     type: string
                   slackAliases:
                     description: Slack Aliases associated with this incident type
@@ -293,6 +303,11 @@ spec:
                     type: array
                   publicDescription:
                     description: The status page description of the incident type
+                    type: string
+                  publicName:
+                    description: The public name of the incident type shown on status
+                      pages instead of its name. Only used and returned when `status-page-v3-phase-1`
+                      is enabled
                     type: string
                   slackAliases:
                     description: Slack Aliases associated with this incident type

@@ -86,7 +86,7 @@ spec:
                     description: Value must be one of `all_day`, `same_time`, or `custom`.
                       The value chosen will override `active_time_attributes` in any
                       `rootly_schedule_rotation_active_day` resources linked to this
-                      `rootly_schedule_rotation`.
+                      `rootly_schedule_rotation`. Defaults to `all_day`.
                     type: string
                   endTime:
                     description: ISO8601 date and time when rotation ends. Shifts
@@ -200,23 +200,18 @@ spec:
                       type: object
                     type: array
                   scheduleRotationableAttributes:
-                    properties:
-                      handoffDay:
-                        description: Hand off day. Only applicable for weekly/biweekly,
-                          and monthly.
-                        type: string
-                      handoffTime:
-                        description: Hand off time. Only applicable for daily, weekly/biweekly,
-                          monthly, and custom rotations.
-                        type: string
-                      shiftLength:
-                        description: Shift length for custom rotation.
-                        type: number
-                      shiftLengthUnit:
-                        description: Shift length unit for custom rotation. Value
-                          must be one of `hours`, `days`, `weeks`.
-                        type: string
+                    additionalProperties:
+                      type: string
+                    description: |-
+                      Schedule rotation type specific attributes. `handoff_time` and/or `handoff_day` may be required, depending on `schedule_rotationable_type`. The following keys are supported:
+                      - `handoff_time` - (Required) Hand off time, e.g. `09:00`. Applicable for daily, weekly/biweekly, monthly, and custom rotations.
+                      - `handoff_day` - (Optional) Hand off day. Applicable for weekly/biweekly and monthly rotations.
+                      - `shift_length` - (Optional) Shift length, as an integer (e.g. `7` or `"7"`). Applicable for custom rotations.
+                      - `shift_length_unit` - (Optional) Shift length unit. Applicable for custom rotations. Value must be one of `hours`, `days`, `weeks`.
+
+                      Please see API docs for options based on `schedule_rotationable_type`: https://docs.rootly.com/api-reference/schedulerotations/creates-a-schedule-rotation#response-data-attributes-schedule-rotationable-attributes
                     type: object
+                    x-kubernetes-map-type: granular
                   scheduleRotationableType:
                     description: Schedule rotation type. Value must be one of `ScheduleDailyRotation`,
                       `ScheduleWeeklyRotation`, `ScheduleBiweeklyRotation`, `ScheduleMonthlyRotation`,
@@ -269,7 +264,7 @@ spec:
                     description: Value must be one of `all_day`, `same_time`, or `custom`.
                       The value chosen will override `active_time_attributes` in any
                       `rootly_schedule_rotation_active_day` resources linked to this
-                      `rootly_schedule_rotation`.
+                      `rootly_schedule_rotation`. Defaults to `all_day`.
                     type: string
                   endTime:
                     description: ISO8601 date and time when rotation ends. Shifts
@@ -383,23 +378,18 @@ spec:
                       type: object
                     type: array
                   scheduleRotationableAttributes:
-                    properties:
-                      handoffDay:
-                        description: Hand off day. Only applicable for weekly/biweekly,
-                          and monthly.
-                        type: string
-                      handoffTime:
-                        description: Hand off time. Only applicable for daily, weekly/biweekly,
-                          monthly, and custom rotations.
-                        type: string
-                      shiftLength:
-                        description: Shift length for custom rotation.
-                        type: number
-                      shiftLengthUnit:
-                        description: Shift length unit for custom rotation. Value
-                          must be one of `hours`, `days`, `weeks`.
-                        type: string
+                    additionalProperties:
+                      type: string
+                    description: |-
+                      Schedule rotation type specific attributes. `handoff_time` and/or `handoff_day` may be required, depending on `schedule_rotationable_type`. The following keys are supported:
+                      - `handoff_time` - (Required) Hand off time, e.g. `09:00`. Applicable for daily, weekly/biweekly, monthly, and custom rotations.
+                      - `handoff_day` - (Optional) Hand off day. Applicable for weekly/biweekly and monthly rotations.
+                      - `shift_length` - (Optional) Shift length, as an integer (e.g. `7` or `"7"`). Applicable for custom rotations.
+                      - `shift_length_unit` - (Optional) Shift length unit. Applicable for custom rotations. Value must be one of `hours`, `days`, `weeks`.
+
+                      Please see API docs for options based on `schedule_rotationable_type`: https://docs.rootly.com/api-reference/schedulerotations/creates-a-schedule-rotation#response-data-attributes-schedule-rotationable-attributes
                     type: object
+                    x-kubernetes-map-type: granular
                   scheduleRotationableType:
                     description: Schedule rotation type. Value must be one of `ScheduleDailyRotation`,
                       `ScheduleWeeklyRotation`, `ScheduleBiweeklyRotation`, `ScheduleMonthlyRotation`,
@@ -512,7 +502,7 @@ spec:
                     description: Value must be one of `all_day`, `same_time`, or `custom`.
                       The value chosen will override `active_time_attributes` in any
                       `rootly_schedule_rotation_active_day` resources linked to this
-                      `rootly_schedule_rotation`.
+                      `rootly_schedule_rotation`. Defaults to `all_day`.
                     type: string
                   endTime:
                     description: ISO8601 date and time when rotation ends. Shifts
@@ -548,23 +538,18 @@ spec:
                       type: object
                     type: array
                   scheduleRotationableAttributes:
-                    properties:
-                      handoffDay:
-                        description: Hand off day. Only applicable for weekly/biweekly,
-                          and monthly.
-                        type: string
-                      handoffTime:
-                        description: Hand off time. Only applicable for daily, weekly/biweekly,
-                          monthly, and custom rotations.
-                        type: string
-                      shiftLength:
-                        description: Shift length for custom rotation.
-                        type: number
-                      shiftLengthUnit:
-                        description: Shift length unit for custom rotation. Value
-                          must be one of `hours`, `days`, `weeks`.
-                        type: string
+                    additionalProperties:
+                      type: string
+                    description: |-
+                      Schedule rotation type specific attributes. `handoff_time` and/or `handoff_day` may be required, depending on `schedule_rotationable_type`. The following keys are supported:
+                      - `handoff_time` - (Required) Hand off time, e.g. `09:00`. Applicable for daily, weekly/biweekly, monthly, and custom rotations.
+                      - `handoff_day` - (Optional) Hand off day. Applicable for weekly/biweekly and monthly rotations.
+                      - `shift_length` - (Optional) Shift length, as an integer (e.g. `7` or `"7"`). Applicable for custom rotations.
+                      - `shift_length_unit` - (Optional) Shift length unit. Applicable for custom rotations. Value must be one of `hours`, `days`, `weeks`.
+
+                      Please see API docs for options based on `schedule_rotationable_type`: https://docs.rootly.com/api-reference/schedulerotations/creates-a-schedule-rotation#response-data-attributes-schedule-rotationable-attributes
                     type: object
+                    x-kubernetes-map-type: granular
                   scheduleRotationableType:
                     description: Schedule rotation type. Value must be one of `ScheduleDailyRotation`,
                       `ScheduleWeeklyRotation`, `ScheduleBiweeklyRotation`, `ScheduleMonthlyRotation`,

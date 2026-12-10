@@ -94,6 +94,12 @@ spec:
                       properties:
                         acknowledgedAt:
                           type: string
+                        appendAssociations:
+                          description: When true, the configured services, functionalities,
+                            environments, groups and incident types are added to the
+                            incident's existing ones instead of replacing them. Value
+                            must be one of true or false
+                          type: boolean
                         attributeToQueryBy:
                           description: Value must be one of `id`, `slug`, `sequential_id`,
                             `pagerduty_incident_id`, `opsgenie_incident_id`, `victor_ops_incident_id`,
@@ -664,6 +670,12 @@ spec:
                       properties:
                         acknowledgedAt:
                           type: string
+                        appendAssociations:
+                          description: When true, the configured services, functionalities,
+                            environments, groups and incident types are added to the
+                            incident's existing ones instead of replacing them. Value
+                            must be one of true or false
+                          type: boolean
                         attributeToQueryBy:
                           description: Value must be one of `id`, `slug`, `sequential_id`,
                             `pagerduty_incident_id`, `opsgenie_incident_id`, `victor_ops_incident_id`,
@@ -1320,6 +1332,12 @@ spec:
                       properties:
                         acknowledgedAt:
                           type: string
+                        appendAssociations:
+                          description: When true, the configured services, functionalities,
+                            environments, groups and incident types are added to the
+                            incident's existing ones instead of replacing them. Value
+                            must be one of true or false
+                          type: boolean
                         attributeToQueryBy:
                           description: Value must be one of `id`, `slug`, `sequential_id`,
                             `pagerduty_incident_id`, `opsgenie_incident_id`, `victor_ops_incident_id`,
