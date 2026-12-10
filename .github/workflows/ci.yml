@@ -10,7 +10,7 @@ on:
 
 env:
   # Common versions
-  GOLANGCI_VERSION: 'v2.13.0'
+  GOLANGCI_VERSION: 'v2.15.0'
   DOCKER_BUILDX_VERSION: 'v0.34.1'
 
 jobs:
@@ -100,6 +100,27 @@ jobs:
         uses: golangci/golangci-lint-action@1e7e51e771db61008b38414a730f564565cf7c20 # v9.2.0
         with:
           version: ${{ env.GOLANGCI_VERSION }}
+
+  vulnerabilities:
+    runs-on: ubuntu-24.04
+    needs: detect-noop
+    if: needs.detect-noop.outputs.noop != 'true'
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          submodules: true
+
+      - name: Setup Go
+        uses: actions/setup-go@4a3601121dd01d1626a1e23e37211e3254c1c06c # v6.4.0
+        with:
+          go-version-file: go.mod
+
+      # Fails on any known vulnerability the code calls, from the Go standard
+      # library (bump the go directive in go.mod) or a dependency (bump it).
+      - name: Check for vulnerabilities (govulncheck)
+        run: make vuln
 
   check-diff:
     runs-on: ubuntu-24.04
